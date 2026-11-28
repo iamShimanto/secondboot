@@ -23,14 +23,23 @@
 - **Known gaps (verified on disk / live, in docs/IMPLEMENTATION_PLAN.md):** PriceHistory never written (0 rows — `GET /admin/prices` empty); checkout does not yet call `redeemCouponAtomic` (coupon redeem exists, unwired); no expiry sweeper for lapsed promotions/coupons (redeem enforces window, cosmetic); missing public endpoints — `GET /catalog/search/suggestions`, `/catalog/collections`, `/catalog/deals`, `/catalog/brands/:slug` all 404 live (frontend shows real error state); `/content/pages` list 404 — contract is only `/content/pages/:slug` (+ blogs/faqs/homepage/policies). Email/SMS local adapters only; SSLCommerz sandbox + courier manual, NOT live-verified; no domain/prod deploy.
 - Fix pass for the gap list spawned after this entry (small focused agent) — then final M9 integration verification.
 
+## 2026-11-28 13:51 +06 — FIX PASS DONE ✅ + M9 VERIFIED BY COORDINATOR — SecondBoot v0.1.0 COMPLETE (local, not deployed)
+- Fix agent fixed all 6 gaps: suggestions/collections/deals/brands/:slug + content/pages list, PriceHistory (new migration 20261128133000, previousPriceMinor+effectiveAt), checkout now calls redeemCouponAtomic in-order-tx (WELCOME10 perCustomerLimit 1), expiry sweeper expirePromotionsAndCoupons (BullMQ hourly + in-process), seed specs for laptop/phone + new LG UltraGear 27GP850 monitor.
+- **Coordinator re-ran `pnpm test`: 37/37 passed (17 unit + 20 integration)** — incl. WELCOME10 once-per-customer 409 on second order, price-history row test, sweeper test.
+- **Coordinator live smoke (backend :4000, stopped cleanly after):** /health/ready 200 (db+redis ok); suggestions?q=galaxy 200, collections 200, deals 200 (arithmetic verified by agent: 4,200,000−420,000=3,780,000), brands/dell 200, content/pages 200 (6 pages), catalog/products 200 (LG monitor listed). PriceHistory = 0 rows in dev DB — expected: fresh reseed after VM restart, no price change since; writes are covered by the passing integration test.
+- **Incident mid-fix-pass:** VM restart ~13:29 wiped apt Postgres/Redis + global pnpm (outside ~); fix agent restored them (apt replay + redis-server + role/DBs + pnpm 10) and re-seeded + re-ran everything green. Lesson recorded in docs/TESTING.md "Environment restore".
+- Frontend: 356 routes, build green, Playwright 16/16 (earlier). Backend: 303 API routes, 153 tables.
+- Git committed: `afaa9f2 SecondBoot M0-M9...` (511 files, local only — NOT pushed, no remote configured, no deploy).
+- Remaining honest limits (no live readiness claimed): SSLCommerz sandbox + courier manual adapters NOT live-verified (need real creds); email/SMS local adapters only; no domain, no production deploy; listings have no public image URL yet (only primaryMediaKey); checkout/account/admin mutations + payments/webhooks not yet live-verified end-to-end (wired to contract, tested at API level only).
+
 ## Milestones
 - [x] M0 Greenfield initialization (baseline + scope)
-- [ ] M1 Foundation
-- [ ] M2 Dynamic PIM
-- [ ] M3 Procurement/inventory
-- [ ] M4 QC/repair/publication
-- [ ] M5 Storefront/customer
-- [ ] M6 Payments/fulfillment
-- [ ] M7 After-sales
-- [ ] M8 Owner operations
-- [ ] M9 Release
+- [x] M1 Foundation
+- [x] M2 Dynamic PIM
+- [x] M3 Procurement/inventory
+- [x] M4 QC/repair/publication
+- [x] M5 Storefront/customer
+- [x] M6 Payments/fulfillment
+- [x] M7 After-sales
+- [x] M8 Owner operations
+- [x] M9 Release
