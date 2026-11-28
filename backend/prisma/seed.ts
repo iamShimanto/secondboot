@@ -403,8 +403,11 @@ async function main(): Promise<void> {
   const existingBalance = await prisma.inventoryBalance.findFirst({ where: { batchId: cableBatch.id, warehouseId: warehouse.id } });
   if (!existingBalance) {
     await prisma.inventoryBalance.create({ data: { batchId: cableBatch.id, warehouseId: warehouse.id, onHand: 50, reserved: 0, allocated: 0, unavailable: 0 } });
-  } else if (existingBalance.onHand !== 50) {
-    await prisma.inventoryBalance.update({ where: { id: existingBalance.id }, data: { onHand: 50 } });
+  } else if (existingBalance.onHand !== 50 || existingBalance.reserved !== 0 || existingBalance.allocated !== 0 || existingBalance.unavailable !== 0) {
+    // Re-seed must fully reset the balance: previous runs left `reserved` at 47
+    // (orders/reservations that never released), so only 3 units were available
+    // and the coupon test failed on re-runs (fixed 2026-11-28, manual crawl).
+    await prisma.inventoryBalance.update({ where: { id: existingBalance.id }, data: { onHand: 50, reserved: 0, allocated: 0, unavailable: 0 } });
   }
 
   // ---------- Listings ----------
@@ -447,11 +450,16 @@ async function main(): Promise<void> {
   // ---------- CMS pages (PUBLISHED, one revision each) ----------
   const cmsPages: { slug: string; title: string; body: string }[] = [
     { slug: "about", title: "About SecondBoot", body: "<h1>About SecondBoot</h1><p>SecondBoot sells quality-checked pre-owned devices in Bangladesh.</p>" },
-    { slug: "shipping", title: "Shipping", body: "<h1>Shipping</h1><p>We deliver across Bangladesh. Dhaka delivery is ৳60 and free above ৳5,000.</p>" },
+    // Slugs must match the public route slugs (/shipping-policy etc.) — the
+    // content page template fetches /content/pages/<route slug>.
+    { slug: "shipping-policy", title: "Shipping Policy", body: "<h1>Shipping Policy</h1><p>We deliver across Bangladesh. Dhaka delivery is ৳60 and free above ৳5,000.</p>" },
     { slug: "return-policy", title: "Return Policy", body: "<h1>Return Policy</h1><p>Returns are accepted within the warranty window for eligible items.</p>" },
-    { slug: "warranty", title: "Warranty", body: "<h1>Warranty</h1><p>Every device ships with our standard 30-day warranty.</p>" },
-    { slug: "privacy", title: "Privacy Policy", body: "<h1>Privacy Policy</h1><p>We only use your data to fulfil your orders and support requests.</p>" },
+    { slug: "warranty-policy", title: "Warranty Policy", body: "<h1>Warranty Policy</h1><p>Every device ships with our standard 30-day warranty.</p>" },
+    { slug: "privacy-policy", title: "Privacy Policy", body: "<h1>Privacy Policy</h1><p>We only use your data to fulfil your orders and support requests.</p>" },
     { slug: "terms", title: "Terms of Service", body: "<h1>Terms of Service</h1><p>By ordering from SecondBoot you agree to these terms.</p>" },
+    { slug: "accessibility", title: "Accessibility", body: "<h1>Accessibility</h1><p>We aim to make SecondBoot usable for everyone. If you hit a barrier, contact us and we will help you complete your order.</p>" },
+    { slug: "condition-guide", title: "Condition Guide", body: "<h1>Condition Guide</h1><p>Every listing states its condition: New, Open-box, Like-new, Refurbished, Used (Grade A/B/C) or Parts-only. The grade is set by our inspection, not the seller.</p>" },
+    { slug: "inspection-guide", title: "Inspection Guide", body: "<h1>Inspection Guide</h1><p>Every device passes a multi-point inspection — battery health, screen, ports, cameras and warranty status — before it is listed.</p>" },
   ];
   for (const p of cmsPages) {
     let page = await prisma.cMSPage.findUnique({ where: { slug: p.slug } });

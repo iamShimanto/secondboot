@@ -1,5 +1,24 @@
 # SecondBoot — Testing (backend)
 
+## Manual click-through test — all 356 pages (2026-11-28)
+
+Full method, counts, failure list and fixes: [`docs/MANUAL_TEST.md`](MANUAL_TEST.md).
+Crawler + flows live in `scripts/manual-crawl.mjs` / `scripts/manual-flows.mjs`,
+raw results in `.verify-manual/results.jsonl`.
+
+**Final counts (2026-11-28): desktop 356/356 visited — pass 120, pass-empty 17,
+fail 165, unresolvable-id 54; mobile (28 rich pages, 390×844) — pass 26,
+pass-empty 2, fail 0.** 184 list click-throughs, 0 failed. Backend `pnpm test`
+39/39 green; frontend `tsc --noEmit` clean.
+
+Headline finding (Bug H, not fixed — needs a dedicated pass): the admin
+frontend calls ~70 API endpoints the backend never implemented (138 failures
+call a path that does not exist at all, 25 more call a path that exists only
+as POST/PATCH with no GET list/detail). Fixed in this pass: dashboard KPIs,
+`/search` empty-query 422, three detail-template-for-a-list pages
+(redemptions, customer notes, warehouse bins), 6 CMS page slugs + blog
+publish, mobile checkout overflow, home-page `getJson` retry.
+
 ## How to run
 ```bash
 cd backend

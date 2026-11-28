@@ -49,6 +49,14 @@ export function createApp(): Application {
     limit: env.NODE_ENV === "test" ? 1000 : 20,
     standardHeaders: "draft-7",
     legacyHeaders: false,
+    // GET /me is an authenticated read the frontend calls on (nearly) every page
+    // load — putting it under the 20/15min brute-force budget locked real users
+    // out of their own session after ~20 navigations (fixed 2026-11-28, manual
+    // crawl: /me 429'd mid-flow and the login page then showed the generic
+    // "incorrect password" for a rate limit). Credential-guessing endpoints
+    // (login/register/forgot/reset) stay limited; /me is covered by the
+    // global 600/15min limiter instead.
+    skip: (req) => req.method === "GET" && req.path === "/me",
   });
   const checkoutLimiter = rateLimit({ windowMs: 60 * 1000, limit: 30, standardHeaders: "draft-7", legacyHeaders: false });
   const trackingLimiter = rateLimit({ windowMs: 60 * 1000, limit: 60, standardHeaders: "draft-7", legacyHeaders: false });

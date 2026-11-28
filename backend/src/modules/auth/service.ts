@@ -336,18 +336,28 @@ export async function confirmMfa(userId: string, code: string, requestId?: strin
   return { recoveryCodes: codes };
 }
 
-export async function markSessionMfaVerified(sessionId: string): Promise<void> {
-  await prisma.session.updateMany({ where: { id: sessionId, revokedAt: null }, data: { mfaVerified: true } });
+export async function markSessionMfaVerified(sessionId: string): Promise<Date> {
+  // The staff session is created at login with the 10-minute MFA-pending TTL.
+  // Completing the challenge must promote it to the full 30-day session —
+  // previously only mfaVerified was flipped, so every staff user was logged
+  // out 10 minutes after login even after passing MFA (fixed 2026-11-28,
+  // manual crawl: the owner session died mid-crawl and /admin 401'd).
+  const expiresAt = new Date(Date.now() + FULL_SESSION_TTL_MS);
+  await prisma.session.updateMany({
+    where: { id: sessionId, revokedAt: null },
+    data: { mfaVerified: true, expiresAt },
+  });
+  return expiresAt;
 }
 
-export async function challengeMfa(userId: string, sessionId: string, code: string, requestId?: string): Promise<{ mfaVerified: true }> {
+export async function challengeMfa(userId: string, sessionId: string, code: string, requestId?: string): Promise<{ mfaVerified: true; expiresAt: Date }> {
   const factor = await prisma.mFAFactor.findFirst({ where: { userId, verified: true }, orderBy: { createdAt: "desc" } });
   if (factor) {
     try {
       if (verifyTotp(decryptSecret(factor.secretEncrypted), code)) {
-        await markSessionMfaVerified(sessionId);
+        const expiresAt = await markSessionMfaVerified(sessionId);
         await auditLog({ actorId: userId, action: "auth.mfa_challenge", entityType: "Session", entityId: sessionId, requestId });
-        return { mfaVerified: true };
+        return { mfaVerified: true, expiresAt };
       }
     } catch {
       // Decryption failure falls through to the recovery-code path.
@@ -356,17 +366,17 @@ export async function challengeMfa(userId: string, sessionId: string, code: stri
   // Fall back to a recovery code (single use).
   const consumed = await consumeRecoveryCode(userId, code);
   if (!consumed) throw unauthorized("Invalid MFA code or recovery code");
-  await markSessionMfaVerified(sessionId);
+  const expiresAt = await markSessionMfaVerified(sessionId);
   await auditLog({ actorId: userId, action: "auth.mfa_recovery_used", entityType: "Session", entityId: sessionId, requestId });
-  return { mfaVerified: true };
+  return { mfaVerified: true, expiresAt };
 }
 
-export async function useRecoveryCode(userId: string, sessionId: string, code: string, requestId?: string): Promise<{ mfaVerified: true }> {
+export async function useRecoveryCode(userId: string, sessionId: string, code: string, requestId?: string): Promise<{ mfaVerified: true; expiresAt: Date }> {
   const consumed = await consumeRecoveryCode(userId, code);
   if (!consumed) throw unauthorized("Invalid or already-used recovery code");
-  await markSessionMfaVerified(sessionId);
+  const expiresAt = await markSessionMfaVerified(sessionId);
   await auditLog({ actorId: userId, action: "auth.mfa_recovery_used", entityType: "Session", entityId: sessionId, requestId });
-  return { mfaVerified: true };
+  return { mfaVerified: true, expiresAt };
 }
 
 /** Atomically marks one unused recovery code as used; returns false when none matches. */

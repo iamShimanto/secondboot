@@ -29,21 +29,36 @@ export function LoginPage() {
           e.preventDefault();
           setError(null);
           try {
-            const res = await login({ identifier, password }).unwrap();
+            const res = await login({ email: identifier, password }).unwrap();
             if ((res as { data?: { mfaRequired?: boolean } }).data?.mfaRequired) {
               router.push("/mfa");
               return;
             }
             toast("Signed in", "success");
             router.push("/account");
-          } catch {
-            setError("Email/phone or password is incorrect. Please try again.");
+          } catch (err) {
+            // Staff login returns 403 MFA_REQUIRED (with an MFA-pending session) — that is
+            // not a wrong password: send the user to the MFA challenge page.
+            const code = (err as { data?: { error?: { code?: string } } })?.data?.error?.code;
+            if (code === "MFA_REQUIRED") {
+              router.push("/mfa");
+              return;
+            }
+            setError(
+              // express-rate-limit answers 429 as plain text, not the JSON error
+              // shape — without this, a rate limit showed as "incorrect password"
+              // (fixed 2026-11-28, manual crawl).
+              (err as { status?: number })?.status === 429
+                ? "Too many attempts — please wait a few minutes and try again."
+                : ((err as { data?: { error?: { message?: string } } })?.data?.error?.message ??
+                    "Email or password is incorrect. Please try again."),
+            );
           }
         }}
         noValidate
       >
         {error ? <Alert tone="error">{error}</Alert> : null}
-        <Input label="Email or phone" required value={identifier} onChange={(e) => setIdentifier(e.target.value)} autoComplete="username" />
+        <Input label="Email" required value={identifier} onChange={(e) => setIdentifier(e.target.value)} autoComplete="username" />
         <Input label="Password" required type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
         <Button type="submit" size="lg" disabled={state.isLoading} style={{ width: "100%" }}>
           {state.isLoading ? "Signing in…" : "Sign in"}
@@ -81,13 +96,16 @@ export function RegisterPage() {
             return;
           }
           try {
-            await register({ name, email, phone, password }).unwrap();
+            await register({ fullName: name, email, phone, password }).unwrap();
             toast("Account created — please verify your email", "success");
             router.push("/verify-email");
           } catch (err) {
             setError(
-              (err as { data?: { error?: { message?: string } } })?.data?.error?.message ??
-                "Registration failed. The email or phone may already be in use.",
+              // See the login form: a 429 is plain text, not the JSON error shape.
+              (err as { status?: number })?.status === 429
+                ? "Too many attempts — please wait a few minutes and try again."
+                : ((err as { data?: { error?: { message?: string } } })?.data?.error?.message ??
+                    "Registration failed. The email or phone may already be in use."),
             );
           }
         }}
@@ -242,6 +260,10 @@ export function MfaPage() {
       </form>
       <p style={{ marginTop: 16 }}>
         Lost your authenticator? <Link href="/auth/recovery">Use a recovery code</Link>
+      </p>
+      <p style={{ marginTop: 8, fontSize: 13, color: "var(--secondary)" }}>
+        Haven&apos;t enrolled an authenticator yet?{" "}
+        <Link href="/account/security">Enrol an authenticator app</Link> first, then return here with a code.
       </p>
     </AuthShell>
   );

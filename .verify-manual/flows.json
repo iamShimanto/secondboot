@@ -1,0 +1,121 @@
+[
+  {
+    "name": "customer-register",
+    "ok": true,
+    "detail": "url=http://localhost:3210/verify-email consoleErrors=1",
+    "shot": null,
+    "at": "2026-11-28T10:54:20.243Z"
+  },
+  {
+    "name": "customer-verify-email",
+    "ok": true,
+    "detail": "skipped — token is hashed server-side and mail is local-adapter only; login works unverified",
+    "shot": null,
+    "at": "2026-11-28T10:54:20.351Z"
+  },
+  {
+    "name": "customer-login",
+    "ok": true,
+    "detail": "url=http://localhost:3210/account",
+    "shot": null,
+    "at": "2026-11-28T10:54:23.246Z"
+  },
+  {
+    "name": "catalog-first-product-link",
+    "ok": true,
+    "detail": "href=/products/lg-ultragear-27gp850-like-new-001",
+    "shot": null,
+    "at": "2026-11-28T10:54:24.873Z"
+  },
+  {
+    "name": "product-detail-open",
+    "ok": true,
+    "detail": "url=http://localhost:3210/products/dell-latitude-5420-like-new-001",
+    "shot": null,
+    "at": "2026-11-28T10:54:26.565Z"
+  },
+  {
+    "name": "add-to-cart",
+    "ok": false,
+    "detail": "dell=false cable=true",
+    "shot": null,
+    "at": "2026-11-28T10:54:29.784Z"
+  },
+  {
+    "name": "cart-shows-item",
+    "ok": true,
+    "detail": "Home / | Cart | Your cart | USB-C Cable — 1m |  | New · BDT 450 each |  | Qty | Remove | Summary |  | Server cart total: BDT 450 |  | Shipping, di",
+    "shot": null,
+    "at": "2026-11-28T10:54:31.392Z"
+  },
+  {
+    "name": "checkout-open",
+    "ok": true,
+    "detail": "url=http://localhost:3210/checkout/address",
+    "shot": null,
+    "at": "2026-11-28T10:54:33.560Z"
+  },
+  {
+    "name": "checkout-address",
+    "ok": true,
+    "detail": "url=http://localhost:3210/checkout/delivery",
+    "shot": null,
+    "at": "2026-11-28T10:54:35.182Z"
+  },
+  {
+    "name": "checkout-payment-cod",
+    "ok": true,
+    "detail": "url=http://localhost:3210/checkout/payment",
+    "shot": null,
+    "at": "2026-11-28T10:54:36.720Z"
+  },
+  {
+    "name": "checkout-to-review",
+    "ok": true,
+    "detail": "url=http://localhost:3210/checkout/review",
+    "shot": null,
+    "at": "2026-11-28T10:54:38.779Z"
+  },
+  {
+    "name": "checkout-place-order",
+    "ok": true,
+    "detail": "url=http://localhost:3210/checkout/success?order=80218fdf-dbbd-4e45-b795-be96aae0d90d :: Order placed |  | Thank you. Your order has been confirmed and a confirmation has been sent to your contact details. |  | We could not verify this order from the server",
+    "shot": null,
+    "at": "2026-11-28T10:54:42.400Z"
+  },
+  {
+    "name": "order-created-in-db",
+    "ok": true,
+    "detail": "order=SB-20261128-000005 status=PLACED",
+    "shot": null,
+    "at": "2026-11-28T10:54:42.558Z"
+  },
+  {
+    "name": "customer-ticket-create",
+    "ok": true,
+    "detail": "url=http://localhost:3210/account/tickets/new",
+    "shot": null,
+    "at": "2026-11-28T10:54:46.733Z"
+  },
+  {
+    "name": "owner-login",
+    "ok": true,
+    "detail": "url=http://localhost:3210/mfa :: Two-factor authentication |  | Enter the 6-digit code from your authenticator app, or a recovery code. |  | ",
+    "shot": null,
+    "at": "2026-11-28T10:54:50.013Z"
+  },
+  {
+    "name": "owner-mfa-enrol-shows-secret",
+    "ok": false,
+    "detail": "setupLen=0 (already enrolled? see next step)",
+    "shot": null,
+    "at": "2026-11-28T10:55:23.133Z"
+  },
+  {
+    "name": "admin-dashboard",
+    "ok": false,
+    "detail": "url=http://localhost:3210/admin realKpis=false :: SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Att",
+    "shot": null,
+    "at": "2026-11-28T10:55:25.710Z"
+  }
+]

@@ -4,13 +4,14 @@ import Link from "next/link";
 import { CheckoutShell, PlaceOrder, QuotePanel, useCheckoutData } from "@/components/checkout-flow";
 import { Button, Checkbox, LoadingSkeleton } from "@/components/ui";
 import { formatBDT } from "@/lib/format";
+import styles from "@/components/checkout-flow.module.css";
 
 export default function CheckoutReviewPage() {
   const { data, save, loaded } = useCheckoutData();
   if (!loaded) return <div className="container" style={{ paddingTop: 24 }}><LoadingSkeleton rows={5} /></div>;
   return (
     <CheckoutShell step="review" title="Review your order">
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 320px", gap: 24, alignItems: "start" }}>
+      <div className={styles.layout}>
         <div>
           <section style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12, padding: 20, marginBottom: 16 }}>
             <h2>Contact &amp; delivery</h2>
@@ -36,7 +37,7 @@ export default function CheckoutReviewPage() {
             updated quote before confirming.
           </p>
         </div>
-        <QuotePanel data={data} />
+        <QuotePanel data={data} save={save} />
       </div>
     </CheckoutShell>
   );

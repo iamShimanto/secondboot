@@ -7,6 +7,7 @@ import { useCreateOrderMutation, useCreateQuoteMutation, useGetOneQuery } from "
 import { formatBDT } from "@/lib/format";
 import { Alert, Breadcrumb, Button, Checkbox, Input, LoadingSkeleton, Radio, Select, useToast } from "@/components/ui";
 import { asObject, str } from "@/components/templates";
+import styles from "./checkout-flow.module.css";
 
 export type CheckoutData = {
   name: string;
@@ -20,6 +21,9 @@ export type CheckoutData = {
   deliveryOption: string;
   paymentMethod: string;
   acceptedTerms: boolean;
+  /** Server cart + quote ids, filled by QuotePanel (never typed by the user). */
+  cartId: string;
+  quoteId: string;
 };
 
 const EMPTY: CheckoutData = {
@@ -34,6 +38,8 @@ const EMPTY: CheckoutData = {
   deliveryOption: "standard",
   paymentMethod: "cod",
   acceptedTerms: false,
+  cartId: "",
+  quoteId: "",
 };
 
 const STEPS = ["address", "delivery", "payment", "review"];
@@ -111,27 +117,40 @@ export function CheckoutShell({
 }
 
 /** Server quote + totals panel. Never trusts client prices. */
-export function QuotePanel({ data }: { data: CheckoutData }) {
+export function QuotePanel({ data, save }: { data: CheckoutData; save: (p: Partial<CheckoutData>) => void }) {
   const [createQuote, quoteState] = useCreateQuoteMutation();
   const [quote, setQuote] = useState<Record<string, unknown> | null>(null);
   const [stale, setStale] = useState(false);
+  const cartQ = useGetOneQuery({ path: "/cart" });
+  const serverCart = asObject((cartQ.data as { data?: unknown } | undefined)?.data);
+  const cartId = str(serverCart?.id ?? "");
   useEffect(() => {
     let cancelled = false;
+    // Backend quote contract: { cartId (uuid), address: { recipient, phone, division, district, area?, lines, postalCode? }, shippingOptionId?, couponCode? }
+    if (!cartId || !data.district.trim() || !data.addressLine.trim() || !data.name.trim() || !data.phone.trim()) {
+      setQuote(null);
+      return;
+    }
     (async () => {
       try {
         const res = await createQuote({
+          cartId,
           address: {
+            recipient: data.name,
+            phone: data.phone,
             division: data.division,
             district: data.district,
             area: data.area,
-            addressLine: data.addressLine,
+            lines: data.addressLine,
             postalCode: data.postalCode,
           },
           shippingOptionId: data.deliveryOption,
         }).unwrap();
         if (!cancelled) {
-          setQuote(asObject((res as { data?: unknown }).data) ?? {});
+          const q = asObject((res as { data?: unknown }).data) ?? {};
+          setQuote(q);
           setStale(false);
+          if (str(q.id ?? "")) save({ cartId, quoteId: str(q.id ?? "") });
         }
       } catch {
         if (!cancelled) setQuote(null);
@@ -141,7 +160,7 @@ export function QuotePanel({ data }: { data: CheckoutData }) {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data.district, data.deliveryOption]);
+  }, [data.district, data.deliveryOption, data.addressLine, data.name, data.phone, cartId]);
   if (quoteState.isLoading) return <LoadingSkeleton rows={3} />;
   if (!quote)
     return (
@@ -184,25 +203,38 @@ export function PlaceOrder({ data }: { data: CheckoutData }) {
       toast("Please accept the terms before placing the order", "error");
       return;
     }
+    if (!data.quoteId || !data.cartId) {
+      toast("The server quote is not ready yet — please complete the address step and wait for the totals to load", "error");
+      return;
+    }
+    // Backend order contract: { quoteId, cartId, contact: { name, email, phone },
+    //   address: { recipient, phone, division, district, area?, lines, postalCode? },
+    //   paymentMethod: "COD" | "ONLINE_SSLCOMMERZ" | "ONLINE_LOCAL", acceptedTermsVersion }
+    const paymentMethod =
+      data.paymentMethod === "cod" ? "COD" : data.paymentMethod === "sslcommerz" ? "ONLINE_SSLCOMMERZ" : "ONLINE_LOCAL";
     try {
       const res = await createOrder({
         idempotencyKey: key,
         body: {
+          quoteId: data.quoteId,
+          cartId: data.cartId,
           contact: { name: data.name, phone: data.phone, email: data.email },
           address: {
+            recipient: data.name,
+            phone: data.phone,
             division: data.division,
             district: data.district,
             area: data.area,
-            addressLine: data.addressLine,
+            lines: data.addressLine,
             postalCode: data.postalCode,
           },
-          shippingOptionId: data.deliveryOption,
-          paymentMethod: data.paymentMethod,
+          paymentMethod,
           acceptedTermsVersion: "2026-11-28",
         },
       }).unwrap();
       const d = asObject((res as { data?: unknown }).data);
-      const orderId = str(d?.id ?? d?.orderNumber ?? "");
+      const orderObj = asObject(d?.order);
+      const orderId = str(orderObj?.orderNumber ?? orderObj?.id ?? d?.id ?? d?.orderNumber ?? "");
       try {
         sessionStorage.removeItem("secondboot-checkout");
       } catch {
@@ -229,9 +261,14 @@ export function PlaceOrder({ data }: { data: CheckoutData }) {
             "Order placement failed. Nothing was charged and your cart is unchanged."}
         </Alert>
       ) : null}
-      <Button size="lg" onClick={() => void place()} disabled={state.isLoading}>
+      <Button size="lg" onClick={() => void place()} disabled={state.isLoading || !data.quoteId}>
         {state.isLoading ? "Placing order…" : "Place order"}
       </Button>
+      {!data.quoteId ? (
+        <p style={{ fontSize: 13, color: "var(--secondary)" }}>
+          Waiting for the server quote — totals must load before the order can be placed.
+        </p>
+      ) : null}
       <p style={{ fontSize: 13, color: "var(--secondary)" }}>
         By placing this order you accept the terms of sale, return policy and
         warranty policy. Payment is verified by the server — never by a URL
@@ -282,7 +319,7 @@ export function AddressForm({ data, save, nextHref }: { data: CheckoutData; save
 export function DeliveryForm({ data, save, nextHref }: { data: CheckoutData; save: (p: Partial<CheckoutData>) => void; nextHref: string }) {
   const router = useRouter();
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "1fr 320px", gap: 24, alignItems: "start" }}>
+    <div className={styles.layout}>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -305,7 +342,7 @@ export function DeliveryForm({ data, save, nextHref }: { data: CheckoutData; sav
           <Button type="submit">Continue to payment</Button>
         </div>
       </form>
-      <QuotePanel data={data} />
+      <QuotePanel data={data} save={save} />
     </div>
   );
 }
@@ -313,7 +350,7 @@ export function DeliveryForm({ data, save, nextHref }: { data: CheckoutData; sav
 export function PaymentForm({ data, save, nextHref }: { data: CheckoutData; save: (p: Partial<CheckoutData>) => void; nextHref: string }) {
   const router = useRouter();
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "1fr 320px", gap: 24, alignItems: "start" }}>
+    <div className={styles.layout}>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -325,7 +362,7 @@ export function PaymentForm({ data, save, nextHref }: { data: CheckoutData; save
           <legend style={{ fontWeight: 700 }}>Payment method</legend>
           <Radio label="Cash on delivery (COD)" name="payment" checked={data.paymentMethod === "cod"} onChange={() => save({ paymentMethod: "cod" })} />
           <Radio label="Online payment (SSLCommerz — card / bKash / Nagad)" name="payment" checked={data.paymentMethod === "sslcommerz"} onChange={() => save({ paymentMethod: "sslcommerz" })} />
-          <Radio label="Bank transfer (manual verification)" name="payment" checked={data.paymentMethod === "bank"} onChange={() => save({ paymentMethod: "bank" })} />
+          {/* Bank transfer is not offered: the order API only accepts COD / SSLCommerz / local-test payments. */}
         </fieldset>
         {data.paymentMethod === "sslcommerz" ? (
           <Alert tone="info">
@@ -339,7 +376,7 @@ export function PaymentForm({ data, save, nextHref }: { data: CheckoutData; save
           <Button type="submit">Review order</Button>
         </div>
       </form>
-      <QuotePanel data={data} />
+      <QuotePanel data={data} save={save} />
     </div>
   );
 }

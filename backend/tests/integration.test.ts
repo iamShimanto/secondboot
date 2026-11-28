@@ -178,6 +178,62 @@ describe("auth flow", () => {
     expect(login.status).toBe(403);
     expect((login.body as { error: { code: string } }).error.code).toBe("MFA_REQUIRED");
   });
+
+  it("MFA-pending session can read /auth/me (MFA enrolment path) but cannot write", async () => {
+    // Regression test for the manual-crawl finding (2026-11-28): /me 401'd on
+    // MFA-pending sessions, so a staff user who had never enrolled MFA could
+    // never reach /account/security to enrol (login 403 -> /mfa challenge needs
+    // an enrolled factor -> security page gated on /me). /me now allows pending
+    // sessions; privileged writes still require a fully verified session.
+    const owner = await loginOwner();
+    const staffEmail = `staff-pending-${Date.now()}@test.local`;
+    const created = await owner.post("/admin/staff", {
+      email: staffEmail, password: "Staff12345!", fullName: "Pending Staff", roleNames: ["inventory"],
+    });
+    expect(created.status, JSON.stringify(created.body)).toBe(201);
+    const c = new Client();
+    await c.get("/health/live");
+    const login = await c.post("/auth/login", { email: staffEmail, password: "Staff12345!" });
+    expect(login.status).toBe(403);
+    expect((login.body as { error: { code: string } }).error.code).toBe("MFA_REQUIRED");
+    const me = await c.get("/auth/me");
+    expect(me.status, JSON.stringify(me.body)).toBe(200);
+    expect(((me.body as { data: { user: { email: string } } }).data.user.email)).toBe(staffEmail);
+    const write = await c.post("/admin/categories", { title: "Pending Write", slug: `pending-${Date.now()}` });
+    expect(write.status).toBe(403);
+  });
+
+  it("MFA challenge promotes the session to the full 30-day TTL", async () => {
+    // Regression test for the manual-crawl finding (2026-11-28): the staff
+    // session is created at login with the 10-minute MFA-pending TTL, and the
+    // challenge only flipped mfaVerified — so every staff user was logged out
+    // 10 minutes after login even after passing MFA. After the challenge the
+    // current session must expire ~30 days out, not ~10 minutes.
+    const owner = await loginOwner();
+    const staffEmail = `staff-ttl-${Date.now()}@test.local`;
+    const created = await owner.post("/admin/staff", {
+      email: staffEmail, password: "Staff12345!", fullName: "TTL Staff", roleNames: ["inventory"],
+    });
+    expect(created.status, JSON.stringify(created.body)).toBe(201);
+    const c = new Client();
+    await c.get("/health/live");
+    const login = await c.post("/auth/login", { email: staffEmail, password: "Staff12345!" });
+    expect(login.status).toBe(403);
+    const enroll = await c.post("/auth/mfa/enroll", {});
+    expect(enroll.status, JSON.stringify(enroll.body)).toBe(201);
+    const secret = (enroll.body as { data: { secret: string } }).data.secret;
+    const confirm = await c.post("/auth/mfa/confirm", { code: generateTotp(secret) });
+    expect(confirm.status).toBe(200);
+    const challenge = await c.post("/auth/mfa/challenge", { code: generateTotp(secret) });
+    expect(challenge.status, JSON.stringify(challenge.body)).toBe(200);
+    const sessions = await c.get("/auth/sessions");
+    expect(sessions.status, JSON.stringify(sessions.body)).toBe(200);
+    const current = ((sessions.body as { data: { id: string; current: boolean; expiresAt: string }[] }).data)
+      .find((s) => s.current);
+    expect(current).toBeDefined();
+    const expiresInMs = new Date(current!.expiresAt).getTime() - Date.now();
+    expect(expiresInMs).toBeGreaterThan(24 * 60 * 60 * 1000); // > 24h, not ~10min
+  });
 });
 
 describe("RBAC", () => {

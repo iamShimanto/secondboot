@@ -1,0 +1,16 @@
+/* Checkout step layout: form + 320px order-summary rail. The fixed
+   "1fr 320px" grid overflowed 390px phones (page rendered ~560px wide),
+   so it collapses to one column below the 767px breakpoint the rest of
+   the site uses (see catalog-page.module.css). */
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 767px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}

@@ -78,9 +78,14 @@ authRouter.post(
 
 authRouter.get(
   "/me",
-  requireAuth,
+  // MFA-pending sessions may read their own profile: staff who have not enrolled
+  // MFA yet reach /account/security through this endpoint to enrol (fixed 2026-11-28,
+  // manual crawl — previously /me 401'd on pending sessions, so enrolment was
+  // unreachable: login 403 -> /mfa challenge needs an enrolled factor -> security
+  // page gated on /me). Pending sessions still cannot write or use privileged
+  // endpoints; those keep requireAuth + assertSessionFullyVerified.
+  requireAuthAllowMfaPending,
   asyncHandler(async (req, res) => {
-    await assertSessionFullyVerified(req);
     const user = await getPublicUser(req.userId as string);
     res.status(200).json({ data: { user } });
   }),
@@ -159,6 +164,10 @@ authRouter.post(
     const { code } = mfaChallengeSchema.parse(req.body);
     if (!req.sessionId) throw unauthorized();
     const result = await challengeMfa(req.userId as string, req.sessionId, code, req.requestId);
+    // Re-issue the session cookie: the pending session's cookie expires in
+    // 10 minutes; the challenge just promoted it to 30 days.
+    const token = req.cookies?.[sessionCookieName()] as string | undefined;
+    if (token && result.expiresAt) setSessionCookie(res, token, result.expiresAt);
     res.status(200).json({ data: result });
   }),
 );
@@ -170,6 +179,8 @@ authRouter.post(
     const { code } = recoveryCodeSchema.parse(req.body);
     if (!req.sessionId) throw unauthorized();
     const result = await useRecoveryCode(req.userId as string, req.sessionId, code, req.requestId);
+    const token = req.cookies?.[sessionCookieName()] as string | undefined;
+    if (token && result.expiresAt) setSessionCookie(res, token, result.expiresAt);
     res.status(200).json({ data: result });
   }),
 );

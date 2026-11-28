@@ -89,14 +89,14 @@ export const api = createApi({
     }),
     login: builder.mutation<
       ApiResponse<{ mfaRequired?: boolean }>,
-      { identifier: string; password: string }
+      { email: string; password: string }
     >({
       query: (body) => ({ url: "/auth/login", method: "POST", body }),
       invalidatesTags: ["Account", "Cart"],
     }),
     register: builder.mutation<
       ApiResponse<unknown>,
-      { name: string; email: string; phone: string; password: string }
+      { fullName: string; email: string; phone: string; password: string }
     >({
       query: (body) => ({ url: "/auth/register", method: "POST", body }),
     }),

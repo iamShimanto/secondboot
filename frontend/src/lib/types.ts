@@ -186,8 +186,24 @@ export function normalizeProduct(raw: unknown): Product {
         : Number(r.compareAtMinor),
     currency: typeof r.currency === "string" ? r.currency : "BDT",
     status: typeof r.status === "string" ? r.status : stock ? String(stock.unitStatus ?? "") : undefined,
-    availability: stock ? (stock.available === true ? "in_stock" : "sold_out") : undefined,
-    stockQty: undefined,
+    // stock.available is a BOOLEAN for SERIALIZED units but a NUMBER (available qty)
+    // for QUANTITY stock — `50 === true` is false, which wrongly sold out every
+    // quantity listing. Fixed 2026-11-28 (manual crawl): numeric = qty > 0.
+    availability: stock
+      ? typeof stock.available === "number"
+        ? stock.available > 0
+          ? "in_stock"
+          : "sold_out"
+        : stock.available === true
+          ? "in_stock"
+          : "sold_out"
+      : undefined,
+    stockQty:
+      typeof stock?.onHand === "number"
+        ? stock.onHand
+        : typeof stock?.available === "number"
+          ? stock.available
+          : undefined,
     warrantyMonths:
       warranty && typeof warranty.durationDays === "number"
         ? Math.round(warranty.durationDays / 30)

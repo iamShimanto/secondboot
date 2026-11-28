@@ -1,0 +1,31 @@
+{
+  "supplier": {
+    "status": 201,
+    "id": "d615a385-9f77-4c63-849a-410bea571d62"
+  },
+  "purchaseOrder": {
+    "status": 201,
+    "id": "17f4e5c8-1f8d-43ba-bbff-723960940748"
+  },
+  "blogCategory": {
+    "status": 201,
+    "id": "a3a4cf4d-d23b-4b50-8f7b-7688a0c85500"
+  },
+  "blogPost": {
+    "status": 201,
+    "id": "886f85f9-89a3-4e4b-b9ea-fdf513f62de0",
+    "slug": "buying-used-laptops-safely"
+  },
+  "faq": {
+    "status": 201,
+    "id": "9075a97e-5130-4b18-9763-115c1db09729"
+  },
+  "banner": {
+    "status": 201,
+    "id": "b9fb0d17-57e7-408b-91af-053e3949931a"
+  },
+  "ticket": {
+    "status": 201,
+    "id": "1fa9a820-a813-482a-b055-3b2589981235"
+  }
+}
