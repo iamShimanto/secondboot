@@ -508,6 +508,346 @@ async function main(): Promise<void> {
     create: { key: "checkout_cod", enabled: true, description: "Cash on delivery at checkout" },
   });
 
+  // ---------- Bug H fixtures (2026-11-28) ----------
+  // Minimal REAL fictional records so the 54 "unresolvable-id" routes from
+  // docs/MANUAL_TEST.md have ids to resolve. Everything is guarded by
+  // findFirst/findUnique so re-seeding is a no-op. Only models that exist
+  // are seeded — see the Bug H report for the models that do not exist
+  // (grading rules, barcodes, activity/alerts, tasks, admin search, ...).
+  const seedBuyerHash = await argon2.hash("Customer123!Seed", { type: argon2.argon2id });
+  const seedBuyer = await prisma.user.upsert({
+    where: { emailNormalized: "seed-buyer@secondboot.test" },
+    update: {},
+    create: { email: "seed-buyer@secondboot.test", emailNormalized: "seed-buyer@secondboot.test", passwordHash: seedBuyerHash, status: "ACTIVE" },
+  });
+  await prisma.customerProfile.upsert({
+    where: { userId: seedBuyer.id },
+    update: {},
+    create: { userId: seedBuyer.id, fullName: "Seed Buyer" },
+  });
+  // Seed address (for /account/addresses/:id/edit) + banner (for /admin/cms/banners/:id).
+  let seedAddressRow = await prisma.address.findFirst({ where: { userId: seedBuyer.id, recipient: "Seed Buyer" } });
+  if (!seedAddressRow) {
+    seedAddressRow = await prisma.address.create({
+      data: { userId: seedBuyer.id, type: "HOME", recipient: "Seed Buyer", phone: "01700000001", division: "Dhaka", district: "Dhaka", area: "Uttara", lines: "House 1, Road 1, Uttara", postalCode: "1230", isDefault: true },
+    });
+  }
+  let seedBanner = await prisma.banner.findFirst({ where: { title: "Seed Banner — Winter Sale" } });
+  if (!seedBanner) {
+    seedBanner = await prisma.banner.create({
+      data: { title: "Seed Banner — Winter Sale", linkUrl: "/deals", position: "HOME_HERO", status: "PUBLISHED" },
+    });
+  }
+
+  let seedSupplier = await prisma.supplier.findFirst({ where: { name: "Seed Supplier Ltd" } });
+  if (!seedSupplier) {
+    seedSupplier = await prisma.supplier.create({ data: { name: "Seed Supplier Ltd", contactName: "Seed Contact", email: "supplier@seed.test", phone: "01700000000" } });
+  }
+
+  // Integration configs (read-only status rows for /admin/integrations/*).
+  for (const provider of ["sslcommerz", "courier", "email", "sms"]) {
+    await prisma.integrationConfig.upsert({
+      where: { provider },
+      update: {},
+      create: { provider, status: "DISABLED", secretReference: provider === "sslcommerz" ? "env:SSLCOMMERZ_STORE_ID" : null, config: {} },
+    });
+  }
+
+  // Attribute group (for /admin/attribute-groups/:id).
+  let seedGroup = await prisma.attributeGroup.findFirst({ where: { name: "General" } });
+  if (!seedGroup) seedGroup = await prisma.attributeGroup.create({ data: { name: "General", sortOrder: 0 } });
+  const cpuAttrId = attributeByKey.get("cpu");
+  if (cpuAttrId) {
+    await prisma.attributeDefinition.updateMany({ where: { id: cpuAttrId, groupId: null }, data: { groupId: seedGroup.id } });
+  }
+
+  // Bundle (for /bundles/[slug] + /admin/bundles/:id).
+  const seedBundle = await prisma.bundle.upsert({
+    where: { slug: "laptop-starter-bundle" },
+    update: { status: "PUBLISHED" },
+    create: { name: "Laptop Starter Bundle", slug: "laptop-starter-bundle", description: "Seed fixture bundle: laptop + USB-C cable.", status: "PUBLISHED" },
+  });
+  for (const variantId of [laptopVariant.id, cableVariant.id]) {
+    await prisma.bundleItem.upsert({
+      where: { bundleId_variantId: { bundleId: seedBundle.id, variantId } },
+      update: {},
+      create: { bundleId: seedBundle.id, variantId, quantity: 1 },
+    });
+  }
+
+  // Guide (BlogPost, category "guides") + help article (FAQ).
+  const guidesCategory = await prisma.blogCategory.upsert({
+    where: { slug: "guides" },
+    update: {},
+    create: { slug: "guides", name: "Guides" },
+  });
+  await prisma.blogPost.upsert({
+    where: { slug: "how-to-check-a-used-laptop" },
+    update: { status: "PUBLISHED" },
+    create: { categoryId: guidesCategory.id, slug: "how-to-check-a-used-laptop", title: "How to check a used laptop", bodyHtml: "<h1>How to check a used laptop</h1><p>Seed fixture guide: check the screen, battery health, ports and warranty before you buy.</p>", status: "PUBLISHED", publishedAt: new Date() },
+  });
+  const seedFaq = await prisma.fAQ.findFirst({ where: { question: "How do I track my order?" } });
+  if (!seedFaq) {
+    await prisma.fAQ.create({ data: { question: "How do I track my order?", answer: "Enter your order number and tracking token on the Track order page.", category: "orders", status: "PUBLISHED" } });
+  }
+  await prisma.policyVersion.upsert({
+    where: { type_version: { type: "RETURN", version: 1 } },
+    update: {},
+    create: { type: "RETURN", version: 1, bodyHtml: "<h1>Return Policy v1</h1><p>Seed fixture policy version.</p>" },
+  });
+
+  // Scheduled listing (publishAt in the future) for /admin/listings/scheduled.
+  await prisma.productListing.upsert({
+    where: { slug: "usb-c-cable-1m-future" },
+    update: { publishAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) },
+    create: { variantId: cableVariant.id, conditionId: newConditionId, slug: "usb-c-cable-1m-future", title: "USB-C Cable — 1m (scheduled)", description: "Seed fixture: scheduled listing.", status: "DRAFT", priceMinor: 45000n, currency: "BDT", publishAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) },
+  });
+
+  // Second warehouse (transfer destination).
+  const warehouse2 = await prisma.warehouse.upsert({
+    where: { code: "WH-CTG-01" },
+    update: {},
+    create: { code: "WH-CTG-01", name: "Chattogram Warehouse", address: "Chattogram, Bangladesh", status: "ACTIVE" },
+  });
+
+  // ---------- Fixture orders ----------
+  // Order A (PLACED, seed buyer): invoice, shipment + pick/pack/courier/
+  // exception/COD collection, return, warranty entitlement + claim,
+  // service job + pickup + replacement, refund, credit note, COD settlement.
+  // Order B (CANCELLED): cancellation request.
+  const laptopListing = await prisma.productListing.findUnique({ where: { slug: "dell-latitude-5420-like-new-001" } });
+  const seedAddress = { recipient: "Seed Buyer", phone: "01700000001", division: "Dhaka", district: "Dhaka", lines: "House 1, Road 1, Uttara" };
+  const seedContact = { name: "Seed Buyer", email: "seed-buyer@secondboot.test", phone: "01700000001" };
+  let orderA = await prisma.order.findUnique({ where: { number: "SB-20261128-900001" } });
+  if (!orderA && laptopListing) {
+    orderA = await prisma.order.create({
+      data: {
+        number: "SB-20261128-900001",
+        customerId: seedBuyer.id,
+        status: "PLACED",
+        paymentStatus: "UNPAID",
+        paymentMethod: "COD",
+        currency: "BDT",
+        subtotalMinor: 8500000n,
+        discountMinor: 0n,
+        shippingMinor: 6000n,
+        taxMinor: 0n,
+        totalMinor: 8506000n,
+        addressSnapshot: seedAddress as Prisma.InputJsonValue,
+        contactSnapshot: seedContact as Prisma.InputJsonValue,
+        termsVersion: "terms-v1",
+        items: {
+          create: {
+            listingId: laptopListing.id,
+            unitId: laptopUnitId,
+            variantId: laptopVariant.id,
+            quantity: 1,
+            unitPriceMinor: 8500000n,
+            discountMinor: 0n,
+            taxMinor: 0n,
+            lineTotalMinor: 8500000n,
+            productSnapshot: { title: laptopListing.title, slug: laptopListing.slug, variantSku: laptopVariant.sku } as Prisma.InputJsonValue,
+          },
+        },
+        statusHistory: { create: { fromStatus: null, toStatus: "PLACED", note: "Seed fixture order" } },
+      },
+    });
+    await prisma.payment.create({ data: { orderId: orderA.id, method: "COD", status: "UNPAID", amountMinor: 8506000n, currency: "BDT" } });
+    const invoiceA = await prisma.invoice.create({
+      data: {
+        orderId: orderA.id, number: "INV-20261128-900001", status: "DRAFT",
+        subtotalMinor: 8500000n, taxMinor: 0n, totalMinor: 8506000n, currency: "BDT",
+        lines: { create: { description: laptopListing.title, quantity: 1, unitPriceMinor: 8500000n, lineTotalMinor: 8500000n } },
+      },
+    });
+    await prisma.creditNote.create({ data: { invoiceId: invoiceA.id, number: "CN-20261128-900001", amountMinor: 450000n, reason: "Seed fixture: goodwill credit" } });
+    const orderItemA = await prisma.orderItem.findFirst({ where: { orderId: orderA.id } });
+    const paymentA = await prisma.payment.findFirst({ where: { orderId: orderA.id } });
+    if (orderItemA && paymentA) {
+      await prisma.refund.create({
+        data: {
+          paymentId: paymentA.id, status: "PENDING_APPROVAL", amountMinor: 450000n, reason: "Seed fixture: partial refund",
+          allocations: { create: { orderItemId: orderItemA.id, quantity: 1, amountMinor: 450000n } },
+        },
+      });
+      const shipmentA = await prisma.shipment.create({
+        data: {
+          orderId: orderA.id, warehouseId: warehouse.id, provider: "manual", status: "PENDING", trackingRef: "TRK-SEED-001",
+          items: { create: { orderItemId: orderItemA.id, quantity: 1 } },
+        },
+      });
+      const pickList = await prisma.pickList.create({ data: { shipmentId: shipmentA.id, status: "PENDING" } });
+      await prisma.pickLine.create({ data: { pickListId: pickList.id, orderItemId: orderItemA.id, quantity: 1, picked: false } });
+      await prisma.packingRecord.create({ data: { shipmentId: shipmentA.id, packedById: owner.id, weightGrams: 2200, dimensions: "40x30x8cm" } });
+      await prisma.courierEvent.create({ data: { shipmentId: shipmentA.id, provider: "manual", eventKey: "seed-courier-001", status: "BOOKED", payload: { note: "Seed fixture courier event" } } });
+      await prisma.deliveryException.create({ data: { shipmentId: shipmentA.id, reason: "Seed fixture: recipient unreachable on first attempt" } });
+      const codCollection = await prisma.cODCollection.create({ data: { shipmentId: shipmentA.id, orderId: orderA.id, amountMinor: 8506000n, status: "EXPECTED" } });
+      const settlement = await prisma.cODSettlement.create({ data: { status: "EXPECTED", periodStart: new Date(), periodEnd: new Date(), totalMinor: 8506000n } });
+      await prisma.cODSettlementLine.create({ data: { settlementId: settlement.id, collectionId: codCollection.id, amountMinor: 8506000n } });
+      await prisma.cODCollection.update({ where: { id: codCollection.id }, data: { settlementId: settlement.id } });
+      const returnA = await prisma.returnRequest.create({
+        data: {
+          orderId: orderA.id, status: "REQUESTED", reason: "Seed fixture: changed mind",
+          items: { create: { orderItemId: orderItemA.id, quantity: 1, requestedResolution: "REFUND" } },
+        },
+      });
+      void returnA;
+      const entitlement = await prisma.warrantyEntitlement.create({
+        data: {
+          orderItemId: orderItemA.id, policyVersionId: warrantyVersion.id,
+          startAt: new Date(), endAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+          snapshot: { policy: "Standard 30-day" } as Prisma.InputJsonValue,
+        },
+      });
+      const claim = await prisma.warrantyClaim.create({
+        data: {
+          entitlementId: entitlement.id, status: "OPEN", issue: "Seed fixture: screen flicker",
+          items: { create: { description: "Screen flickers intermittently" } },
+        },
+      });
+      const serviceJob = await prisma.serviceJob.create({ data: { claimId: claim.id, status: "OPEN", diagnosis: "Seed fixture: suspected loose display cable" } });
+      await prisma.pickupRequest.create({ data: { serviceJobId: serviceJob.id, addressSnapshot: seedAddress as Prisma.InputJsonValue, status: "REQUESTED" } });
+      await prisma.replacementAllocation.create({ data: { serviceJobId: serviceJob.id, unitId: monitorUnitId, quantity: 1 } });
+    }
+  }
+  let orderB = await prisma.order.findUnique({ where: { number: "SB-20261128-900002" } });
+  if (!orderB && laptopListing) {
+    orderB = await prisma.order.create({
+      data: {
+        number: "SB-20261128-900002",
+        customerId: seedBuyer.id,
+        status: "CANCELLED",
+        paymentStatus: "CANCELLED",
+        paymentMethod: "COD",
+        currency: "BDT",
+        subtotalMinor: 45000n,
+        discountMinor: 0n,
+        shippingMinor: 6000n,
+        taxMinor: 0n,
+        totalMinor: 51000n,
+        addressSnapshot: seedAddress as Prisma.InputJsonValue,
+        contactSnapshot: seedContact as Prisma.InputJsonValue,
+        termsVersion: "terms-v1",
+        statusHistory: { create: { fromStatus: "PLACED", toStatus: "CANCELLED", note: "Seed fixture cancellation" } },
+      },
+    });
+    await prisma.cancellationRequest.create({ data: { orderId: orderB.id, reason: "Seed fixture: customer changed mind", status: "REQUESTED" } });
+  }
+
+  // Repair job on the laptop unit (for /admin/repairs/:id).
+  const existingRepair = await prisma.repairJob.findFirst({ where: { unitId: laptopUnitId, diagnosis: "Seed fixture: screen flicker" } });
+  if (!existingRepair) {
+    await prisma.repairJob.create({ data: { unitId: laptopUnitId, status: "OPEN", diagnosis: "Seed fixture: screen flicker" } });
+  }
+
+  // Support ticket from the seed buyer (for /admin/tickets/:id).
+  const existingTicket = await prisma.ticket.findFirst({ where: { customerId: seedBuyer.id, subject: "Seed fixture: delivery question" } });
+  if (!existingTicket) {
+    await prisma.ticket.create({ data: { customerId: seedBuyer.id, subject: "Seed fixture: delivery question", status: "OPEN", priority: "MEDIUM" } });
+  }
+
+  // Inventory ops: adjustment, count, transfer (for their detail routes).
+  const existingAdjustment = await prisma.stockAdjustment.findFirst({ where: { batchId: cableBatch.id, reason: "Seed fixture: damaged cable" } });
+  if (!existingAdjustment) {
+    await prisma.stockAdjustment.create({ data: { batchId: cableBatch.id, warehouseId: warehouse.id, quantityDelta: -1, reason: "Seed fixture: damaged cable", status: "REQUESTED", requestedById: owner.id } });
+  }
+  let seedCount = await prisma.stockCount.findFirst({ where: { warehouseId: warehouse.id, status: "DRAFT" } });
+  if (!seedCount) {
+    seedCount = await prisma.stockCount.create({ data: { warehouseId: warehouse.id, status: "DRAFT", createdById: owner.id } });
+    await prisma.stockCountLine.create({ data: { countId: seedCount.id, batchId: cableBatch.id, systemQty: 50, countedQty: 49 } });
+  }
+  let seedTransfer = await prisma.transfer.findFirst({ where: { sourceWarehouseId: warehouse.id, destinationWarehouseId: warehouse2.id } });
+  if (!seedTransfer) {
+    seedTransfer = await prisma.transfer.create({ data: { sourceWarehouseId: warehouse.id, destinationWarehouseId: warehouse2.id, status: "DRAFT" } });
+    await prisma.transferLine.create({ data: { transferId: seedTransfer.id, batchId: cableBatch.id, quantity: 5 } });
+  }
+
+  // Part + stock + movement (for /admin/parts/:id flows).
+  let seedPart = await prisma.part.findUnique({ where: { sku: "PART-SCR-14IN" } });
+  if (!seedPart) {
+    seedPart = await prisma.part.create({ data: { sku: "PART-SCR-14IN", name: "14in Laptop Screen", unitCost: 1200000n } });
+  }
+  await prisma.partStock.upsert({
+    where: { partId_warehouseId: { partId: seedPart.id, warehouseId: warehouse.id } },
+    update: {},
+    create: { partId: seedPart.id, warehouseId: warehouse.id, onHand: 3 },
+  });
+  const existingPartMovement = await prisma.partMovement.findFirst({ where: { partId: seedPart.id, reason: "SEED" } });
+  if (!existingPartMovement) {
+    await prisma.partMovement.create({ data: { partId: seedPart.id, quantity: 3, reason: "SEED" } });
+  }
+
+  // Finance: expense, reconciliation (+discrepancy), export job.
+  const existingExpense = await prisma.expense.findFirst({ where: { category: "Courier", description: "Seed fixture: courier fees" } });
+  if (!existingExpense) {
+    await prisma.expense.create({ data: { category: "Courier", description: "Seed fixture: courier fees", amountMinor: 6000n, currency: "BDT", approvalStatus: "DRAFT" } });
+  }
+  let seedRecon = await prisma.paymentReconciliation.findFirst({ where: { provider: "sslcommerz", status: "PENDING" } });
+  if (!seedRecon) {
+    seedRecon = await prisma.paymentReconciliation.create({
+      data: {
+        provider: "sslcommerz", periodStart: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000), periodEnd: new Date(),
+        providerTotalMinor: 8506000n, systemTotalMinor: 8506000n, status: "PENDING",
+      },
+    });
+    await prisma.reconciliationDiscrepancy.create({ data: { reconciliationId: seedRecon.id, reference: "SEED-REF-001", providerAmountMinor: 1000n, systemAmountMinor: null, note: "Seed fixture discrepancy" } });
+  }
+  const existingExport = await prisma.exportJob.findFirst({ where: { type: "orders", status: "COMPLETED", requestedById: owner.id } });
+  if (!existingExport) {
+    await prisma.exportJob.create({ data: { type: "orders", status: "COMPLETED", requestedById: owner.id } });
+  }
+
+  // Integration event + job execution (for /admin/integrations/events + /jobs).
+  await prisma.providerEvent.upsert({
+    where: { eventKey: "seed-sslcommerz-evt-001" },
+    update: {},
+    create: { provider: "sslcommerz", eventKey: "seed-sslcommerz-evt-001", payloadHash: "seed", payload: { note: "Seed fixture provider event" }, status: "VERIFIED", verifiedAt: new Date() },
+  });
+  const existingJob = await prisma.jobExecution.findFirst({ where: { jobName: "expire-promotions", status: "SUCCESS" } });
+  if (!existingJob) {
+    await prisma.jobExecution.create({ data: { jobName: "expire-promotions", status: "SUCCESS", detail: { note: "Seed fixture job run" }, finishedAt: new Date() } });
+  }
+
+  // Marketing notification (for /admin/marketing/notifications/:id).
+  const existingNotification = await prisma.notification.findFirst({ where: { userId: seedBuyer.id, subject: "Seed marketing: Winter Sale" } });
+  if (!existingNotification) {
+    await prisma.notification.create({ data: { userId: seedBuyer.id, channel: "EMAIL", subject: "Seed marketing: Winter Sale", body: "Seed fixture marketing notification." } });
+  }
+
+  // Supplier payment + supplier return (for /admin/supplier-payments/:id + /supplier-returns/:id).
+  const existingSupplierPayment = await prisma.supplierPayment.findFirst({ where: { supplierId: seedSupplier.id, reference: "SEED-PAY-001" } });
+  if (!existingSupplierPayment) {
+    await prisma.supplierPayment.create({ data: { supplierId: seedSupplier.id, amountMinor: 1000000n, currency: "BDT", method: "BANK_TRANSFER", reference: "SEED-PAY-001", paidAt: new Date() } });
+  }
+  const existingSupplierReturn = await prisma.supplierReturn.findFirst({ where: { supplierId: seedSupplier.id, reason: "Seed fixture: faulty batch" } });
+  if (!existingSupplierReturn) {
+    await prisma.supplierReturn.create({
+      data: {
+        supplierId: seedSupplier.id, status: "REQUESTED", reason: "Seed fixture: faulty batch",
+        lines: { create: { batchId: cableBatch.id, quantity: 2, amountMinor: 30000n } },
+      },
+    });
+  }
+
+  // Purchase order + goods receipt (for /admin/purchase-orders/:id + receipts).
+  const existingPo = await prisma.purchaseOrder.findUnique({ where: { number: "PO-SEED-001" } });
+  if (!existingPo) {
+    const po = await prisma.purchaseOrder.create({
+      data: {
+        number: "PO-SEED-001", supplierId: seedSupplier.id, warehouseId: warehouse.id,
+        status: "APPROVED", currency: "BDT", subtotalMinor: 150000n, totalMinor: 150000n,
+        lines: { create: { variantId: cableVariant.id, orderedQty: 10, unitCost: 15000n } },
+      },
+      include: { lines: true },
+    });
+    await prisma.goodsReceipt.create({
+      data: {
+        poId: po.id, warehouseId: warehouse.id, status: "RECEIVED", receivedById: owner.id,
+        lines: { create: { poLineId: po.lines[0].id, acceptedQty: 10, rejectedQty: 0, batchCode: "BATCH-CBL-001" } },
+      },
+    });
+  }
+
   // ---------- Summary ----------
   const counts = {
     users: await prisma.user.count(),

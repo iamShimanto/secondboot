@@ -21,6 +21,7 @@ import {
   updateListingSchema,
   updateVariantSchema,
 } from "./schemas";
+import { parseSort } from "../../lib/admin-read";
 import * as catalog from "./service";
 
 export const catalogRouter = Router();
@@ -93,11 +94,25 @@ catalogRouter.get(
 );
 
 catalogRouter.get(
+  "/catalog/collections/:slug",
+  asyncHandler(async (req, res) => {
+    res.json({ data: await catalog.getPublicCollection(param(req, "slug")) });
+  }),
+);
+
+catalogRouter.get(
   "/catalog/deals",
   asyncHandler(async (req, res) => {
     const { limit, offset } = pagination(req);
     const { deals, total } = await catalog.listPublicDeals(limit, offset);
     res.json({ data: deals, meta: pageMeta(total, limit, offset) });
+  }),
+);
+
+catalogRouter.get(
+  "/catalog/deals/:slug",
+  asyncHandler(async (req, res) => {
+    res.json({ data: await catalog.getPublicDeal(param(req, "slug")) });
   }),
 );
 
@@ -184,6 +199,258 @@ catalogRouter.get(
   "/catalog/bundles/:slug",
   asyncHandler(async (req, res) => {
     res.json({ data: await catalog.getPublicBundle(param(req, "slug")) });
+  }),
+);
+
+// ---------- Admin reads: categories / brands / models / variants (Bug H) ----------
+catalogRouter.get(
+  "/admin/categories",
+  requireAuth,
+  requirePermission("catalog.read"),
+  asyncHandler(async (req, res) => {
+    const { limit, offset } = pagination(req);
+    const sort = parseSort(req, ["title", "createdAt", "sortOrder"], "createdAt");
+    const { rows, total } = await catalog.listAdminCategories(
+      {
+        status: typeof req.query.status === "string" ? req.query.status : undefined,
+        search: typeof req.query.search === "string" ? req.query.search : undefined,
+      },
+      sort,
+      limit,
+      offset,
+    );
+    res.json({ data: rows, meta: pageMeta(total, limit, offset) });
+  }),
+);
+
+catalogRouter.get(
+  "/admin/categories/tree",
+  requireAuth,
+  requirePermission("catalog.read"),
+  asyncHandler(async (_req, res) => {
+    res.json({ data: await catalog.listCategoryTree() });
+  }),
+);
+
+catalogRouter.get(
+  "/admin/categories/:id",
+  requireAuth,
+  requirePermission("catalog.read"),
+  asyncHandler(async (req, res) => {
+    res.json({ data: await catalog.getAdminCategory(param(req, "id")) });
+  }),
+);
+
+catalogRouter.get(
+  "/admin/categories/:id/attributes",
+  requireAuth,
+  requirePermission("catalog.read"),
+  asyncHandler(async (req, res) => {
+    res.json({ data: await catalog.listCategoryAttributes(param(req, "id")) });
+  }),
+);
+
+catalogRouter.get(
+  "/admin/brands",
+  requireAuth,
+  requirePermission("catalog.read"),
+  asyncHandler(async (req, res) => {
+    const { limit, offset } = pagination(req);
+    const sort = parseSort(req, ["name", "createdAt"], "name", "asc");
+    const { rows, total } = await catalog.listAdminBrands(
+      { search: typeof req.query.search === "string" ? req.query.search : undefined },
+      sort,
+      limit,
+      offset,
+    );
+    res.json({ data: rows, meta: pageMeta(total, limit, offset) });
+  }),
+);
+
+catalogRouter.get(
+  "/admin/brands/:id",
+  requireAuth,
+  requirePermission("catalog.read"),
+  asyncHandler(async (req, res) => {
+    res.json({ data: await catalog.getAdminBrand(param(req, "id")) });
+  }),
+);
+
+catalogRouter.get(
+  "/admin/models",
+  requireAuth,
+  requirePermission("catalog.read"),
+  asyncHandler(async (req, res) => {
+    const { limit, offset } = pagination(req);
+    const sort = parseSort(req, ["name", "createdAt"], "name", "asc");
+    const { rows, total } = await catalog.listAdminModels(
+      {
+        categoryId: typeof req.query.categoryId === "string" ? req.query.categoryId : undefined,
+        brandId: typeof req.query.brandId === "string" ? req.query.brandId : undefined,
+        status: typeof req.query.status === "string" ? req.query.status : undefined,
+        search: typeof req.query.search === "string" ? req.query.search : undefined,
+      },
+      sort,
+      limit,
+      offset,
+    );
+    res.json({ data: rows, meta: pageMeta(total, limit, offset) });
+  }),
+);
+
+catalogRouter.get(
+  "/admin/models/:id",
+  requireAuth,
+  requirePermission("catalog.read"),
+  asyncHandler(async (req, res) => {
+    res.json({ data: await catalog.getAdminModel(param(req, "id")) });
+  }),
+);
+
+catalogRouter.get(
+  "/admin/variants",
+  requireAuth,
+  requirePermission("catalog.read"),
+  asyncHandler(async (req, res) => {
+    const { limit, offset } = pagination(req);
+    const sort = parseSort(req, ["name", "sku", "createdAt"], "name", "asc");
+    const { rows, total } = await catalog.listAdminVariants(
+      {
+        modelId: typeof req.query.modelId === "string" ? req.query.modelId : undefined,
+        status: typeof req.query.status === "string" ? req.query.status : undefined,
+        search: typeof req.query.search === "string" ? req.query.search : undefined,
+      },
+      sort,
+      limit,
+      offset,
+    );
+    res.json({ data: rows, meta: pageMeta(total, limit, offset) });
+  }),
+);
+
+catalogRouter.get(
+  "/admin/variants/:id",
+  requireAuth,
+  requirePermission("catalog.read"),
+  asyncHandler(async (req, res) => {
+    res.json({ data: await catalog.getAdminVariant(param(req, "id")) });
+  }),
+);
+
+catalogRouter.get(
+  "/admin/attributes",
+  requireAuth,
+  requirePermission("catalog.read"),
+  asyncHandler(async (req, res) => {
+    const { limit, offset } = pagination(req);
+    const sort = parseSort(req, ["label", "key", "sortOrder", "createdAt"], "sortOrder", "asc");
+    const { rows, total } = await catalog.listAdminAttributes(
+      {
+        groupId: typeof req.query.groupId === "string" ? req.query.groupId : undefined,
+        type: typeof req.query.type === "string" ? req.query.type : undefined,
+        search: typeof req.query.search === "string" ? req.query.search : undefined,
+      },
+      sort,
+      limit,
+      offset,
+    );
+    res.json({ data: rows, meta: pageMeta(total, limit, offset) });
+  }),
+);
+
+catalogRouter.get(
+  "/admin/attributes/:id",
+  requireAuth,
+  requirePermission("catalog.read"),
+  asyncHandler(async (req, res) => {
+    res.json({ data: await catalog.getAdminAttribute(param(req, "id")) });
+  }),
+);
+
+catalogRouter.get(
+  "/admin/attribute-groups",
+  requireAuth,
+  requirePermission("catalog.read"),
+  asyncHandler(async (req, res) => {
+    const { limit, offset } = pagination(req);
+    const sort = parseSort(req, ["name", "sortOrder", "createdAt"], "sortOrder", "asc");
+    const { rows, total } = await catalog.listAdminAttributeGroups(sort, limit, offset);
+    res.json({ data: rows, meta: pageMeta(total, limit, offset) });
+  }),
+);
+
+catalogRouter.get(
+  "/admin/attribute-groups/:id",
+  requireAuth,
+  requirePermission("catalog.read"),
+  asyncHandler(async (req, res) => {
+    res.json({ data: await catalog.getAdminAttributeGroup(param(req, "id")) });
+  }),
+);
+
+catalogRouter.get(
+  "/admin/conditions",
+  requireAuth,
+  requirePermission("catalog.read"),
+  asyncHandler(async (req, res) => {
+    const { limit, offset } = pagination(req);
+    const sort = parseSort(req, ["label", "code", "createdAt"], "label", "asc");
+    const active = req.query.active === "true" ? true : req.query.active === "false" ? false : undefined;
+    const { rows, total } = await catalog.listAdminConditions({ active }, sort, limit, offset);
+    res.json({ data: rows, meta: pageMeta(total, limit, offset) });
+  }),
+);
+
+catalogRouter.get(
+  "/admin/conditions/:id",
+  requireAuth,
+  requirePermission("catalog.read"),
+  asyncHandler(async (req, res) => {
+    res.json({ data: await catalog.getAdminCondition(param(req, "id")) });
+  }),
+);
+
+catalogRouter.get(
+  "/admin/compatibility",
+  requireAuth,
+  requirePermission("catalog.read"),
+  asyncHandler(async (req, res) => {
+    const { limit, offset } = pagination(req);
+    const { rows, total } = await catalog.listAdminCompatibility(
+      { variantId: typeof req.query.variantId === "string" ? req.query.variantId : undefined },
+      limit,
+      offset,
+    );
+    res.json({ data: rows, meta: pageMeta(total, limit, offset) });
+  }),
+);
+
+catalogRouter.get(
+  "/admin/bundles",
+  requireAuth,
+  requirePermission("catalog.read"),
+  asyncHandler(async (req, res) => {
+    const { limit, offset } = pagination(req);
+    const sort = parseSort(req, ["name", "createdAt"], "name", "asc");
+    const { rows, total } = await catalog.listAdminBundles(
+      {
+        status: typeof req.query.status === "string" ? req.query.status : undefined,
+        search: typeof req.query.search === "string" ? req.query.search : undefined,
+      },
+      sort,
+      limit,
+      offset,
+    );
+    res.json({ data: rows, meta: pageMeta(total, limit, offset) });
+  }),
+);
+
+catalogRouter.get(
+  "/admin/bundles/:id",
+  requireAuth,
+  requirePermission("catalog.read"),
+  asyncHandler(async (req, res) => {
+    res.json({ data: await catalog.getAdminBundle(param(req, "id")) });
   }),
 );
 
@@ -361,6 +628,26 @@ catalogRouter.get(
     const { limit, offset } = pagination(req);
     const { rows, total } = await catalog.listAdminListings(status, limit, offset);
     res.json({ data: rows, meta: pageMeta(total, limit, offset) });
+  }),
+);
+
+catalogRouter.get(
+  "/admin/listings/scheduled",
+  requireAuth,
+  requirePermission("catalog.read"),
+  asyncHandler(async (req, res) => {
+    const { limit, offset } = pagination(req);
+    const { rows, total } = await catalog.listScheduledListings(limit, offset);
+    res.json({ data: rows, meta: pageMeta(total, limit, offset) });
+  }),
+);
+
+catalogRouter.get(
+  "/admin/listings/:id",
+  requireAuth,
+  requirePermission("catalog.read"),
+  asyncHandler(async (req, res) => {
+    res.json({ data: await catalog.getAdminListing(param(req, "id")) });
   }),
 );
 

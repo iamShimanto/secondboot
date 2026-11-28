@@ -159,6 +159,56 @@ procurementRouter.get(
 );
 
 // ---------- Supplier returns / payments ----------
+procurementRouter.get(
+  "/admin/supplier-returns",
+  ...read,
+  asyncHandler(async (req, res) => {
+    const { limit, offset } = pagination(req);
+    const { rows, total } = await procurement.listSupplierReturns(
+      {
+        supplierId: typeof req.query.supplierId === "string" ? req.query.supplierId : undefined,
+        status: typeof req.query.status === "string" ? req.query.status : undefined,
+      },
+      limit,
+      offset,
+    );
+    res.json({ data: rows, meta: pageMeta(total, limit, offset) });
+  }),
+);
+
+procurementRouter.get(
+  "/admin/supplier-returns/:id",
+  ...read,
+  asyncHandler(async (req, res) => {
+    res.json({ data: await procurement.getSupplierReturn(param(req, "id")) });
+  }),
+);
+
+procurementRouter.get(
+  "/admin/supplier-payments",
+  ...read,
+  asyncHandler(async (req, res) => {
+    const { limit, offset } = pagination(req);
+    const { rows, total } = await procurement.listSupplierPayments(
+      {
+        supplierId: typeof req.query.supplierId === "string" ? req.query.supplierId : undefined,
+        poId: typeof req.query.poId === "string" ? req.query.poId : undefined,
+      },
+      limit,
+      offset,
+    );
+    res.json({ data: rows, meta: pageMeta(total, limit, offset) });
+  }),
+);
+
+procurementRouter.get(
+  "/admin/supplier-payments/:id",
+  ...read,
+  asyncHandler(async (req, res) => {
+    res.json({ data: await procurement.getSupplierPayment(param(req, "id")) });
+  }),
+);
+
 procurementRouter.post(
   "/admin/supplier-returns",
   requireAuth,

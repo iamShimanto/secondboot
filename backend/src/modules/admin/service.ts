@@ -260,6 +260,127 @@ export async function listFeatureFlags() {
   return prisma.featureFlag.findMany({ orderBy: { key: "asc" } });
 }
 
+// ---------- Admin reads: role / staff detail, integration events/jobs/health (Bug H) ----------
+
+export async function getRole(id: string) {
+  const row = await prisma.role.findUnique({
+    where: { id },
+    include: {
+      permissions: { include: { permission: { select: { id: true, key: true, domain: true, action: true } } } },
+      _count: { select: { users: true } },
+    },
+  });
+  if (!row) throw notFound("Role not found");
+  return row;
+}
+
+export async function getStaff(id: string) {
+  const row = await prisma.user.findUnique({
+    where: { id },
+    select: {
+      ...safeStaffSelect,
+      staffProfile: {
+        select: {
+          id: true,
+          fullName: true,
+          employeeCode: true,
+          mfaRequired: true,
+          warehouseScopes: { include: { warehouse: { select: { id: true, code: true, name: true } } } },
+        },
+      },
+    },
+  });
+  if (!row || !row.staffProfile) throw notFound("Staff user not found");
+  return row;
+}
+
+export async function getIntegration(provider: string) {
+  const row = await prisma.integrationConfig.findUnique({ where: { provider } });
+  if (!row) throw notFound("Integration not found");
+  return row;
+}
+
+export async function listProviderEvents(
+  filters: { provider?: string; status?: string },
+  limit: number,
+  offset: number,
+) {
+  const where: Prisma.ProviderEventWhereInput = {
+    ...(filters.provider ? { provider: filters.provider } : {}),
+    ...(filters.status ? { status: filters.status } : {}),
+  };
+  const [total, rows] = await Promise.all([
+    prisma.providerEvent.count({ where }),
+    // Payloads can be large and may carry provider data — never return the
+    // raw payload in a list; the detail is available via the webhook log.
+    prisma.providerEvent.findMany({
+      where,
+      select: { id: true, provider: true, eventKey: true, payloadHash: true, status: true, verifiedAt: true, createdAt: true },
+      orderBy: { createdAt: "desc" },
+      take: limit,
+      skip: offset,
+    }),
+  ]);
+  return { rows, total };
+}
+
+export async function listIntegrationJobs(
+  filters: { jobName?: string; status?: string },
+  limit: number,
+  offset: number,
+) {
+  const where: Prisma.JobExecutionWhereInput = {
+    ...(filters.jobName ? { jobName: filters.jobName } : {}),
+    ...(filters.status ? { status: filters.status as Prisma.JobExecutionWhereInput["status"] } : {}),
+  };
+  const [total, rows] = await Promise.all([
+    prisma.jobExecution.count({ where }),
+    prisma.jobExecution.findMany({ where, orderBy: { startedAt: "desc" }, take: limit, skip: offset }),
+  ]);
+  return { rows, total };
+}
+
+/** Read-only integration health: per-provider config status + last test,
+ * recent provider-event outcomes (24h) and the latest run of each job.
+ * Never performs a live provider call. */
+export async function getIntegrationsHealth() {
+  const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
+  const [configs, events, jobs] = await Promise.all([
+    prisma.integrationConfig.findMany({ orderBy: { provider: "asc" } }),
+    prisma.providerEvent.findMany({
+      where: { createdAt: { gte: since } },
+      select: { provider: true, status: true },
+    }),
+    prisma.jobExecution.findMany({ orderBy: { startedAt: "desc" }, take: 25 }),
+  ]);
+  const eventsByProvider = new Map<string, { total: number; verified: number; rejected: number; pending: number }>();
+  for (const e of events) {
+    const agg = eventsByProvider.get(e.provider) ?? { total: 0, verified: 0, rejected: 0, pending: 0 };
+    agg.total += 1;
+    if (e.status === "VERIFIED" || e.status === "PROCESSED") agg.verified += 1;
+    else if (e.status === "REJECTED") agg.rejected += 1;
+    else agg.pending += 1;
+    eventsByProvider.set(e.provider, agg);
+  }
+  const latestJobByName = new Map<string, (typeof jobs)[number]>();
+  for (const j of jobs) {
+    if (!latestJobByName.has(j.jobName)) latestJobByName.set(j.jobName, j);
+  }
+  return {
+    providers: configs.map((c) => ({
+      provider: c.provider,
+      status: c.status,
+      lastTestedAt: c.lastTestedAt,
+      lastTestResult: c.lastTestResult,
+      // secretReference is an env reference (e.g. "env:SSLCOMMERZ_STORE_ID"),
+      // never a secret value — safe to show that a reference exists.
+      hasSecretReference: Boolean(c.secretReference),
+      events24h: eventsByProvider.get(c.provider) ?? { total: 0, verified: 0, rejected: 0, pending: 0 },
+    })),
+    latestJobs: [...latestJobByName.values()],
+  };
+}
+
 export async function updateFeatureFlag(key: string, enabled: boolean, actorId: string, requestId: string) {
   const flag = await prisma.featureFlag.upsert({ where: { key }, update: { enabled }, create: { key, enabled } });
   await auditLog({ actorId, action: "feature_flag.update", entityType: "FeatureFlag", entityId: flag.id, diff: { key, enabled }, requestId });

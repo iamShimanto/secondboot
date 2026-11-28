@@ -8,6 +8,6 @@ export const metadata: Metadata = { title: "Grading rules" };
 export default function Page() {
   return (
     <Suspense fallback={<div className="container" style={{ paddingTop: 24 }}><LoadingSkeleton rows={5} /></div>}>
-      <AdminListPage title="Grading rules" endpoint="/admin/grading-rules" permission="grading-rules.read" columns={[{ key: "category", label: "Category" }, { key: "grade", label: "Grade" }, { key: "status", label: "Status" }, { key: "createdAt", label: "Effective" }]} detailHref="/admin/grading-rules/{id}" />
+      <AdminListPage title="Grading rules" endpoint="/admin/inspection-templates" permission="grading-rules.read" columns={[{ key: "name", label: "Template" }, { key: "version", label: "Version" }, { key: "status", label: "Status" }, { key: "createdAt", label: "Created" }]} detailHref="/admin/inspection-templates/{id}" />
     </Suspense>  );
 }

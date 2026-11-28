@@ -6,13 +6,20 @@ import {
   cancelOrder,
   confirmOrder,
   createOrderPaymentAttempt,
+  getAccountOrderInvoice,
+  getAccountOrderTracking,
   getAdminOrder,
+  getOwnRefund,
   listAdminOrders,
+  listOrderCancellations,
+  listOrderQueue,
   listOwnOrders,
+  listOwnRefunds,
   loadOrderForCaller,
   setOrderStatus,
   trackGuestOrder,
 } from "./service";
+import { listUserSessions } from "../auth/service";
 import { serializeOrder } from "../checkout/service";
 
 export const ordersRouter = Router();
@@ -24,6 +31,49 @@ ordersRouter.get(
   asyncHandler(async (req, res) => {
     const result = await listOwnOrders(req);
     res.json({ data: result.data, meta: result.meta });
+  }),
+);
+
+ordersRouter.get(
+  "/account/orders/:id/invoice",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    res.json({ data: await getAccountOrderInvoice(req, req.params.id as string) });
+  }),
+);
+
+ordersRouter.get(
+  "/account/orders/:id/tracking",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    res.json({ data: await getAccountOrderTracking(req, req.params.id as string) });
+  }),
+);
+
+ordersRouter.get(
+  "/account/refunds",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const result = await listOwnRefunds(req);
+    res.json({ data: result.data, meta: result.meta });
+  }),
+);
+
+ordersRouter.get(
+  "/account/refunds/:id",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    res.json({ data: await getOwnRefund(req, req.params.id as string) });
+  }),
+);
+
+// Own sessions: alias of GET /auth/sessions (same handler, same shape).
+// The account page calls /account/sessions; /auth/sessions stays canonical.
+ordersRouter.get(
+  "/account/sessions",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    res.json({ data: await listUserSessions(req.userId as string, req.sessionId) });
   }),
 );
 
@@ -61,6 +111,29 @@ ordersRouter.post(
 );
 
 // Admin.
+// Literal sub-paths BEFORE /:id: Express matches in registration order and
+// GET /admin/orders/:id used to swallow "cancellations"/"queue", which then
+// 500'd inside Prisma (malformed UUID). Regression-tested (Bug H §2).
+ordersRouter.get(
+  "/admin/orders/cancellations",
+  requireAuth,
+  requirePermission("orders.read"),
+  asyncHandler(async (req, res) => {
+    const result = await listOrderCancellations(req);
+    res.json({ data: result.data, meta: result.meta });
+  }),
+);
+
+ordersRouter.get(
+  "/admin/orders/queue",
+  requireAuth,
+  requirePermission("orders.read"),
+  asyncHandler(async (req, res) => {
+    const result = await listOrderQueue(req);
+    res.json({ data: result.data, meta: result.meta });
+  }),
+);
+
 ordersRouter.get(
   "/admin/orders",
   requireAuth,

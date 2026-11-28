@@ -1,10 +1,15 @@
 # SecondBoot — API Contracts
 
 Base URL (same-origin): `/api/v1`. Health (unversioned): `/health/live`, `/health/ready`.
-Generated from the implemented routers (`backend/src/modules/*/routes.ts`) — 303
-endpoints at the time of writing (incl. the 15 pricing routes), plus 2 health
-endpoints (`/health/live`, `/health/ready`). Every route does real DB work;
-there are no stub endpoints.
+Generated from the implemented routers (`backend/src/modules/*/routes.ts`) — 359
+endpoints at the time of writing (303 before the Bug H backend pass of
+2026-11-28, +45 then; +10 more in the coordinator remainder pass the same day:
+GET /admin/counts, /admin/counts/:id, /admin/adjustments, /admin/adjustments/:id,
+/admin/transfers, /admin/transfers/:id, /admin/parts/:id,
+/catalog/collections/:slug, /catalog/deals/:slug, /content/faqs/:slug;
++1 in the re-crawl follow-up: GET /account/addresses/:id),
+plus 2 health endpoints (`/health/live`, `/health/ready`).
+Every route does real DB work; there are no stub endpoints.
 
 ## Conventions
 - Response envelope: `{ "data": ..., "meta": { "total","limit","page","pages" } }`
@@ -91,6 +96,92 @@ POST /api/v1/orders/:id/payment-attempts {"method":"ONLINE_LOCAL"} → {"data":{
 GET  /api/v1/orders/guest/track?number=SB-…&token=… → order timeline (token verified by hash; wrong token → 404)
 ```
 
+## Account — invoice / tracking / refunds / sessions (Bug H, 2026-11-28)
+```http
+GET /api/v1/account/orders/:id/invoice → {"data":{"id","number":"INV-…","status","subtotalMinor","totalMinor",
+    "lines":[…],"creditNotes":[…],"orderNumber":"SB-…"}} — the immutable invoice
+    snapshot checkout created for the order; 404 when no invoice was ever issued.
+    Ownership-checked (another customer's order → 404, no enumeration).
+GET /api/v1/account/orders/:id/tracking → {"data":{"order":{…serialized…},
+    "shipments":[…courierEvents, exceptions, pick/pack…],
+    "timeline":[{"label","at","kind":"order"|"shipment"|"courier"|"exception"}]}}
+GET /api/v1/account/refunds → own refunds only (via payment → order → customerId)
+GET /api/v1/account/refunds/:id → one own refund; another customer's refund → 404
+GET /api/v1/account/sessions → alias of GET /auth/sessions (same shape, same handler)
+```
+Order ids in account/admin order routes accept EITHER the UUID or the public
+order number (`SB-YYYYMMDD-NNNNNN`); anything else (e.g. a literal word such
+as `cancellations`) 404s and never reaches Prisma — previously it 500'd.
+
+## Admin — order queue / cancellations (Bug H, 2026-11-28)
+```http
+GET /api/v1/admin/orders/queue?status=PLACED → unfulfilled orders needing action
+    (default PLACED/CONFIRMED/PROCESSING), oldest first (createdAt asc).
+    Registered BEFORE /admin/orders/:id — the literal segment used to be
+    swallowed by :id and 500 inside Prisma.
+GET /api/v1/admin/orders/cancellations?status=REQUESTED → CancellationRequest rows
+    with their order (number, status, totalMinor), newest first.
+```
+
+## Admin — catalog / inventory / quality / procurement / admin reads (Bug H, 2026-11-28)
+All are `requireAuth` + the sibling write route's `requirePermission`
+(`catalog.read`, `inventory.read`, `quality.read`, `purchasing.read`,
+`admin.read`, `support.read`). Lists take `?page=&limit=` and an allow-listed
+`?sort=` (`sort=title` asc, `sort=-createdAt` desc; unknown fields fall back
+to the default). Filters are allow-listed per route (`status`, `search`,
+`categoryId`, `brandId`, `modelId`, `groupId`, `type`, `variantId`,
+`supplierId`, `poId`, `unitId`, `warehouseId`, `provider`, `jobName`).
+```http
+GET /api/v1/admin/categories → flat paginated list (?status=&search=)
+GET /api/v1/admin/categories/tree → full tree (same shape as /catalog/categories)
+GET /api/v1/admin/categories/:id → category + parent/children/assigned attributes
+GET /api/v1/admin/categories/:id/attributes → CategoryAttribute rows with attribute
+GET /api/v1/admin/brands · GET /api/v1/admin/brands/:id (with models)
+GET /api/v1/admin/models · GET /api/v1/admin/models/:id (brand, category, variants, attribute values)
+GET /api/v1/admin/variants · GET /api/v1/admin/variants/:id (model, attribute values, listings)
+GET /api/v1/admin/attributes · GET /api/v1/admin/attributes/:id (group, options)
+GET /api/v1/admin/attribute-groups · GET /api/v1/admin/attribute-groups/:id (with attributes)
+GET /api/v1/admin/conditions · GET /api/v1/admin/conditions/:id
+GET /api/v1/admin/compatibility?variantId= → mappings with both variants resolved
+GET /api/v1/admin/bundles · GET /api/v1/admin/bundles/:id (items + offers)
+GET /api/v1/admin/listings/:id → listing + variant/model/brand/category, condition,
+    unit (id/internalCode/status only), warranty version, media, last 10 price-history rows
+GET /api/v1/admin/listings/scheduled → listings with publishAt in the future
+    (ListingStatus has no SCHEDULED value; scheduling is a future publishAt)
+GET /api/v1/admin/warehouses/:id → warehouse + bins + unit/balance counts
+GET /api/v1/admin/warehouses/:id/stock → {"data":[balances…],"meta":…,"warehouse":…,
+    "units":[serialized units…],"unitsTotal":n} (balances are the paginated list;
+    unit rows keep the sibling GET /admin/units/:id shape incl. receivedCost —
+    admin-only, already exposed there)
+GET /api/v1/admin/inspections/:id → inspection + template/items, results, defects, approvals
+GET /api/v1/admin/inspections/:id/results → results with template-item key/label
+GET /api/v1/admin/inspections/:id/review → read-only QC decision view:
+    {inspection, summary:{total,pass,fail,na,defects}, latestApproval, canApprove}
+GET /api/v1/admin/repairs · GET /api/v1/admin/repairs/:id (already existed)
+GET /api/v1/admin/supplier-payments · GET /api/v1/admin/supplier-payments/:id
+GET /api/v1/admin/supplier-returns · GET /api/v1/admin/supplier-returns/:id
+GET /api/v1/admin/roles/:id · GET /api/v1/admin/staff/:id (no passwordHash; staff incl. warehouse scopes)
+GET /api/v1/admin/tickets/:id → ticket + customer + messages with authors
+GET /api/v1/admin/integrations/:provider → one IntegrationConfig (secretReference is
+    an env reference such as "env:SSLCOMMERZ_STORE_ID", never a secret value)
+GET /api/v1/admin/integrations/events?provider=&status= → ProviderEvents WITHOUT the
+    raw payload (list only: id, provider, eventKey, payloadHash, status, verifiedAt)
+GET /api/v1/admin/integrations/jobs?jobName=&status= → JobExecution rows
+GET /api/v1/admin/integrations/health → read-only status: per-provider config
+    (status, lastTestedAt, lastTestResult, hasSecretReference, 24h event
+    counts) + latest run of each job. Never performs a live provider call.
+```
+Not added (no model — frontend repoints at the flat contract names instead):
+no `GET /admin/grading-rules`, `/admin/barcodes`, `/admin/activity`,
+`/admin/alerts`, `/admin/tasks`, `/admin/search`, `/admin/finance/*`,
+`/admin/reports/*`, `/admin/cms/*` nested names, `/admin/packing`,
+`/admin/picking`, `/admin/parts/*`, `/admin/marketing/*`,
+`/admin/settings/*` nested names, `/admin/inventory/*` nested names,
+`/admin/products/*` nested names, `/admin/orders/:id/{fulfillment,history,
+payment}`, `/admin/customers/:id/{claims,orders}` — see the Bug H report.
+No generic CRUD was added for ledger, movements, receipts, verified
+payments or immutable history (those stay read-only lists where they exist).
+
 ## Admin — procurement / inventory / quality (representative)
 ```http
 POST /api/v1/admin/purchase-orders {"supplierId":"…","warehouseId":"…","lines":[{"variantId":"…","orderedQty":5,"unitCost":8000000}]} → 201 {"data":{"number":"PO-2026-0001","status":"DRAFT"}}
@@ -152,24 +243,31 @@ also in the worker's in-process periodic run).
 ## Full endpoint inventory
 Method, path, owning module. Auth routes live under `/api/v1/auth/*`, files under
 `/api/v1/files/*`; all other routers carry their full path under `/api/v1`.
+Regenerated from the routers with `scripts/gen-route-inventory.py` — 359
+endpoints + 2 health endpoints (`/health/live`, `/health/ready`).
 
 | Method | Path | Module |
 |---|---|---|
 | `GET` | `/api/v1/account/addresses` | crm |
 | `POST` | `/api/v1/account/addresses` | crm |
-| `DELETE` | `/api/v1/account/addresses/:id` | crm |
 | `PATCH` | `/api/v1/account/addresses/:id` | crm |
+| `DELETE` | `/api/v1/account/addresses/:id` | crm |
 | `GET` | `/api/v1/account/notifications` | crm |
 | `POST` | `/api/v1/account/notifications/:id/read` | crm |
 | `GET` | `/api/v1/account/orders` | orders |
 | `GET` | `/api/v1/account/orders/:id` | orders |
+| `GET` | `/api/v1/account/orders/:id/invoice` | orders |
+| `GET` | `/api/v1/account/orders/:id/tracking` | orders |
 | `GET` | `/api/v1/account/preferences` | crm |
 | `PATCH` | `/api/v1/account/preferences` | crm |
 | `GET` | `/api/v1/account/profile` | crm |
 | `PATCH` | `/api/v1/account/profile` | crm |
+| `GET` | `/api/v1/account/refunds` | orders |
+| `GET` | `/api/v1/account/refunds/:id` | orders |
 | `GET` | `/api/v1/account/returns` | after-sales |
 | `POST` | `/api/v1/account/returns` | after-sales |
 | `GET` | `/api/v1/account/returns/:id` | after-sales |
+| `GET` | `/api/v1/account/sessions` | orders |
 | `GET` | `/api/v1/account/tickets` | crm |
 | `POST` | `/api/v1/account/tickets` | crm |
 | `GET` | `/api/v1/account/tickets/:id` | crm |
@@ -182,8 +280,12 @@ Method, path, owning module. Auth routes live under `/api/v1/auth/*`, files unde
 | `POST` | `/api/v1/admin/adjustments` | inventory |
 | `POST` | `/api/v1/admin/adjustments/:id/approve` | inventory |
 | `POST` | `/api/v1/admin/adjustments/:id/reject` | inventory |
+| `GET` | `/api/v1/admin/attribute-groups` | catalog |
 | `POST` | `/api/v1/admin/attribute-groups` | catalog |
+| `GET` | `/api/v1/admin/attribute-groups/:id` | catalog |
+| `GET` | `/api/v1/admin/attributes` | catalog |
 | `POST` | `/api/v1/admin/attributes` | catalog |
+| `GET` | `/api/v1/admin/attributes/:id` | catalog |
 | `GET` | `/api/v1/admin/audit-logs` | admin |
 | `GET` | `/api/v1/admin/balances` | inventory |
 | `GET` | `/api/v1/admin/banners` | cms |
@@ -199,19 +301,30 @@ Method, path, owning module. Auth routes live under `/api/v1/auth/*`, files unde
 | `POST` | `/api/v1/admin/blogs` | cms |
 | `PATCH` | `/api/v1/admin/blogs/:id` | cms |
 | `POST` | `/api/v1/admin/blogs/:id/publish` | cms |
+| `GET` | `/api/v1/admin/brands` | catalog |
 | `POST` | `/api/v1/admin/brands` | catalog |
+| `GET` | `/api/v1/admin/brands/:id` | catalog |
+| `GET` | `/api/v1/admin/bundles` | catalog |
 | `POST` | `/api/v1/admin/bundles` | catalog |
+| `GET` | `/api/v1/admin/bundles/:id` | catalog |
+| `GET` | `/api/v1/admin/categories` | catalog |
 | `POST` | `/api/v1/admin/categories` | catalog |
+| `GET` | `/api/v1/admin/categories/:id` | catalog |
 | `PATCH` | `/api/v1/admin/categories/:id` | catalog |
 | `POST` | `/api/v1/admin/categories/:id/archive` | catalog |
+| `GET` | `/api/v1/admin/categories/:id/attributes` | catalog |
 | `POST` | `/api/v1/admin/categories/:id/attributes` | catalog |
+| `GET` | `/api/v1/admin/categories/tree` | catalog |
 | `GET` | `/api/v1/admin/cod-collections` | fulfillment |
 | `POST` | `/api/v1/admin/cod-collections/:id/collect` | fulfillment |
 | `GET` | `/api/v1/admin/cod-settlements` | fulfillment |
 | `POST` | `/api/v1/admin/cod-settlements` | fulfillment |
 | `POST` | `/api/v1/admin/cod-settlements/:id/reconcile` | fulfillment |
+| `GET` | `/api/v1/admin/compatibility` | catalog |
 | `POST` | `/api/v1/admin/compatibility` | catalog |
+| `GET` | `/api/v1/admin/conditions` | catalog |
 | `POST` | `/api/v1/admin/conditions` | catalog |
+| `GET` | `/api/v1/admin/conditions/:id` | catalog |
 | `POST` | `/api/v1/admin/counts` | inventory |
 | `POST` | `/api/v1/admin/counts/:id/approve` | inventory |
 | `POST` | `/api/v1/admin/counts/:id/complete` | inventory |
@@ -248,13 +361,20 @@ Method, path, owning module. Auth routes live under `/api/v1/auth/*`, files unde
 | `GET` | `/api/v1/admin/inspection-templates/:id` | quality |
 | `GET` | `/api/v1/admin/inspections` | quality |
 | `POST` | `/api/v1/admin/inspections` | quality |
+| `GET` | `/api/v1/admin/inspections/:id` | quality |
 | `POST` | `/api/v1/admin/inspections/:id/approve` | quality |
 | `POST` | `/api/v1/admin/inspections/:id/reinspect` | quality |
+| `GET` | `/api/v1/admin/inspections/:id/results` | quality |
 | `POST` | `/api/v1/admin/inspections/:id/results` | quality |
+| `GET` | `/api/v1/admin/inspections/:id/review` | quality |
 | `POST` | `/api/v1/admin/inspections/:id/start` | quality |
 | `GET` | `/api/v1/admin/integrations` | admin |
+| `GET` | `/api/v1/admin/integrations/:provider` | admin |
 | `PATCH` | `/api/v1/admin/integrations/:provider` | admin |
 | `POST` | `/api/v1/admin/integrations/:provider/test` | admin |
+| `GET` | `/api/v1/admin/integrations/events` | admin |
+| `GET` | `/api/v1/admin/integrations/health` | admin |
+| `GET` | `/api/v1/admin/integrations/jobs` | admin |
 | `GET` | `/api/v1/admin/invoices` | finance |
 | `GET` | `/api/v1/admin/invoices/:id` | finance |
 | `POST` | `/api/v1/admin/invoices/:id/issue` | finance |
@@ -268,11 +388,15 @@ Method, path, owning module. Auth routes live under `/api/v1/auth/*`, files unde
 | `POST` | `/api/v1/admin/ledger/journals/:id/reverse` | finance |
 | `GET` | `/api/v1/admin/listings` | catalog |
 | `POST` | `/api/v1/admin/listings` | catalog |
+| `GET` | `/api/v1/admin/listings/:id` | catalog |
 | `PATCH` | `/api/v1/admin/listings/:id` | catalog |
 | `POST` | `/api/v1/admin/listings/:id/archive` | catalog |
 | `POST` | `/api/v1/admin/listings/:id/publish` | catalog |
 | `POST` | `/api/v1/admin/listings/:id/unpublish` | catalog |
+| `GET` | `/api/v1/admin/listings/scheduled` | catalog |
+| `GET` | `/api/v1/admin/models` | catalog |
 | `POST` | `/api/v1/admin/models` | catalog |
+| `GET` | `/api/v1/admin/models/:id` | catalog |
 | `POST` | `/api/v1/admin/models/:id/attributes` | catalog |
 | `GET` | `/api/v1/admin/movements` | inventory |
 | `GET` | `/api/v1/admin/notification-templates` | cms |
@@ -282,6 +406,8 @@ Method, path, owning module. Auth routes live under `/api/v1/auth/*`, files unde
 | `POST` | `/api/v1/admin/orders/:id/cancel` | orders |
 | `POST` | `/api/v1/admin/orders/:id/confirm` | orders |
 | `POST` | `/api/v1/admin/orders/:id/status` | orders |
+| `GET` | `/api/v1/admin/orders/cancellations` | orders |
+| `GET` | `/api/v1/admin/orders/queue` | orders |
 | `GET` | `/api/v1/admin/pages` | cms |
 | `POST` | `/api/v1/admin/pages` | cms |
 | `PATCH` | `/api/v1/admin/pages/:id` | cms |
@@ -320,6 +446,7 @@ Method, path, owning module. Auth routes live under `/api/v1/auth/*`, files unde
 | `GET` | `/api/v1/admin/refunds/:id` | payments |
 | `POST` | `/api/v1/admin/refunds/:id/approve` | payments |
 | `POST` | `/api/v1/admin/refunds/:id/reject` | payments |
+| `GET` | `/api/v1/admin/repairs` | quality |
 | `POST` | `/api/v1/admin/repairs` | quality |
 | `GET` | `/api/v1/admin/repairs/:id` | quality |
 | `POST` | `/api/v1/admin/repairs/:id/approve` | quality |
@@ -343,6 +470,7 @@ Method, path, owning module. Auth routes live under `/api/v1/auth/*`, files unde
 | `POST` | `/api/v1/admin/returns/:id/review` | after-sales |
 | `GET` | `/api/v1/admin/roles` | admin |
 | `POST` | `/api/v1/admin/roles` | admin |
+| `GET` | `/api/v1/admin/roles/:id` | admin |
 | `PATCH` | `/api/v1/admin/roles/:id/permissions` | admin |
 | `GET` | `/api/v1/admin/seo` | cms |
 | `POST` | `/api/v1/admin/seo` | cms |
@@ -364,15 +492,21 @@ Method, path, owning module. Auth routes live under `/api/v1/auth/*`, files unde
 | `POST` | `/api/v1/admin/shipping-zones/:id/rates` | admin |
 | `GET` | `/api/v1/admin/staff` | admin |
 | `POST` | `/api/v1/admin/staff` | admin |
+| `GET` | `/api/v1/admin/staff/:id` | admin |
 | `POST` | `/api/v1/admin/staff/:id/revoke-sessions` | admin |
 | `PATCH` | `/api/v1/admin/staff/:id/roles` | admin |
+| `GET` | `/api/v1/admin/supplier-payments` | procurement |
 | `POST` | `/api/v1/admin/supplier-payments` | procurement |
+| `GET` | `/api/v1/admin/supplier-payments/:id` | procurement |
+| `GET` | `/api/v1/admin/supplier-returns` | procurement |
 | `POST` | `/api/v1/admin/supplier-returns` | procurement |
+| `GET` | `/api/v1/admin/supplier-returns/:id` | procurement |
 | `GET` | `/api/v1/admin/suppliers` | procurement |
 | `POST` | `/api/v1/admin/suppliers` | procurement |
 | `GET` | `/api/v1/admin/suppliers/:id` | procurement |
 | `PATCH` | `/api/v1/admin/suppliers/:id` | procurement |
 | `GET` | `/api/v1/admin/tickets` | crm |
+| `GET` | `/api/v1/admin/tickets/:id` | crm |
 | `POST` | `/api/v1/admin/tickets/:id/assign` | crm |
 | `POST` | `/api/v1/admin/tickets/:id/close` | crm |
 | `POST` | `/api/v1/admin/tickets/:id/reopen` | crm |
@@ -385,13 +519,17 @@ Method, path, owning module. Auth routes live under `/api/v1/auth/*`, files unde
 | `GET` | `/api/v1/admin/units/:id` | inventory |
 | `POST` | `/api/v1/admin/units/:id/attributes` | catalog |
 | `POST` | `/api/v1/admin/units/:id/status` | inventory |
+| `GET` | `/api/v1/admin/variants` | catalog |
 | `POST` | `/api/v1/admin/variants` | catalog |
+| `GET` | `/api/v1/admin/variants/:id` | catalog |
 | `PATCH` | `/api/v1/admin/variants/:id` | catalog |
 | `POST` | `/api/v1/admin/variants/:id/attributes` | catalog |
 | `GET` | `/api/v1/admin/warehouses` | inventory |
 | `POST` | `/api/v1/admin/warehouses` | inventory |
+| `GET` | `/api/v1/admin/warehouses/:id` | inventory |
 | `GET` | `/api/v1/admin/warehouses/:id/bins` | inventory |
 | `POST` | `/api/v1/admin/warehouses/:id/bins` | inventory |
+| `GET` | `/api/v1/admin/warehouses/:id/stock` | inventory |
 | `GET` | `/api/v1/admin/warranty-claims` | after-sales |
 | `GET` | `/api/v1/admin/warranty-claims/:id` | after-sales |
 | `POST` | `/api/v1/admin/warranty-claims/:id/approve` | after-sales |
@@ -418,8 +556,8 @@ Method, path, owning module. Auth routes live under `/api/v1/auth/*`, files unde
 | `POST` | `/api/v1/auth/verify-email` | auth |
 | `GET` | `/api/v1/cart` | cart |
 | `POST` | `/api/v1/cart/items` | cart |
-| `DELETE` | `/api/v1/cart/items/:id` | cart |
 | `PATCH` | `/api/v1/cart/items/:id` | cart |
+| `DELETE` | `/api/v1/cart/items/:id` | cart |
 | `POST` | `/api/v1/cart/merge` | cart |
 | `GET` | `/api/v1/catalog/attributes` | catalog |
 | `GET` | `/api/v1/catalog/brands` | catalog |
@@ -441,12 +579,12 @@ Method, path, owning module. Auth routes live under `/api/v1/auth/*`, files unde
 | `GET` | `/api/v1/catalog/variants` | catalog |
 | `POST` | `/api/v1/checkout/orders` | checkout |
 | `POST` | `/api/v1/checkout/quote` | checkout |
-| `GET` | `/api/v1/content/pages` | cms |
 | `GET` | `/api/v1/content/blogs` | cms |
 | `GET` | `/api/v1/content/blogs/:slug` | cms |
 | `GET` | `/api/v1/content/faqs` | cms |
 | `GET` | `/api/v1/content/homepage` | cms |
 | `GET` | `/api/v1/content/navigation` | cms |
+| `GET` | `/api/v1/content/pages` | cms |
 | `GET` | `/api/v1/content/pages/:slug` | cms |
 | `GET` | `/api/v1/content/policies/:type` | cms |
 | `POST` | `/api/v1/files/:id/complete` | files |

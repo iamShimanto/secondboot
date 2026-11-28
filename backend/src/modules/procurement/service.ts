@@ -551,6 +551,82 @@ export async function createSupplierReturn(input: CreateSupplierReturnInput, act
   return created;
 }
 
+// ---------- Admin reads: supplier payments / returns (Bug H) ----------
+
+export async function listSupplierPayments(
+  filters: { supplierId?: string; poId?: string },
+  limit: number,
+  offset: number,
+) {
+  const where: Prisma.SupplierPaymentWhereInput = {
+    ...(filters.supplierId ? { supplierId: filters.supplierId } : {}),
+    ...(filters.poId ? { poId: filters.poId } : {}),
+  };
+  const [total, rows] = await Promise.all([
+    prisma.supplierPayment.count({ where }),
+    prisma.supplierPayment.findMany({
+      where,
+      include: {
+        supplier: { select: { id: true, name: true } },
+        allocations: true,
+      },
+      orderBy: { createdAt: "desc" },
+      take: limit,
+      skip: offset,
+    }),
+  ]);
+  return { rows, total };
+}
+
+export async function getSupplierPayment(id: string) {
+  const row = await prisma.supplierPayment.findUnique({
+    where: { id },
+    include: {
+      supplier: { select: { id: true, name: true, email: true, phone: true } },
+      allocations: true,
+    },
+  });
+  if (!row) throw notFound("Supplier payment not found");
+  return row;
+}
+
+export async function listSupplierReturns(
+  filters: { supplierId?: string; status?: string },
+  limit: number,
+  offset: number,
+) {
+  const where: Prisma.SupplierReturnWhereInput = {
+    ...(filters.supplierId ? { supplierId: filters.supplierId } : {}),
+    ...(filters.status ? { status: filters.status } : {}),
+  };
+  const [total, rows] = await Promise.all([
+    prisma.supplierReturn.count({ where }),
+    prisma.supplierReturn.findMany({
+      where,
+      include: {
+        supplier: { select: { id: true, name: true } },
+        lines: true,
+      },
+      orderBy: { createdAt: "desc" },
+      take: limit,
+      skip: offset,
+    }),
+  ]);
+  return { rows, total };
+}
+
+export async function getSupplierReturn(id: string) {
+  const row = await prisma.supplierReturn.findUnique({
+    where: { id },
+    include: {
+      supplier: { select: { id: true, name: true, email: true, phone: true } },
+      lines: true,
+    },
+  });
+  if (!row) throw notFound("Supplier return not found");
+  return row;
+}
+
 export async function createSupplierPayment(input: CreateSupplierPaymentInput, actorId: string | null, requestId?: string) {
   const supplier = await prisma.supplier.findUnique({ where: { id: input.supplierId } });
   if (!supplier) throw notFound("Supplier not found");

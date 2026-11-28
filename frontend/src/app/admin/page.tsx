@@ -42,7 +42,7 @@ export default function AdminDashboard() {
         <Kpi label="Orders awaiting confirmation" href="/admin/orders?status=PLACED" path="/admin/orders" params={{ status: "PLACED" }} />
         <Kpi label="Orders in processing" href="/admin/orders?status=PROCESSING" path="/admin/orders" params={{ status: "PROCESSING" }} />
         <Kpi label="Published listings" href="/admin/listings?status=PUBLISHED" path="/admin/listings" params={{ status: "PUBLISHED" }} />
-        <Kpi label="Units in quarantine" href="/admin/inventory/quarantine" path="/admin/units" params={{ status: "QUARANTINE" }} />
+        <Kpi label="Units in quarantine" href="/admin/inventory/units?status=QUARANTINE" path="/admin/units" params={{ status: "QUARANTINE" }} />
         <Kpi label="Inspections awaiting review" href="/admin/inspections?status=PASS" path="/admin/inspections" params={{ status: "PASS" }} />
         <Kpi label="Open returns" href="/admin/returns?status=REQUESTED" path="/admin/returns" params={{ status: "REQUESTED" }} />
         <Kpi label="Open warranty claims" href="/admin/warranty/claims?status=OPEN" path="/admin/warranty-claims" params={{ status: "OPEN" }} />
@@ -50,7 +50,7 @@ export default function AdminDashboard() {
         <Kpi label="Shipments in transit" href="/admin/shipments?status=IN_TRANSIT" path="/admin/shipments" params={{ status: "IN_TRANSIT" }} />
         <Kpi label="COD settlements pending" href="/admin/cod/settlements?status=EXPECTED" path="/admin/cod-settlements" params={{ status: "EXPECTED" }} />
         <Kpi label="Purchase orders awaiting approval" href="/admin/purchases?status=SUBMITTED" path="/admin/purchase-orders" params={{ status: "SUBMITTED" }} />
-        <Kpi label="Draft products" href="/admin/products?status=DRAFT" path="/admin/listings" params={{ status: "DRAFT" }} />
+        <Kpi label="Draft products" href="/admin/listings?status=DRAFT" path="/admin/listings" params={{ status: "DRAFT" }} />
       </div>
       <Alert tone="info">
         Figures are permission-scoped: the API only returns records your role

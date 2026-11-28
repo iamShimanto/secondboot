@@ -8,6 +8,6 @@ export const metadata: Metadata = { title: "Export" };
 export default function Page() {
   return (
     <Suspense fallback={<div className="container" style={{ paddingTop: 24 }}><LoadingSkeleton rows={5} /></div>}>
-      <AdminListPage title="Export" endpoint="/admin/products/export" permission="products.read" columns={[{ key: "name", label: "Model" }, { key: "brand", label: "Brand" }, { key: "category", label: "Category" }, { key: "status", label: "Status" }, { key: "updatedAt", label: "Updated" }]} detailHref="/admin/products/export/{id}" />
+      <AdminListPage title="Export" endpoint="/admin/export-jobs" permission="products.read" columns={[{ key: "type", label: "Type" }, { key: "status", label: "Status" }, { key: "createdAt", label: "Created" }, { key: "updatedAt", label: "Updated" }]} />
     </Suspense>  );
 }

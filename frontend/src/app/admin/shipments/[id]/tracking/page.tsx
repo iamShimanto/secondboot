@@ -9,7 +9,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const { id } = await params;
   return (
     <Suspense fallback={<div className="container" style={{ paddingTop: 24 }}><LoadingSkeleton rows={5} /></div>}>
-      <AdminDetailPage title={"Tracking"} endpoint={`/admin/shipments/${id}/tracking`} permission={"shipments.read"} actions={[]} />
+      <AdminDetailPage title={"Tracking"} endpoint={`/admin/shipments/${id}`} permission={"shipments.read"} actions={[]} />
     </Suspense>
   );
 }

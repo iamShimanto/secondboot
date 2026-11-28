@@ -13,6 +13,7 @@ import {
   unprocessable,
 } from "../../lib/http";
 import { assertTransition, ORDER_TRANSITIONS } from "../../lib/stateMachines";
+import { isUuid } from "../../lib/admin-read";
 import { createPaymentAttempt, orderInclude, serializeOrder, type Tx } from "../checkout/service";
 import type { CancelOrderInput, OrderStatusInput, PaymentAttemptInput } from "./schemas";
 
@@ -25,9 +26,16 @@ export function guestTokenFromRequest(req: Request): string | undefined {
   return h && h.length > 0 ? h : undefined;
 }
 
-/** Load an order the caller may see: owner, or a guest presenting the tracking token. */
-export async function loadOrderForCaller(req: Request, orderId: string) {
-  const order = await prisma.order.findUnique({ where: { id: orderId }, include: orderInclude });
+/** Load an order the caller may see: owner, or a guest presenting the tracking token.
+ * Accepts either the order UUID or its public number (SB-YYYYMMDD-NNNNNN) —
+ * the checkout success page only ever knows the number, and the guest track
+ * flow uses it too. A non-UUID, non-SB number 404s (never reaches Prisma). */
+export async function loadOrderForCaller(req: Request, orderIdOrNumber: string) {
+  const order = isUuid(orderIdOrNumber)
+    ? await prisma.order.findUnique({ where: { id: orderIdOrNumber }, include: orderInclude })
+    : orderIdOrNumber.startsWith("SB-")
+      ? await prisma.order.findUnique({ where: { number: orderIdOrNumber }, include: orderInclude })
+      : null;
   if (!order) throw notFound("Order not found");
   if (req.userId && order.customerId === req.userId) return order;
   const token = guestTokenFromRequest(req);
@@ -115,15 +123,30 @@ export async function listAdminOrders(req: Request) {
   return { data: orders.map((o) => serializeOrder(o)), meta: pageMeta(total, limit, offset) };
 }
 
-export async function getAdminOrder(orderId: string) {
-  const order = await prisma.order.findUnique({
-    where: { id: orderId },
-    include: {
-      ...orderInclude,
-      reservations: { include: { unit: true, balance: true } },
-      returnRequests: { include: { items: true } },
-    },
-  });
+export async function getAdminOrder(orderIdOrNumber: string) {
+  // Bug H §2: literal segments such as "cancellations"/"queue" used to reach
+  // here and Prisma threw on the malformed UUID (500). Those routes are now
+  // registered before /:id AND this guard 404s anything that is neither a
+  // UUID nor an SB- order number.
+  const order = isUuid(orderIdOrNumber)
+    ? await prisma.order.findUnique({
+        where: { id: orderIdOrNumber },
+        include: {
+          ...orderInclude,
+          reservations: { include: { unit: true, balance: true } },
+          returnRequests: { include: { items: true } },
+        },
+      })
+    : orderIdOrNumber.startsWith("SB-")
+      ? await prisma.order.findUnique({
+          where: { number: orderIdOrNumber },
+          include: {
+            ...orderInclude,
+            reservations: { include: { unit: true, balance: true } },
+            returnRequests: { include: { items: true } },
+          },
+        })
+      : null;
   if (!order) throw notFound("Order not found");
   return {
     ...serializeOrder(order),
@@ -281,4 +304,151 @@ export async function setOrderStatus(req: Request, orderId: string, input: Order
 export function assertCanAccessOrder(req: Request, order: { customerId: string | null }): void {
   if (req.userId && order.customerId === req.userId) return;
   throw forbidden("Order belongs to another customer");
+}
+
+// ---------- Admin: cancellations + queue (Bug H §2) ----------
+
+const QUEUE_STATUSES: OrderStatus[] = ["PLACED", "CONFIRMED", "PROCESSING"];
+
+/** Cancellation requests (from admin cancel / customer requests), newest
+ * first, with the order they belong to. Orders cancelled without a request
+ * row are still visible via GET /admin/orders?status=CANCELLED. */
+export async function listOrderCancellations(req: Request) {
+  const { limit, offset } = pagination(req);
+  const status = typeof req.query.status === "string" ? req.query.status : undefined;
+  const where: Prisma.CancellationRequestWhereInput = status ? { status } : {};
+  const [total, rows] = await Promise.all([
+    prisma.cancellationRequest.count({ where }),
+    prisma.cancellationRequest.findMany({
+      where,
+      include: { order: { select: { id: true, number: true, status: true, totalMinor: true, customerId: true, createdAt: true } } },
+      orderBy: { createdAt: "desc" },
+      skip: offset,
+      take: limit,
+    }),
+  ]);
+  return { data: rows, meta: pageMeta(total, limit, offset) };
+}
+
+/** Orders needing action: unfulfilled (PLACED/CONFIRMED/PROCESSING), oldest
+ * first so the longest-waiting order is on top. ?status= narrows to one
+ * allow-listed status. */
+export async function listOrderQueue(req: Request) {
+  const { limit, offset } = pagination(req);
+  const requested = typeof req.query.status === "string" ? req.query.status : undefined;
+  const statuses =
+    requested && (Object.values(OrderStatus) as string[]).includes(requested)
+      ? [requested as OrderStatus]
+      : QUEUE_STATUSES;
+  const where: Prisma.OrderWhereInput = { status: { in: statuses } };
+  const [total, orders] = await Promise.all([
+    prisma.order.count({ where }),
+    prisma.order.findMany({
+      where,
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      skip: offset,
+      take: limit,
+      include: orderInclude,
+    }),
+  ]);
+  return { data: orders.map((o) => serializeOrder(o)), meta: pageMeta(total, limit, offset) };
+}
+
+// ---------- Account: invoice / tracking / refunds / sessions (Bug H) ----------
+
+/** Immutable invoice snapshot for one of the caller's own orders. Invoices
+ * are created (DRAFT) by checkout for every order, so a missing invoice
+ * means it was never issued — 404, not an empty object. */
+export async function getAccountOrderInvoice(req: Request, orderIdOrNumber: string) {
+  const order = await loadOrderForCaller(req, orderIdOrNumber);
+  const invoice = await prisma.invoice.findFirst({
+    where: { orderId: order.id },
+    include: { lines: true, creditNotes: true },
+    orderBy: { createdAt: "asc" },
+  });
+  if (!invoice) throw notFound("No invoice has been issued for this order yet");
+  return { ...invoice, orderId: order.id, orderNumber: order.number };
+}
+
+/** Shipment timeline for one of the caller's own orders: status history +
+ * per-shipment courier events and exceptions, in chronological order. */
+export async function getAccountOrderTracking(req: Request, orderIdOrNumber: string) {
+  const order = await loadOrderForCaller(req, orderIdOrNumber);
+  const shipments = await prisma.shipment.findMany({
+    where: { orderId: order.id },
+    include: {
+      items: true,
+      courierEvents: { orderBy: { occurredAt: "asc" } },
+      exceptions: true,
+      pickLists: { include: { lines: true } },
+      packingRecords: true,
+    },
+    orderBy: { createdAt: "asc" },
+  });
+  const timeline: { label: string; at: Date | null; kind: string }[] = [
+    ...order.statusHistory.map((h) => ({
+      label: `Order ${h.toStatus.toLowerCase().replace(/_/g, " ")}${h.note ? ` — ${h.note}` : ""}`,
+      at: h.createdAt,
+      kind: "order",
+    })),
+    ...shipments.flatMap((s) => [
+      ...(s.dispatchedAt ? [{ label: `Shipment dispatched${s.trackingRef ? ` (${s.trackingRef})` : ""}`, at: s.dispatchedAt, kind: "shipment" }] : []),
+      ...s.courierEvents.map((e) => ({ label: e.status, at: e.occurredAt, kind: "courier" })),
+      ...s.exceptions.map((e) => ({ label: `Delivery exception: ${e.reason}`, at: e.createdAt, kind: "exception" })),
+      ...(s.deliveredAt ? [{ label: "Shipment delivered", at: s.deliveredAt, kind: "shipment" }] : []),
+    ]),
+  ].sort((a, b) => (a.at?.getTime() ?? 0) - (b.at?.getTime() ?? 0));
+  return { order: serializeOrder(order), shipments, timeline };
+}
+
+function serializeOwnRefund(r: {
+  id: string;
+  paymentId: string;
+  status: string;
+  amountMinor: bigint;
+  reason: string;
+  createdAt: Date;
+  updatedAt: Date;
+  allocations: { id: string; orderItemId: string; quantity: number; amountMinor: bigint }[];
+  payment: { orderId: string; order: { number: string } };
+}) {
+  return {
+    id: r.id,
+    paymentId: r.paymentId,
+    orderId: r.payment.orderId,
+    orderNumber: r.payment.order.number,
+    status: r.status,
+    amountMinor: r.amountMinor,
+    reason: r.reason,
+    allocations: r.allocations.map((a) => ({ id: a.id, orderItemId: a.orderItemId, quantity: a.quantity, amountMinor: a.amountMinor })),
+    createdAt: r.createdAt,
+    updatedAt: r.updatedAt,
+  };
+}
+
+export async function listOwnRefunds(req: Request) {
+  if (!req.userId) throw badRequest("Login required");
+  const { limit, offset } = pagination(req);
+  const where: Prisma.RefundWhereInput = { payment: { order: { customerId: req.userId } } };
+  const [total, refunds] = await Promise.all([
+    prisma.refund.count({ where }),
+    prisma.refund.findMany({
+      where,
+      include: { allocations: true, payment: { include: { order: { select: { number: true } } } } },
+      orderBy: { createdAt: "desc" },
+      skip: offset,
+      take: limit,
+    }),
+  ]);
+  return { data: refunds.map(serializeOwnRefund), meta: pageMeta(total, limit, offset) };
+}
+
+export async function getOwnRefund(req: Request, refundId: string) {
+  if (!req.userId) throw badRequest("Login required");
+  const refund = await prisma.refund.findUnique({
+    where: { id: refundId },
+    include: { allocations: true, payment: { include: { order: { select: { customerId: true, number: true } } } } },
+  });
+  if (!refund || refund.payment.order.customerId !== req.userId) throw notFound("Refund not found");
+  return serializeOwnRefund(refund);
 }

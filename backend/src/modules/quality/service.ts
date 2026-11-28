@@ -524,6 +524,16 @@ export async function listParts(limit: number, offset: number) {
   return { rows, total };
 }
 
+export async function getPart(id: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) throw notFound("Part not found");
+  const row = await prisma.part.findUnique({
+    where: { id },
+    include: { stocks: true, movements: { orderBy: { createdAt: "desc" }, take: 50 }, usages: true },
+  });
+  if (!row) throw notFound("Part not found");
+  return row;
+}
+
 export async function createPart(input: CreatePartInput, actorId: string | null, requestId?: string) {
   const created = await prisma.part.create({
     data: { sku: input.sku, name: input.name, unitCost: input.unitCost ?? 0n },
@@ -568,6 +578,71 @@ export async function adjustPartStock(
     quantityDelta: String(input.quantityDelta),
   }, requestId);
   return updated;
+}
+
+// ---------- Admin reads: inspection detail / results / review, repairs list (Bug H) ----------
+
+export async function getInspection(id: string) {
+  const row = await prisma.deviceInspection.findUnique({ where: { id }, include: inspectionDetailInclude });
+  if (!row) throw notFound("Inspection not found");
+  return row;
+}
+
+export async function listInspectionResults(id: string) {
+  const inspection = await prisma.deviceInspection.findUnique({ where: { id }, select: { id: true } });
+  if (!inspection) throw notFound("Inspection not found");
+  return prisma.inspectionResult.findMany({
+    where: { inspectionId: id },
+    include: { item: { select: { key: true, label: true, type: true, required: true } } },
+    orderBy: { createdAt: "asc" },
+  });
+}
+
+/** Read-only QC decision view: the inspection + its results/defects, the
+ * latest QC approval, and a pass/fail summary. No state change. */
+export async function getInspectionReview(id: string) {
+  const inspection = await getInspection(id);
+  const pass = inspection.results.filter((r) => r.outcome === "PASS").length;
+  const fail = inspection.results.filter((r) => r.outcome === "FAIL").length;
+  const na = inspection.results.filter((r) => r.outcome === "NA").length;
+  const latestApproval = inspection.approvals[0] ?? null;
+  return {
+    inspection,
+    summary: { total: inspection.results.length, pass, fail, na, defects: inspection.defects.length },
+    latestApproval,
+    canApprove: inspection.status === "PASS" || inspection.status === "FAIL",
+  };
+}
+
+export async function listRepairs(
+  filters: { status?: string; unitId?: string },
+  sort: { field: string; dir: "asc" | "desc" },
+  limit: number,
+  offset: number,
+) {
+  const where: Prisma.RepairJobWhereInput = {
+    ...(filters.status ? { status: filters.status as Prisma.RepairJobWhereInput["status"] } : {}),
+    ...(filters.unitId ? { unitId: filters.unitId } : {}),
+  };
+  const orderBy = (
+    sort.field === "status"
+      ? { status: sort.dir }
+      : { createdAt: sort.dir }
+  ) as Prisma.RepairJobOrderByWithRelationInput;
+  const [total, rows] = await Promise.all([
+    prisma.repairJob.count({ where }),
+    prisma.repairJob.findMany({
+      where,
+      include: {
+        unit: { include: { variant: { include: { model: { select: { name: true, slug: true } } } } } },
+        _count: { select: { tasks: true, partUsages: true } },
+      },
+      orderBy: [orderBy, { id: "desc" }],
+      take: limit,
+      skip: offset,
+    }),
+  ]);
+  return { rows, total };
 }
 
 export type { Tx };

@@ -384,6 +384,91 @@ export async function releaseReservation(id: string, actorId: string | null, req
 
 // ---------- Counts ----------
 
+export async function listCounts(status: string | undefined, limit: number, offset: number) {
+  const where: Prisma.StockCountWhereInput = status ? { status: status as never } : {};
+  const [total, rows] = await Promise.all([
+    prisma.stockCount.count({ where }),
+    prisma.stockCount.findMany({
+      where,
+      include: { lines: true },
+      orderBy: { createdAt: "desc" },
+      take: limit,
+      skip: offset,
+    }),
+  ]);
+  return { rows, total };
+}
+
+export async function getCountDetail(id: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) throw notFound("Count not found");
+  const row = await prisma.stockCount.findUnique({
+    where: { id },
+    include: { lines: true },
+  });
+  if (!row) throw notFound("Count not found");
+  return row;
+}
+
+// ---------- Adjustments ----------
+
+export async function listAdjustments(status: string | undefined, limit: number, offset: number) {
+  const where: Prisma.StockAdjustmentWhereInput = status ? { status: status as never } : {};
+  const [total, rows] = await Promise.all([
+    prisma.stockAdjustment.count({ where }),
+    prisma.stockAdjustment.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      take: limit,
+      skip: offset,
+    }),
+  ]);
+  return { rows, total };
+}
+
+export async function getAdjustmentDetail(id: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) throw notFound("Adjustment not found");
+  const row = await prisma.stockAdjustment.findUnique({
+    where: { id },
+  });
+  if (!row) throw notFound("Adjustment not found");
+  return row;
+}
+
+// ---------- Transfers ----------
+
+export async function listTransfers(status: string | undefined, limit: number, offset: number) {
+  const where: Prisma.TransferWhereInput = status ? { status: status as never } : {};
+  const [total, rows] = await Promise.all([
+    prisma.transfer.count({ where }),
+    prisma.transfer.findMany({
+      where,
+      include: {
+        lines: true,
+        sourceWarehouse: { select: { id: true, code: true, name: true } },
+        destinationWarehouse: { select: { id: true, code: true, name: true } },
+      },
+      orderBy: { createdAt: "desc" },
+      take: limit,
+      skip: offset,
+    }),
+  ]);
+  return { rows, total };
+}
+
+export async function getTransferDetail(id: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) throw notFound("Transfer not found");
+  const row = await prisma.transfer.findUnique({
+    where: { id },
+    include: {
+      lines: true,
+      sourceWarehouse: { select: { id: true, code: true, name: true } },
+      destinationWarehouse: { select: { id: true, code: true, name: true } },
+    },
+  });
+  if (!row) throw notFound("Transfer not found");
+  return row;
+}
+
 async function systemQtyForLine(
   tx: Tx,
   warehouseId: string,
@@ -797,6 +882,55 @@ export async function listBins(warehouseId: string) {
   const warehouse = await prisma.warehouse.findUnique({ where: { id: warehouseId } });
   if (!warehouse) throw notFound("Warehouse not found");
   return prisma.bin.findMany({ where: { warehouseId }, orderBy: { code: "asc" } });
+}
+
+// ---------- Admin reads: warehouse detail / stock (Bug H) ----------
+
+export async function getWarehouse(id: string) {
+  const row = await prisma.warehouse.findUnique({
+    where: { id },
+    include: {
+      bins: { orderBy: { code: "asc" } },
+      _count: { select: { units: true, balances: true } },
+    },
+  });
+  if (!row) throw notFound("Warehouse not found");
+  return row;
+}
+
+/** Stock in one warehouse: quantity balances (with batch/variant) as the
+ * paginated list, plus the serialized units held there. Unit rows keep the
+ * sibling route's shape (receivedCost is admin-only data, already exposed by
+ * GET /admin/units/:id, so it is not stripped here). */
+export async function listWarehouseStock(warehouseId: string, limit: number, offset: number) {
+  const warehouse = await prisma.warehouse.findUnique({ where: { id: warehouseId }, select: { id: true, code: true, name: true } });
+  if (!warehouse) throw notFound("Warehouse not found");
+  const [balanceTotal, balances, unitTotal, units] = await Promise.all([
+    prisma.inventoryBalance.count({ where: { warehouseId } }),
+    prisma.inventoryBalance.findMany({
+      where: { warehouseId },
+      include: {
+        batch: { include: { variant: { include: { model: { select: { name: true, slug: true } } } }, condition: true } },
+        bin: { select: { id: true, code: true } },
+      },
+      orderBy: { updatedAt: "desc" },
+      take: limit,
+      skip: offset,
+    }),
+    prisma.inventoryUnit.count({ where: { warehouseId } }),
+    prisma.inventoryUnit.findMany({
+      where: { warehouseId },
+      include: {
+        variant: { include: { model: { select: { name: true, slug: true } } } },
+        condition: true,
+        bin: { select: { id: true, code: true } },
+      },
+      orderBy: { createdAt: "desc" },
+      take: limit,
+      skip: offset,
+    }),
+  ]);
+  return { warehouse, balances: { rows: balances, total: balanceTotal }, units: { rows: units, total: unitTotal } };
 }
 
 export async function createBin(warehouseId: string, input: CreateBinInput, actorId: string | null, requestId?: string) {

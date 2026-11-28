@@ -8,6 +8,6 @@ export const metadata: Metadata = { title: "Batches" };
 export default function Page() {
   return (
     <Suspense fallback={<div className="container" style={{ paddingTop: 24 }}><LoadingSkeleton rows={5} /></div>}>
-      <AdminListPage title="Batches" endpoint="/admin/inventory/batches" permission="inventory.read" columns={[{ key: "internalCode", label: "Unit / batch" }, { key: "sku", label: "SKU" }, { key: "condition", label: "Condition" }, { key: "warehouse", label: "Warehouse" }, { key: "status", label: "Status" }]} detailHref="/admin/inventory/batches/{id}" />
+      <AdminListPage title="Batches" endpoint="/admin/batches" permission="inventory.read" columns={[{ key: "batchCode", label: "Batch" }, { key: "variant", label: "Variant" }, { key: "unitCost", label: "Unit cost" }, { key: "createdAt", label: "Created" }]} detailHref="/admin/inventory/batches/{id}" />
     </Suspense>  );
 }

@@ -1,4 +1,5 @@
 import express, { type Application, type Request, type Response } from "express";
+import { timingSafeEqual } from "node:crypto";
 import helmet from "helmet";
 import cors from "cors";
 import cookieParser from "cookie-parser";
@@ -41,7 +42,37 @@ export function createApp(): Application {
   });
 
   // Rate limits.
-  const globalLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 600, standardHeaders: "draft-7", legacyHeaders: false });
+  // Server-to-server exemption (Bug H / manual crawl): the Next.js server
+  // fetches the API from the same localhost IP as the browser, so both
+  // share one 600/15min budget and home-page server fetches 429 under crawl
+  // load. A request carrying the shared internal secret bypasses the
+  // GLOBAL limiter only (auth/checkout/tracking limiters still apply).
+  // The secret comes from INTERNAL_API_TOKEN; when it is unset there is no
+  // bypass. Comparison is constant-time; a wrong/missing token is simply
+  // not exempt (no error is leaked about whether a token is configured).
+  const hasValidInternalToken = (req: Request): boolean => {
+    const expected = process.env.INTERNAL_API_TOKEN ?? env.INTERNAL_API_TOKEN;
+    if (!expected) return false;
+    const provided = req.header("x-internal-token");
+    if (!provided) return false;
+    const a = Buffer.from(provided);
+    const b = Buffer.from(expected);
+    return a.length === b.length && timingSafeEqual(a, b);
+  };
+  // Test-only override for the global limit (used by the rate-limit test to
+  // prove bypass vs. limit without issuing 600 requests). Honoured only
+  // under NODE_ENV=test; production always uses 600.
+  const globalLimit =
+    env.NODE_ENV === "test" && process.env.SB_TEST_GLOBAL_LIMIT
+      ? Number(process.env.SB_TEST_GLOBAL_LIMIT) || 600
+      : 600;
+  const globalLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: globalLimit,
+    standardHeaders: "draft-7",
+    legacyHeaders: false,
+    skip: (req) => hasValidInternalToken(req),
+  });
   const authLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     // Tests hammer auth from one IP (register+login per test + owner MFA flow);

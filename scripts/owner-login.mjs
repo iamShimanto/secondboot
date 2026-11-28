@@ -23,20 +23,29 @@ await page.goto(`${BASE}/login`, { waitUntil: "load" });
 await page.getByLabel("Email").fill(OWNER_EMAIL);
 await page.getByLabel("Password").fill(OWNER_PASSWORD);
 await page.getByRole("button", { name: /^sign in$|^log ?in$/i }).first().click();
-await page.waitForTimeout(2500);
+try {
+  await page.waitForURL(/mfa|account|admin/, { timeout: 30000 });
+} catch { console.log("after login (timeout):", page.url()); }
 console.log("after login:", page.url());
 if (/mfa/.test(page.url())) {
   const code = execSync(`node ${ROOT}/scripts/owner-totp.mjs`, { encoding: "utf8" }).trim();
   await page.getByLabel("Authentication code").fill(code);
   await page.getByRole("button", { name: /^verify$/i }).first().click();
-  await page.waitForTimeout(2500);
+  await page.waitForURL(/account|admin/, { timeout: 30000 }).catch(() => {});
   console.log("after challenge:", page.url());
 }
 await page.goto(`${BASE}/admin`, { waitUntil: "load" });
-await page.waitForTimeout(2000);
+await page.waitForTimeout(3000);
 const text = await page.evaluate(() => document.body?.innerText ?? "");
 console.log("admin real KPIs:", text.includes("Live figures from the admin API"));
-console.log("admin body start:", text.slice(0, 150).replace(/\s+/g, " "));
-await ctx.storageState({ path: path.join(OUT, "state-owner.json") });
+console.log("admin staff gate shown:", text.includes("This area is for staff"));
+const apiStatus = await page.evaluate(() => fetch("/api/v1/admin/models?page=1&limit=1").then((r) => r.status).catch(() => 0));
+console.log("in-page /admin/models status:", apiStatus);
+if (apiStatus === 200 && !text.includes("This area is for staff")) {
+  await ctx.storageState({ path: path.join(OUT, "state-owner.json") });
+  console.log("saved state-owner.json (VERIFIED)");
+} else {
+  console.log("NOT SAVING - session is not MFA-verified admin");
+  process.exitCode = 1;
+}
 await browser.close();
-console.log("saved state-owner.json");

@@ -9,6 +9,8 @@ import {
   createTicket,
   createAddress,
   deleteAddress,
+  getAdminTicket,
+  getAddress,
   getCustomer,
   getOwnTicket,
   getProfile,
@@ -77,6 +79,10 @@ crmRouter.get("/admin/tickets", requireAuth, requirePermission("support.read"), 
   res.json({ data: rows, meta: pageMeta(total, limit, offset) });
 }));
 
+crmRouter.get("/admin/tickets/:id", requireAuth, requirePermission("support.read"), asyncHandler(async (req, res) => {
+  res.json({ data: await getAdminTicket(req.params.id as string) });
+}));
+
 crmRouter.post("/admin/tickets/:id/assign", requireAuth, requirePermission("support.update"), asyncHandler(async (req, res) => {
   const body = ticketAssignSchema.parse(req.body);
   res.json({ data: await assignTicket(req.params.id as string, body.assigneeId, req.userId as string, req.requestId) });
@@ -128,6 +134,10 @@ crmRouter.patch("/account/profile", requireAuth, asyncHandler(async (req, res) =
 
 crmRouter.get("/account/addresses", requireAuth, asyncHandler(async (req, res) => {
   res.json({ data: await listAddresses(req.userId as string) });
+}));
+
+crmRouter.get("/account/addresses/:id", requireAuth, asyncHandler(async (req, res) => {
+  res.json({ data: await getAddress(req.userId as string, req.params.id as string) });
 }));
 
 crmRouter.post("/account/addresses", requireAuth, asyncHandler(async (req, res) => {

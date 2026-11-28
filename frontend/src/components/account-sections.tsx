@@ -81,7 +81,7 @@ export function AccountRecordDetail({ title, endpoint, extra }: { title: string;
         <EmptyState title="Not found" body="This record does not exist for your account." />
       ) : (
         <>
-          <p>Status: <StatusBadge status={str(item.status, "unknown")} /></p>
+          <p>Status: <StatusBadge status={str(item.status ?? asObject(item.order)?.status, "unknown")} /></p>
           <dl style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 12, background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12, padding: 20 }}>
             {Object.entries(item)
               .filter(([, v]) => v !== null && typeof v !== "object")
@@ -99,6 +99,40 @@ export function AccountRecordDetail({ title, endpoint, extra }: { title: string;
                 </div>
               ))}
           </dl>
+          {Array.isArray(item.timeline) ? (
+            <div style={{ marginTop: 16 }}>
+              <h2 style={{ fontSize: 16, marginBottom: 8 }}>Timeline</h2>
+              <ul style={{ listStyle: "none", padding: 0, display: "grid", gap: 8 }}>
+                {(item.timeline as { label?: string; at?: string }[]).map((t, i) => (
+                  <li key={i} style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 10, padding: 12 }}>
+                    {str(t.label, "")}{t.at ? ` \u00b7 ${formatDhakaDate(str(t.at, ""))}` : ""}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+          {asObject(item.order) ? (
+            <div style={{ marginTop: 16 }}>
+              <h2 style={{ fontSize: 16, marginBottom: 8 }}>Order</h2>
+              <dl style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 12, background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12, padding: 20 }}>
+                {Object.entries(asObject(item.order)!)
+                  .filter(([, v]) => v !== null && typeof v !== "object")
+                  .slice(0, 24)
+                  .map(([k, v]) => (
+                    <div key={k}>
+                      <dt style={{ fontSize: 13, color: "var(--secondary)" }}>{k}</dt>
+                      <dd style={{ margin: 0, fontWeight: 600 }}>
+                        {k.toLowerCase().includes("minor") || k.toLowerCase().includes("amount")
+                          ? formatBDT(Number(v ?? 0))
+                          : k.toLowerCase().includes("at")
+                            ? formatDhakaDate(str(v, ""))
+                            : str(v)}
+                      </dd>
+                    </div>
+                  ))}
+              </dl>
+            </div>
+          ) : null}
           {extra}
         </>
       )}
@@ -299,7 +333,7 @@ export function SessionsSection() {
           {items.map((s) => (
             <li key={str(s.id)} style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12, padding: 16, display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
               <span style={{ flex: 1 }}>
-                {str(s.device ?? s.userAgent ?? "Unknown device")} · {str(s.ip ?? "")} · last active {formatDhakaDate(str(s.lastActiveAt ?? s.createdAt, ""))}
+                {str(s.device ?? s.userAgent ?? "Unknown device")} · {str(s.ipAddress ?? s.ip ?? "")} · last active {formatDhakaDate(str(s.lastSeenAt ?? s.lastActiveAt ?? s.createdAt, ""))}
                 {s.current ? " · This device" : ""}
               </span>
               {!s.current ? (
@@ -308,7 +342,7 @@ export function SessionsSection() {
                   size="sm"
                   onClick={async () => {
                     try {
-                      await mutate({ path: `/account/sessions/${str(s.id)}`, method: "DELETE" }).unwrap();
+                      await mutate({ path: `/auth/sessions/${str(s.id)}`, method: "DELETE" }).unwrap();
                       toast("Session revoked", "success");
                       void q.refetch();
                     } catch {

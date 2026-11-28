@@ -8,6 +8,6 @@ export const metadata: Metadata = { title: "Import" };
 export default function Page() {
   return (
     <Suspense fallback={<div className="container" style={{ paddingTop: 24 }}><LoadingSkeleton rows={5} /></div>}>
-      <AdminListPage title="Import" endpoint="/admin/products/import" permission="products.read" columns={[{ key: "name", label: "Model" }, { key: "brand", label: "Brand" }, { key: "category", label: "Category" }, { key: "status", label: "Status" }, { key: "updatedAt", label: "Updated" }]} detailHref="/admin/products/import/{id}" />
+      <AdminListPage title="Import" endpoint="/admin/listings" permission="products.read" columns={[{ key: "title", label: "Listing" }, { key: "variant", label: "Variant" }, { key: "status", label: "Status" }, { key: "priceMinor", label: "Price" }, { key: "updatedAt", label: "Updated" }]} detailHref="/admin/listings/{id}" />
     </Suspense>  );
 }

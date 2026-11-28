@@ -8,6 +8,6 @@ export const metadata: Metadata = { title: "Cod" };
 export default function Page() {
   return (
     <Suspense fallback={<div className="container" style={{ paddingTop: 24 }}><LoadingSkeleton rows={5} /></div>}>
-      <AdminListPage title="Cod" endpoint="/admin/finance/cod" permission="finance.read" columns={[{ key: "shipment", label: "Shipment" }, { key: "expectedMinor", label: "Expected" }, { key: "collectedMinor", label: "Collected" }, { key: "status", label: "Status" }]} detailHref="/admin/finance/cod/{id}" />
+      <AdminListPage title="Cod" endpoint="/admin/cod-settlements" permission="finance.read" columns={[{ key: "totalMinor", label: "Total" }, { key: "status", label: "Status" }, { key: "periodStart", label: "Period start" }, { key: "createdAt", label: "Created" }]} />
     </Suspense>  );
 }

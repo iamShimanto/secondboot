@@ -64,6 +64,21 @@ export async function listPublishedFaqs() {
   return prisma.fAQ.findMany({ where: { status: "PUBLISHED" }, orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] });
 }
 
+/** Single published FAQ by id or by slugified question (FAQ has no slug column). */
+export async function getPublishedFaq(slugOrId: string) {
+  if (/^[0-9a-f-]{36}$/i.test(slugOrId)) {
+    const byId = await prisma.fAQ.findUnique({ where: { id: slugOrId } });
+    if (!byId || byId.status !== "PUBLISHED") throw notFound("FAQ not found");
+    return byId;
+  }
+  const slugify = (s: string) =>
+    s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  const faqs = await prisma.fAQ.findMany({ where: { status: "PUBLISHED" } });
+  const found = faqs.find((f) => slugify(f.question) === slugOrId);
+  if (!found) throw notFound("FAQ not found");
+  return found;
+}
+
 export async function getNavigation() {
   return prisma.navigationItem.findMany({ orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] });
 }

@@ -9,7 +9,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const { id } = await params;
   return (
     <Suspense fallback={<div className="container" style={{ paddingTop: 24 }}><LoadingSkeleton rows={5} /></div>}>
-      <AdminFormPage title={"Edit Edit"} endpoint={`/admin/inventory/units/${id}`} permission={"inventory.read"} backHref={"/admin/inventory/units"} fields={[{ name: "name", label: "Name", required: true }, { name: "description", label: "Description", type: "textarea" }]} isEdit />
+      <AdminFormPage title={"Edit Edit"} endpoint={`/admin/units/${id}`} permission={"inventory.read"} backHref={"/admin/inventory/units"} fields={[{ name: "name", label: "Name", required: true }, { name: "description", label: "Description", type: "textarea" }]} isEdit />
     </Suspense>
   );
 }

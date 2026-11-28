@@ -126,6 +126,18 @@ export async function listTickets(filters: { status?: string; priority?: string;
   return { rows, total };
 }
 
+export async function getAdminTicket(id: string) {
+  const ticket = await prisma.ticket.findUnique({
+    where: { id },
+    include: {
+      customer: { select: { id: true, email: true, phone: true } },
+      messages: { include: { author: { select: { id: true, email: true } } }, orderBy: { createdAt: "asc" } },
+    },
+  });
+  if (!ticket) throw notFound("Ticket not found");
+  return ticket;
+}
+
 export async function assignTicket(id: string, assigneeId: string, actorId: string, requestId: string) {
   const ticket = await prisma.ticket.findUnique({ where: { id } });
   if (!ticket) throw notFound("Ticket not found");
@@ -177,6 +189,10 @@ export async function updateProfile(userId: string, input: ProfileInput) {
 
 export async function listAddresses(userId: string) {
   return prisma.address.findMany({ where: { userId }, orderBy: [{ isDefault: "desc" }, { createdAt: "asc" }] });
+}
+
+export async function getAddress(userId: string, id: string) {
+  return ownAddress(userId, id);
 }
 
 export async function createAddress(userId: string, input: AddressInput) {

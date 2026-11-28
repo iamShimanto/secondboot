@@ -234,9 +234,13 @@ export function PlaceOrder({ data }: { data: CheckoutData }) {
       }).unwrap();
       const d = asObject((res as { data?: unknown }).data);
       const orderObj = asObject(d?.order);
-      const orderId = str(orderObj?.orderNumber ?? orderObj?.id ?? d?.id ?? d?.orderNumber ?? "");
+      const orderId = str(orderObj?.number ?? orderObj?.orderNumber ?? orderObj?.id ?? d?.id ?? d?.orderNumber ?? "");
+      const trackingToken = str(d?.trackingToken ?? "", "");
       try {
         sessionStorage.removeItem("secondboot-checkout");
+        // Guest orders are verified with the tracking token returned by the
+        // checkout API; keep it for the success page (never in the URL).
+        if (trackingToken) sessionStorage.setItem("secondboot-order-token", JSON.stringify({ number: orderId, token: trackingToken }));
       } catch {
         /* ignore */
       }
@@ -384,10 +388,27 @@ export function PaymentForm({ data, save, nextHref }: { data: CheckoutData; save
 /** Outcome pages verify the order from the API — never trust the URL. */
 export function OrderOutcome({ expected }: { expected: "success" | "pending" | "failed" | "cancelled" }) {
   const [orderId, setOrderId] = useState("");
+  const [token, setToken] = useState("");
   useEffect(() => {
-    setOrderId(new URLSearchParams(window.location.search).get("order") ?? "");
+    const id = new URLSearchParams(window.location.search).get("order") ?? "";
+    setOrderId(id);
+    // The guest tracking token was saved at order placement; it verifies the
+    // order without a login. Signed-in orders verify via /account/orders/:id.
+    try {
+      const saved = JSON.parse(sessionStorage.getItem("secondboot-order-token") ?? "null") as { number?: string; token?: string } | null;
+      if (saved?.token && saved?.number === id) setToken(saved.token);
+    } catch {
+      /* ignore */
+    }
   }, []);
-  const query = useGetOneQuery({ path: `/orders/${orderId}` }, { skip: !orderId });
+  // GET /orders/:id does not exist; verify through the guest track endpoint
+  // (token) or the signed-in account order endpoint (no token).
+  const verifyPath = orderId
+    ? token
+      ? `/orders/guest/track?number=${encodeURIComponent(orderId)}&token=${encodeURIComponent(token)}`
+      : `/account/orders/${encodeURIComponent(orderId)}`
+    : "";
+  const query = useGetOneQuery({ path: verifyPath }, { skip: !verifyPath });
   const order = asObject((query.data as { data?: unknown } | undefined)?.data);
   const titles: Record<string, { title: string; body: string }> = {
     success: { title: "Order placed", body: "Thank you. Your order has been confirmed and a confirmation has been sent to your contact details." },

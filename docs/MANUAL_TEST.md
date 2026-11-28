@@ -467,3 +467,168 @@ record either.
   `scripts/enrich-seed.mjs`). Re-run a batch with e.g.
   `SB_BACKEND_PORT=4001 ./scripts/run-crawl-batch.sh 31 83`; mobile with
   `node scripts/manual-crawl.mjs --mobile --indices 0,343,344,...`.
+
+## Fix pass (2026-11-28, Bug H closed)
+
+Same scripts, same browsers, same dev DB. Full re-crawl of all 356 desktop
+routes + 28 mobile rich pages, then targeted re-runs of the routes that
+failed or were missed. Evidence appended to `.verify-manual/results.jsonl`
+(lines 385–779; the original 384 lines are untouched) and split out as
+`.verify-manual/results-2026-11-28-fixpass.jsonl` with the machine summary
+in `.verify-manual/run-2026-11-28-fixpass.json`.
+
+### Counts — before / after (latest verdict per route)
+
+| Viewport | Pass | Pass (empty list) | Fail | Unresolvable-id | Total |
+|----------|------|-------------------|------|-----------------|-------|
+| Desktop, original run | 120 | 17 | 165 | 54 | 356 |
+| Desktop, fix pass | 326 | 29 | **0** | 1 | 356 |
+| Mobile, original run | 26 | 2 | 0 | 0 | 28 |
+| Mobile, fix pass | 26 | 2 | 0 | 0 | 28 |
+
+The single remaining `unresolvable-id` is `/admin/products/import/[id]` —
+there is no `ImportJob` model, and its page renders the
+`/admin/export-jobs` list without needing an id, so `unresolvable-id` is
+the correct verdict, not a failure. Resolver coverage went 81/135 → 134/135
+dynamic routes (`scripts/resolve-ids.mjs` fixed: FAQ, promo code, address,
+banner, guides→blog slug, deals→promo code, collections→first catalog slug).
+
+Key flows re-run in the fix pass: **15/17** — the same 2 script artefacts
+as the original run (`owner-mfa-enrol-shows-secret`: owner already
+enrolled; `admin-dashboard`: the flows script never completes the MFA
+challenge, so `/admin` shows the staff gate — `realKpis=false`). Guest
+checkout → success page verified again (order SB-20261128-000003, PLACED,
+no verification warning). **Backend `pnpm test`: 47/47. Frontend
+`tsc --noEmit`: 0 errors. `next build` (backend up, 356 routes): exit 0.**
+API inventory grew 303 → **359** endpoints (+2 health) — see
+`docs/API_CONTRACTS.md`.
+
+### What was fixed
+
+- **Frontend endpoint corrections (~70 pages):** every `endpoint=` that
+  used a nested name was repointed to the contract name (backend names
+  win): inventory → `/admin/units|batches|balances|movements|reservations`,
+  products → `/admin/models`, purchases → `/admin/purchase-orders`, CMS →
+  `/admin/pages|blogs|blog-categories|faqs|banners|policy-versions`,
+  finance → `/admin/invoices|credit-notes|expenses|ledger/accounts|
+  ledger/journals|payments|financial-periods|cod-settlements`, settings →
+  `/admin/settings` (+ `/admin/shipping-zones`), marketing →
+  `/admin/promotions|notification-templates|redirects|seo`, pricing (all
+  3) → `/admin/prices`, reports → the underlying lists, no-resource pages
+  → the closest real list. KPI links on `/admin` fixed as part of this
+  ("Units in quarantine" → `/admin/inventory/units?status=QUARANTINE`,
+  "Draft products" → `/admin/listings?status=DRAFT`). Full per-route
+  mapping: `.verify-manual/bugh-frontend-mapping.md` (199 rows).
+- **Backend GETs added (backend child, 45):** catalog reads
+  (categories/tree/:id/attributes, brands, models, variants, attributes,
+  attribute-groups, conditions, compatibility, bundles, listings/:id,
+  listings/scheduled), warehouses/:id + /stock, inspections/:id, /results,
+  /review (read-only), repairs list, supplier-payments + supplier-returns
+  (+details), roles/:id, staff/:id (no passwordHash),
+  integrations/:provider, /events (no raw payload), /jobs, /health,
+  tickets/:id, account invoice/tracking/refunds (+:id, own only, other's
+  → 404), sessions (alias of `GET /auth/sessions`). Shared helper
+  `backend/src/lib/admin-read.ts` (`parseSort`, `sortOrderBy`, `isUuid` —
+  non-UUID ids 404, never reach Prisma). All admin reads `requireAuth` +
+  sibling `requirePermission`, `?page=&limit=`, allow-listed sort/filter.
+  No generic CRUD was invented for ledger/movements/receipts/verified
+  payments/immutable history.
+- **Backend GETs added (coordinator remainder, 7 + 1):** `GET
+  /admin/counts`, `/admin/counts/:id`, `/admin/adjustments`,
+  `/admin/adjustments/:id`, `/admin/transfers`, `/admin/transfers/:id`,
+  `/admin/parts/:id` (`backend/src/modules/inventory/{service,routes}.ts`,
+  `backend/src/modules/quality/{service,routes}.ts`) and `GET
+  /account/addresses/:id` (`backend/src/modules/crm/{service,routes}.ts`,
+  ownership-checked via `ownAddress` — other's → 404; the edit page
+  `AddressFormSection` fetches it). The last one was found by the fix-pass
+  re-crawl itself, not by the original failure table.
+- **Public slug details (3):** `GET /catalog/collections/:slug`, `GET
+  /catalog/deals/:slug`, `GET /content/faqs/:slug`. Bug found fixing
+  these: a non-UUID slug in `getPublicDeal` hit the `@db.Uuid` id filter
+  and Prisma threw 500 — the id clause is now only included for UUID
+  slugs.
+- **The 2 backend 500s:** `GET /admin/orders/cancellations` and
+  `/admin/orders/queue` now registered before `/admin/orders/:id`, plus
+  `getAdminOrder`/`loadOrderForCaller` 404 non-UUID/non-SB-number ids.
+- **Checkout success (root cause):** the backend was correct —
+  `POST /checkout/orders` returns `trackingToken` for guests and `GET
+  /orders/guest/track?number=&token=` verifies it (live: real token 200,
+  wrong token 404). The frontend discarded the token and verified via
+  `GET /orders/:id`, which never existed. Fixed in
+  `frontend/src/components/checkout-flow.tsx` (sessionStorage
+  `secondboot-order-token`, verify via guest/track or
+  `/account/orders/:id`). Caveat: a new tab / cleared sessionStorage
+  loses the guest token → the warning still shows (with a Track-order
+  link). The guest-token browser path is API-verified only, not
+  click-tested — the flows script does signed-in checkout.
+- **Rate limiter:** `INTERNAL_API_TOKEN` env (min 16 chars); the global
+  limiter (600/15 min) skips requests carrying a valid `X-Internal-Token`
+  header (constant-time compare). The frontend sends it only from
+  server-side code (`frontend/src/lib/server-fetch.ts`, imported only by
+  Server Components and `sitemap.ts` — never the browser). Token lives in
+  `backend/.env` and `frontend/.env.local` (both gitignored). Documented
+  in `docs/SECURITY.md` and `.env.example`.
+- **Seed data for the 54 unresolvable routes** (`backend/prisma/seed.ts`,
+  idempotent upserts): seed buyer, supplier, integration configs,
+  attribute group "General", bundle `laptop-starter-bundle`, blog
+  category `guides` + post `how-to-check-a-used-laptop`, FAQ, policy
+  version RETURN v1, scheduled listing, 2nd warehouse WH-CTG-01, fixture
+  orders SB-20261128-900001 (PLACED) + SB-20261128-900002 (CANCELLED) with
+  invoice/credit note/refund/shipment/pick/pack/courier event/delivery
+  exception/COD collection+settlement/return/warranty claim/service
+  job/pickup/replacement, RepairJob, Ticket, StockAdjustment, StockCount,
+  Transfer, Part `PART-SCR-14IN`, Expense, PaymentReconciliation +
+  discrepancy, ExportJob, ProviderEvent, JobExecution, Notification,
+  SupplierPayment `SEED-PAY-001`, SupplierReturn, plus a seed Address and
+  a PUBLISHED banner (added for the last 2 unresolvable routes).
+
+### Test-setup fixes found during the re-crawl (not app bugs)
+
+- **4 account-detail fails were an ownership mismatch:** the seed
+  return/refund/address/ticket belong to the seed buyer, but the crawler
+  logs in as a different customer — the 404s were correct enforcement.
+  Fix: `scripts/seedbuyer-login.mjs` saves a seed-buyer Playwright state
+  (`.verify-manual/state-seedbuyer.json`); `scripts/manual-crawl.mjs`
+  `stateFile()` uses it for exactly those 4 routes
+  (`/account/addresses/[id]/edit`, `/account/refunds/[id]`,
+  `/account/returns/[id]`, `/account/tickets/[id]`). All 4 pass on re-run.
+- **5 admin 403s in the first re-run batch were an MFA-pending owner
+  session:** `scripts/manual-flows.mjs` overwrites
+  `.verify-manual/state-owner.json` with a session that never completes
+  the MFA challenge, and staff sessions need MFA verification before any
+  business route (`requireAuth`/`requirePermission` → 403
+  `MFA_REQUIRED`). The 500 on `/admin/returns/[id]/intake` in the first
+  full pass was the same cause in a different guise (the categories call
+  failed while the session was MFA-pending; no 500 for it exists in the
+  backend log). Fix: `scripts/owner-login.mjs` now waits for the MFA page
+  with `waitForURL` (no fixed sleeps) and only saves the state when an
+  in-page `/admin/models` call returns 200 with no staff gate; re-running
+  the owner login restored a VERIFIED state and all 5 routes pass.
+  Lesson: **never re-run admin crawls after `manual-flows.mjs` without
+  re-running `owner-login.mjs` first.**
+- **6 batch-boundary indices were missed by the first full pass**
+  (59, 119, 179, 239, 299, 355): `run-crawl-batch.sh` ranges are
+  end-exclusive. They were crawled in the re-run batch — all pass
+  (`/admin/cms/banners/new`, `/admin/inspections/[id]/review`,
+  `/admin/parts/stock`, `/admin/returns/[id]/review`,
+  `/admin/warranty/policies/[id]`, `/warranty-policy`).
+- **`scripts/stop-secondboot.sh` now sweeps orphan supervisors:**
+  `pkill -f "supervise-api\.sh"` / `"supervise-web\.sh"` plus a listener
+  sweep on `:4001` as well as `:3210` (each batch restart used to orphan
+  the supervisor loops, which respawned the servers after "stop").
+
+### Still open (not closed by this pass)
+
+- PATCH missing for `/admin/models/:id`, `/admin/purchase-orders/:id`,
+  `/admin/units/:id` (same class for attributes/brands — POST only):
+  edit forms load via GET but save 404s.
+- Inspection approve needs `grade` (`POST /admin/inspections/:id/approve`
+  requires `{grade, reason, version}`) — the generic detail action can't
+  supply it, so the button 422s on click; page load is unaffected.
+- `/account/orders/[id]/cancel` has no backend endpoint (only admin
+  `POST /admin/orders/:id/cancel`).
+- `/auth/me` 401 console noise on public pages — left intentionally
+  (correct response, noisy console).
+- The guest-token browser path for checkout success is API-verified only,
+  not click-tested (see above).
+

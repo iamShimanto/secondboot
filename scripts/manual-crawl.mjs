@@ -48,7 +48,18 @@ function contextFor(route) {
   if (route.startsWith("/account") || route.startsWith("/checkout")) return "customer";
   return "public";
 }
-function stateFile(ctx) {
+function stateFile(ctx, route) {
+  // The seed buyer's own records (address, refund, return, ticket) resolve
+  // to seed-buyer ids; the regular crawl customer correctly gets 404 for
+  // another customer's records (ownership enforcement, not a bug), so those
+  // four routes crawl with the seed-buyer session instead.
+  const SEED_BUYER_ROUTES = [
+    "/account/addresses/[id]/edit",
+    "/account/refunds/[id]",
+    "/account/returns/[id]",
+    "/account/tickets/[id]",
+  ];
+  if (route && SEED_BUYER_ROUTES.includes(route)) return path.join(OUT, "state-seedbuyer.json");
   return ctx === "owner" ? path.join(OUT, "state-owner.json")
     : ctx === "customer" ? path.join(OUT, "state-customer.json") : null;
 }
@@ -73,7 +84,7 @@ async function crawlOne(browser, entry, index) {
     return rec;
   }
   const ctxName = contextFor(route);
-  const ctx = await browser.newContext({ viewport, storageState: stateFile(ctxName) ?? undefined });
+  const ctx = await browser.newContext({ viewport, storageState: stateFile(ctxName, route) ?? undefined });
   const page = await ctx.newPage();
   // If the backend was just killed (another project's pkill on this shared VM),
   // the supervisor restarts it in ~2s — wait for the API to answer before

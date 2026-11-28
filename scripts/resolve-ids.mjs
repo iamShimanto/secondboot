@@ -51,6 +51,10 @@ sqlLines.push(`SELECT 'staffUser|' || "userId" FROM "StaffProfile" ORDER BY "cre
 sqlLines.push(`SELECT 'customerUser|' || "userId" FROM "CustomerProfile" ORDER BY "createdAt" DESC LIMIT 1;`);
 sqlLines.push(`SELECT 'blogSlug|' || slug FROM "BlogPost" ORDER BY "createdAt" DESC LIMIT 1;`);
 sqlLines.push(`SELECT 'blogCatSlug|' || slug FROM "BlogCategory" ORDER BY "createdAt" DESC LIMIT 1;`);
+sqlLines.push(`SELECT 'faq|' || id FROM "FAQ" ORDER BY "createdAt" DESC LIMIT 1;`);
+sqlLines.push(`SELECT 'promoCode|' || code FROM "Promotion" WHERE code IS NOT NULL ORDER BY "createdAt" DESC LIMIT 1;`);
+sqlLines.push(`SELECT 'address|' || id FROM "Address" ORDER BY "createdAt" DESC LIMIT 1;`);
+sqlLines.push(`SELECT 'banner|' || id FROM "Banner" ORDER BY "createdAt" DESC LIMIT 1;`);
 sqlLines.push(`SELECT 'bundleSlug|' || slug FROM "Bundle" ORDER BY "createdAt" DESC LIMIT 1;`);
 sqlLines.push(`SELECT 'orderPlaced|' || id FROM "Order" WHERE status='PLACED' ORDER BY "createdAt" DESC LIMIT 1;`);
 // /tmp is world-traversable; the repo dir is not (postgres can't traverse it).
@@ -89,8 +93,11 @@ const promo = await (async () => {
 })();
 const blogSlug = ids.blogSlug ?? null;
 const blogCatSlug = ids.blogCatSlug ?? null;
-const faqSlug = null; // FAQ has no slug column
+const faqSlug = ids.faq ?? null; // FAQ has no slug column — the page accepts the FAQ id
 const bundleSlug = ids.bundleSlug ?? null;
+const promoCode = ids.promoCode ?? null;
+const collections = api("/catalog/collections");
+const collectionSlug = collections?.[0]?.slug ?? null;
 
 const R = {};
 const put = (route, value) => { R[route] = value ?? null; };
@@ -228,9 +235,9 @@ put("/blog/category/[slug]", blogCatSlug);
 put("/brands/[slug]", brandSlug);
 put("/bundles/[slug]", bundleSlug);
 put("/categories/[...slug]", categorySlug);
-put("/collections/[slug]", null);
-put("/deals/[slug]", promo?.slug ?? null);
-put("/guides/[slug]", null);
+put("/collections/[slug]", collectionSlug);
+put("/deals/[slug]", promoCode);
+put("/guides/[slug]", blogSlug);
 put("/help/[slug]", faqSlug);
 put("/products/[slug]", productSlug);
 

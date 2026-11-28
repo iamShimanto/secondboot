@@ -14,6 +14,7 @@ import {
   getLatestPolicy,
   getNavigation,
   getPublishedBlog,
+  getPublishedFaq,
   getPublishedPage,
   listBanners,
   listBlogCategories,
@@ -77,6 +78,10 @@ cmsRouter.get("/content/blogs/:slug", asyncHandler(async (req, res) => {
 
 cmsRouter.get("/content/faqs", asyncHandler(async (_req, res) => {
   res.json({ data: await listPublishedFaqs() });
+}));
+
+cmsRouter.get("/content/faqs/:slug", asyncHandler(async (req, res) => {
+  res.json({ data: await getPublishedFaq(req.params.slug as string) });
 }));
 
 cmsRouter.get("/content/navigation", asyncHandler(async (_req, res) => {

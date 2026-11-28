@@ -8,6 +8,6 @@ export const metadata: Metadata = { title: "Compatibility" };
 export default function Page() {
   return (
     <Suspense fallback={<div className="container" style={{ paddingTop: 24 }}><LoadingSkeleton rows={5} /></div>}>
-      <AdminListPage title="Compatibility" endpoint="/admin/compatibility" permission="compatibility.read" columns={[{ key: "source", label: "Source" }, { key: "target", label: "Target" }, { key: "relation", label: "Relation" }, { key: "status", label: "Status" }]} detailHref="/admin/compatibility/{id}" />
+      <AdminListPage title="Compatibility" endpoint="/admin/compatibility" permission="compatibility.read" columns={[{ key: "variant", label: "Variant" }, { key: "compatibleVariant", label: "Compatible with" }, { key: "note", label: "Note" }, { key: "createdAt", label: "Created" }]} />
     </Suspense>  );
 }

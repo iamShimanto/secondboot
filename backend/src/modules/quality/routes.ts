@@ -14,6 +14,7 @@ import {
   diagnoseRepairSchema,
   submitInspectionResultsSchema,
 } from "./schemas";
+import { parseSort } from "../../lib/admin-read";
 import * as quality from "./service";
 
 export const qualityRouter = Router();
@@ -79,6 +80,30 @@ qualityRouter.get(
   }),
 );
 
+qualityRouter.get(
+  "/admin/inspections/:id",
+  ...read,
+  asyncHandler(async (req, res) => {
+    res.json({ data: await quality.getInspection(param(req, "id")) });
+  }),
+);
+
+qualityRouter.get(
+  "/admin/inspections/:id/results",
+  ...read,
+  asyncHandler(async (req, res) => {
+    res.json({ data: await quality.listInspectionResults(param(req, "id")) });
+  }),
+);
+
+qualityRouter.get(
+  "/admin/inspections/:id/review",
+  ...read,
+  asyncHandler(async (req, res) => {
+    res.json({ data: await quality.getInspectionReview(param(req, "id")) });
+  }),
+);
+
 qualityRouter.post(
   "/admin/inspections/:id/start",
   requireAuth,
@@ -118,6 +143,25 @@ qualityRouter.post(
 );
 
 // ---------- Repairs ----------
+qualityRouter.get(
+  "/admin/repairs",
+  ...read,
+  asyncHandler(async (req, res) => {
+    const sort = parseSort(req, ["createdAt", "status"], "createdAt");
+    const { limit, offset } = pagination(req);
+    const { rows, total } = await quality.listRepairs(
+      {
+        status: typeof req.query.status === "string" ? req.query.status : undefined,
+        unitId: typeof req.query.unitId === "string" ? req.query.unitId : undefined,
+      },
+      sort,
+      limit,
+      offset,
+    );
+    res.json({ data: rows, meta: pageMeta(total, limit, offset) });
+  }),
+);
+
 qualityRouter.post(
   "/admin/repairs",
   requireAuth,
@@ -193,6 +237,14 @@ qualityRouter.get(
     const { limit, offset } = pagination(req);
     const { rows, total } = await quality.listParts(limit, offset);
     res.json({ data: rows, meta: pageMeta(total, limit, offset) });
+  }),
+);
+
+qualityRouter.get(
+  "/admin/parts/:id",
+  ...read,
+  asyncHandler(async (req, res) => {
+    res.json({ data: await quality.getPart(param(req, "id")) });
   }),
 );
 

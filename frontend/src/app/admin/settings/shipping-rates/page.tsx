@@ -8,6 +8,6 @@ export const metadata: Metadata = { title: "Shipping rates" };
 export default function Page() {
   return (
     <Suspense fallback={<div className="container" style={{ paddingTop: 24 }}><LoadingSkeleton rows={5} /></div>}>
-      <AdminListPage title="Shipping rates" endpoint="/admin/settings/shipping-rates" permission="settings.read" columns={[{ key: "group", label: "Group" }, { key: "key", label: "Setting" }, { key: "updatedAt", label: "Updated" }]} detailHref="/admin/settings/shipping-rates/{id}" />
+      <AdminListPage title="Shipping rates" endpoint="/admin/shipping-zones" permission="settings.read" columns={[{ key: "name", label: "Zone" }, { key: "createdAt", label: "Created" }, { key: "updatedAt", label: "Updated" }]} detailHref="/admin/settings/shipping-zones/{id}" />
     </Suspense>  );
 }

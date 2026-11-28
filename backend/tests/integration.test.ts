@@ -466,6 +466,28 @@ describe("public catalog: suggestions / collections / deals / brands", () => {
     expect(monitorSpecs.some((s) => s.key === "size_in" && String(s.value) === "27")).toBe(true);
     expect(monitorSpecs.some((s) => s.key === "refresh_hz" && String(s.value) === "165")).toBe(true);
   });
+  it("collection / deal / FAQ detail GETs resolve by slug and 404 unknown slugs", async () => {
+    const c = new Client();
+    await c.get("/health/live");
+    const coll = await c.get("/catalog/collections/laptops");
+    expect(coll.status, JSON.stringify(coll.body)).toBe(200);
+    const collBody = coll.body as { data: { slug: string; type: string; items: { slug: string }[] } };
+    expect(collBody.data.slug).toBe("laptops");
+    expect(collBody.data.items.length).toBeGreaterThan(0);
+    const deal = await c.get("/catalog/deals/WELCOME10");
+    expect(deal.status, JSON.stringify(deal.body)).toBe(200);
+    const dealBody = deal.body as { data: { promotion: { code: string }; items: { slug: string }[] } };
+    expect(dealBody.data.promotion.code).toBe("WELCOME10");
+    expect(dealBody.data.items.length).toBeGreaterThan(0);
+    const faq = await prisma.fAQ.findFirst({ where: { status: "PUBLISHED" } });
+    const faqRes = await c.get(`/content/faqs/${faq!.id}`);
+    expect(faqRes.status, JSON.stringify(faqRes.body)).toBe(200);
+    expect((faqRes.body as { data: { question: string } }).data.question).toBe(faq!.question);
+    const missing = await c.get("/catalog/collections/no-such-collection");
+    expect(missing.status).toBe(404);
+    const missingDeal = await c.get("/catalog/deals/NOPE99");
+    expect(missingDeal.status).toBe(404);
+  });
 });
 
 describe("content pages list", () => {
@@ -586,5 +608,202 @@ describe("expiry sweeper", () => {
     const second = await expirePromotionsAndCoupons();
     expect(second).toEqual({ promotionsExpired: 0, couponsExpired: 0 });
     await prisma.coupon.delete({ where: { id: liveCoupon.id } });
+  }, 60000);
+});
+
+describe("Bug H admin reads + order queue/cancellations + account reads", () => {
+  it("admin GET lists + details for catalog, inventory, quality, procurement, admin, crm", async () => {
+    const owner = await loginOwner();
+    const category = await prisma.category.findUnique({ where: { slug: "laptops" } });
+    const brand = await prisma.brand.findUnique({ where: { slug: "dell" } });
+    const model = await prisma.productModel.findUnique({ where: { slug: "dell-latitude-5420" } });
+    const variant = await prisma.productVariant.findUnique({ where: { sku: "DL-5420-i5-16-512" } });
+    const attribute = await prisma.attributeDefinition.findUnique({ where: { key: "cpu" } });
+    const group = await prisma.attributeGroup.findFirst({ where: { name: "General" } });
+    const condition = await prisma.conditionDefinition.findUnique({ where: { code: "like-new" } });
+    const bundle = await prisma.bundle.findUnique({ where: { slug: "laptop-starter-bundle" } });
+    const listing = await prisma.productListing.findUnique({ where: { slug: "dell-latitude-5420-like-new-001" } });
+    const warehouse = await prisma.warehouse.findUnique({ where: { code: "WH-DHK-01" } });
+    const inspection = await prisma.deviceInspection.findFirst({ orderBy: { createdAt: "asc" } });
+    const repair = await prisma.repairJob.findFirst({ orderBy: { createdAt: "asc" } });
+    const supplierPayment = await prisma.supplierPayment.findFirst({ orderBy: { createdAt: "asc" } });
+    const supplierReturn = await prisma.supplierReturn.findFirst({ orderBy: { createdAt: "asc" } });
+    const role = await prisma.role.findUnique({ where: { name: "owner" } });
+    const staffUser = await prisma.user.findUnique({ where: { emailNormalized: "owner@secondboot.test" } });
+    const ticket = await prisma.ticket.findFirst({ orderBy: { createdAt: "asc" } });
+    for (const [path, check] of [
+      ["/admin/categories", (b: { data: unknown[] }) => expect(b.data.length).toBeGreaterThan(0)],
+      ["/admin/categories/tree", (b: { data: unknown[] }) => expect(b.data.length).toBeGreaterThan(0)],
+      [`/admin/categories/${category!.id}`, (b: { data: { categoryAttributes: unknown[] } }) => expect(b.data.categoryAttributes.length).toBeGreaterThan(0)],
+      [`/admin/categories/${category!.id}/attributes`, (b: { data: unknown[] }) => expect(b.data.length).toBeGreaterThan(0)],
+      ["/admin/brands", (b: { data: unknown[] }) => expect(b.data.length).toBeGreaterThan(0)],
+      [`/admin/brands/${brand!.id}`, (b: { data: { models: unknown[] } }) => expect(b.data.models.length).toBeGreaterThan(0)],
+      ["/admin/models", (b: { data: unknown[] }) => expect(b.data.length).toBeGreaterThan(0)],
+      [`/admin/models/${model!.id}`, (b: { data: { variants: unknown[] } }) => expect(b.data.variants.length).toBeGreaterThan(0)],
+      ["/admin/variants", (b: { data: unknown[] }) => expect(b.data.length).toBeGreaterThan(0)],
+      [`/admin/variants/${variant!.id}`, (b: { data: { sku: string } }) => expect(b.data.sku).toBe("DL-5420-i5-16-512")],
+      ["/admin/attributes", (b: { data: unknown[] }) => expect(b.data.length).toBeGreaterThan(0)],
+      [`/admin/attributes/${attribute!.id}`, (b: { data: { key: string } }) => expect(b.data.key).toBe("cpu")],
+      ["/admin/attribute-groups", (b: { data: unknown[] }) => expect(b.data.length).toBeGreaterThan(0)],
+      [`/admin/attribute-groups/${group!.id}`, (b: { data: { name: string } }) => expect(b.data.name).toBe("General")],
+      ["/admin/conditions", (b: { data: unknown[] }) => expect(b.data.length).toBeGreaterThan(0)],
+      [`/admin/conditions/${condition!.id}`, (b: { data: { code: string } }) => expect(b.data.code).toBe("like-new")],
+      [`/admin/compatibility?variantId=${variant!.id}`, (b: { data: unknown[] }) => expect(Array.isArray(b.data)).toBe(true)],
+      ["/admin/bundles", (b: { data: unknown[] }) => expect(b.data.length).toBeGreaterThan(0)],
+      [`/admin/bundles/${bundle!.id}`, (b: { data: { items: unknown[] } }) => expect(b.data.items.length).toBeGreaterThan(0)],
+      [`/admin/listings/${listing!.id}`, (b: { data: { slug: string } }) => expect(b.data.slug).toBe("dell-latitude-5420-like-new-001")],
+      ["/admin/listings/scheduled", (b: { data: unknown[] }) => expect(b.data.length).toBeGreaterThan(0)],
+      [`/admin/warehouses/${warehouse!.id}`, (b: { data: { bins: unknown[] } }) => expect(b.data.bins.length).toBeGreaterThan(0)],
+      [`/admin/warehouses/${warehouse!.id}/stock`, (b: { data: unknown[] }) => expect(Array.isArray(b.data)).toBe(true)],
+      [`/admin/inspections/${inspection!.id}`, (b: { data: { results: unknown[] } }) => expect(b.data.results.length).toBeGreaterThan(0)],
+      [`/admin/inspections/${inspection!.id}/results`, (b: { data: unknown[] }) => expect(b.data.length).toBeGreaterThan(0)],
+      [`/admin/inspections/${inspection!.id}/review`, (b: { data: { summary: { total: number } } }) => expect(b.data.summary.total).toBeGreaterThan(0)],
+      ["/admin/repairs", (b: { data: unknown[] }) => expect(b.data.length).toBeGreaterThan(0)],
+      [`/admin/repairs/${repair!.id}`, (b: { data: { status: string } }) => expect(typeof b.data.status).toBe("string")],
+      ["/admin/supplier-payments", (b: { data: unknown[] }) => expect(b.data.length).toBeGreaterThan(0)],
+      [`/admin/supplier-payments/${supplierPayment!.id}`, (b: { data: { reference: string } }) => expect(b.data.reference).toBe("SEED-PAY-001")],
+      ["/admin/supplier-returns", (b: { data: unknown[] }) => expect(b.data.length).toBeGreaterThan(0)],
+      [`/admin/supplier-returns/${supplierReturn!.id}`, (b: { data: { lines: unknown[] } }) => expect(b.data.lines.length).toBeGreaterThan(0)],
+      [`/admin/roles/${role!.id}`, (b: { data: { permissions: unknown[] } }) => expect(b.data.permissions.length).toBeGreaterThan(0)],
+      [`/admin/staff/${staffUser!.id}`, (b: { data: { email: string } }) => expect(b.data.email).toBe("owner@secondboot.test")],
+      [`/admin/tickets/${ticket!.id}`, (b: { data: { messages: unknown[] } }) => expect(Array.isArray(b.data.messages)).toBe(true)],
+      ["/admin/integrations/sslcommerz", (b: { data: { provider: string } }) => expect(b.data.provider).toBe("sslcommerz")],
+      ["/admin/integrations/events", (b: { data: unknown[] }) => expect(b.data.length).toBeGreaterThan(0)],
+      ["/admin/integrations/jobs", (b: { data: unknown[] }) => expect(b.data.length).toBeGreaterThan(0)],
+      ["/admin/integrations/health", (b: { data: { providers: unknown[] } }) => expect(b.data.providers.length).toBeGreaterThan(0)],
+    ] as const) {
+      const res = await owner.get(path);
+      expect(res.status, `${path}: ${JSON.stringify(res.body)}`).toBe(200);
+      check(res.body as never);
+    }
+    // Unknown ids 404 (never 500).
+    const missing = await owner.get("/admin/categories/00000000-0000-0000-0000-000000000000");
+    expect(missing.status).toBe(404);
+  }, 120000);
+
+  it("Bug H remainder: counts / adjustments / transfers / part detail GETs", async () => {
+    const owner = await loginOwner();
+    const count = await prisma.stockCount.findFirst({ orderBy: { createdAt: "asc" } });
+    const adjustment = await prisma.stockAdjustment.findFirst({ orderBy: { createdAt: "asc" } });
+    const transfer = await prisma.transfer.findFirst({ orderBy: { createdAt: "asc" } });
+    const part = await prisma.part.findFirst({ orderBy: { createdAt: "asc" } });
+    for (const [path, check] of [
+      ["/admin/counts", (b: { data: unknown[] }) => expect(b.data.length).toBeGreaterThan(0)],
+      [`/admin/counts/${count!.id}`, (b: { data: { lines: unknown[] } }) => expect(Array.isArray(b.data.lines)).toBe(true)],
+      ["/admin/adjustments", (b: { data: unknown[] }) => expect(b.data.length).toBeGreaterThan(0)],
+      [`/admin/adjustments/${adjustment!.id}`, (b: { data: { reason: string } }) => expect(typeof b.data.reason).toBe("string")],
+      ["/admin/transfers", (b: { data: unknown[] }) => expect(b.data.length).toBeGreaterThan(0)],
+      [`/admin/transfers/${transfer!.id}`, (b: { data: { lines: unknown[] } }) => expect(Array.isArray(b.data.lines)).toBe(true)],
+      [`/admin/parts/${part!.id}`, (b: { data: { sku: string } }) => expect(typeof b.data.sku).toBe("string")],
+    ] as const) {
+      const res = await owner.get(path);
+      expect(res.status, `${path}: ${JSON.stringify(res.body)}`).toBe(200);
+      check(res.body as never);
+    }
+    const missing = await owner.get("/admin/transfers/00000000-0000-0000-0000-000000000000");
+    expect(missing.status).toBe(404);
+  }, 60000);
+
+  it("account address detail GET returns the own address and 404s another customer's", async () => {
+    const customer = await registerCustomer(`addr-${Date.now()}@test.local`);
+    const created = await customer.post("/account/addresses", {
+      recipient: "Test Customer", phone: "01711111111", division: "Dhaka", district: "Dhaka",
+      area: "Uttara", lines: "House 1, Road 1", postalCode: "1230", type: "HOME",
+    });
+    expect(created.status, JSON.stringify(created.body)).toBe(201);
+    const id = (created.body as { data: { id: string } }).data.id;
+    const own = await customer.get(`/account/addresses/${id}`);
+    expect(own.status, JSON.stringify(own.body)).toBe(200);
+    expect((own.body as { data: { id: string } }).data.id).toBe(id);
+    const stranger = await registerCustomer(`addr2-${Date.now()}@test.local`);
+    const others = await stranger.get(`/account/addresses/${id}`);
+    expect(others.status).toBe(404);
+    const missing = await customer.get("/account/addresses/00000000-0000-0000-0000-000000000000");
+    expect(missing.status).toBe(404);
+  }, 60000);
+
+  it("order cancellations + queue return 200 (not 500) and a non-UUID order id 404s", async () => {
+    const owner = await loginOwner();
+    const cancellations = await owner.get("/admin/orders/cancellations");
+    expect(cancellations.status, JSON.stringify(cancellations.body)).toBe(200);
+    expect(((cancellations.body as { data: unknown[] }).data.length)).toBeGreaterThan(0);
+    const queue = await owner.get("/admin/orders/queue");
+    expect(queue.status, JSON.stringify(queue.body)).toBe(200);
+    const notUuid = await owner.get("/admin/orders/cancellations");
+    expect(notUuid.status).toBe(200);
+    const garbage = await owner.get("/admin/orders/not-a-uuid");
+    expect(garbage.status).toBe(404);
+    expect(JSON.stringify(garbage.body)).not.toMatch(/prisma|invalid uuid/i);
+  }, 60000);
+
+  it("account invoice / tracking / refunds / sessions for a real customer order", async () => {
+    const email = `bugh-${Date.now()}@test.local`;
+    const c = await registerCustomer(email);
+    const cable = await prisma.productListing.findFirst({ where: { slug: "usb-c-cable-1m" } });
+    const { order } = await buildOrder(c, cable!.id, 1, `bugh-key-${Date.now()}`);
+    expect(order.status, JSON.stringify(order.body)).toBe(201);
+    const orderId = (order.body as { data: { order: { id: string } } }).data.order.id;
+    const invoice = await c.get(`/account/orders/${orderId}/invoice`);
+    expect(invoice.status, JSON.stringify(invoice.body)).toBe(200);
+    expect((invoice.body as { data: { number: string } }).data.number).toMatch(/^INV-/);
+    const tracking = await c.get(`/account/orders/${orderId}/tracking`);
+    expect(tracking.status, JSON.stringify(tracking.body)).toBe(200);
+    expect(Array.isArray((tracking.body as { data: { timeline: unknown[] } }).data.timeline)).toBe(true);
+    const refunds = await c.get("/account/refunds");
+    expect(refunds.status).toBe(200);
+    expect((refunds.body as { data: unknown[] }).data).toEqual([]);
+    // Another customer's refund is hidden (404, not 403 — no enumeration).
+    const seedRefund = await prisma.refund.findFirst({ orderBy: { createdAt: "asc" } });
+    const other = await c.get(`/account/refunds/${seedRefund!.id}`);
+    expect(other.status).toBe(404);
+    const sessions = await c.get("/account/sessions");
+    expect(sessions.status).toBe(200);
+    expect(((sessions.body as { data: unknown[] }).data.length)).toBeGreaterThan(0);
+  }, 60000);
+
+  it("guest checkout returns a tracking token and guest track verifies it", async () => {
+    const guest = new Client();
+    await guest.get("/health/live");
+    const cable = await prisma.productListing.findFirst({ where: { slug: "usb-c-cable-1m" } });
+    const add = await guest.post("/cart/items", { listingId: cable!.id, quantity: 1 });
+    expect(add.status, JSON.stringify(add.body)).toBe(201);
+    const cartId = (add.body as { data: { id: string } }).data.id;
+    const quote = await guest.post("/checkout/quote", { cartId, address: ADDRESS });
+    expect(quote.status, JSON.stringify(quote.body)).toBe(201);
+    const quoteId = (quote.body as { data: { id: string } }).data.id;
+    const order = await guest.post("/checkout/orders", {
+      quoteId, cartId, contact: CONTACT, address: ADDRESS, paymentMethod: "COD", acceptedTermsVersion: "terms-v1",
+    }, { "Idempotency-Key": `guest-bugh-${Date.now()}` });
+    expect(order.status, JSON.stringify(order.body)).toBe(201);
+    const data = (order.body as { data: { order: { number: string }; trackingToken: string } }).data;
+    expect(typeof data.trackingToken).toBe("string");
+    expect(data.trackingToken.length).toBeGreaterThan(20);
+    const tracked = await guest.get(`/orders/guest/track?number=${encodeURIComponent(data.order.number)}&token=${encodeURIComponent(data.trackingToken)}`);
+    expect(tracked.status, JSON.stringify(tracked.body)).toBe(200);
+    const wrong = await guest.get(`/orders/guest/track?number=${encodeURIComponent(data.order.number)}&token=wrong-token`);
+    expect(wrong.status).toBe(404);
+  }, 60000);
+
+  it("internal-token requests bypass the global limiter, others do not", async () => {
+    process.env.SB_TEST_GLOBAL_LIMIT = "3";
+    process.env.INTERNAL_API_TOKEN = "test-internal-token-0123456789abcdef";
+    const app2 = createApp();
+    try {
+      for (let i = 0; i < 3; i++) {
+        const res = await request(app2).get("/health/live");
+        expect(res.status).toBe(200);
+      }
+      const limited = await request(app2).get("/health/live");
+      expect(limited.status).toBe(429);
+      for (let i = 0; i < 5; i++) {
+        const res = await request(app2).get("/health/live").set("X-Internal-Token", "test-internal-token-0123456789abcdef");
+        expect(res.status, `internal call ${i}`).toBe(200);
+      }
+      const wrongToken = await request(app2).get("/health/live").set("X-Internal-Token", "wrong-token-value-0123456789");
+      expect(wrongToken.status).toBe(429);
+    } finally {
+      delete process.env.SB_TEST_GLOBAL_LIMIT;
+      delete process.env.INTERNAL_API_TOKEN;
+    }
   }, 60000);
 });

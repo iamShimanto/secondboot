@@ -27,6 +27,7 @@ export function hrefFrom(pattern: string, item: Record<string, unknown>): string
   return pattern
     .replace("{id}", str(item.id))
     .replace("{slug}", str(item.slug))
+    .replace("{provider}", str(item.provider))
     .replace("{number}", str(item.number ?? item.id));
 }
 
@@ -531,7 +532,7 @@ export function AdminListPage({
         for (const c of columns) {
           const v = it[c.key];
           if (c.key === "status") row[c.key] = <StatusBadge status={str(v)} />;
-          else if (c.key === "priceMinor" || c.key === "totalMinor" || c.key === "amountMinor")
+          else if (c.key.toLowerCase().includes("minor") || c.key === "receivedCost" || c.key === "unitCost")
             row[c.key] = formatBDT(Number(v ?? 0));
           else if (c.key === "createdAt" || c.key === "updatedAt")
             row[c.key] = formatDhakaDate(str(v, ""));

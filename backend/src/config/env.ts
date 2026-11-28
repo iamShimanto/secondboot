@@ -31,6 +31,12 @@ const envSchema = z.object({
   BOOTSTRAP_OWNER_EMAIL: z.string().email().optional(),
   BOOTSTRAP_OWNER_PASSWORD: z.string().optional(),
   UPLOAD_DIR: z.string().default("uploads"),
+  // Shared secret for server-to-server calls (Next.js server fetches):
+  // requests carrying `X-Internal-Token: <this value>` bypass the global
+  // rate limiter (see docs/SECURITY.md). Optional in dev (no bypass when
+  // unset); REQUIRED in production — set a long random value
+  // (openssl rand -hex 32). Never commit a real value.
+  INTERNAL_API_TOKEN: z.string().min(16).optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

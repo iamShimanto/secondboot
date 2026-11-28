@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { LoadingSkeleton } from "@/components/ui";
-import { AdminDetailPage } from "@/components/templates";
+import { AdminListPage } from "@/components/templates";
 
 export const metadata: Metadata = { title: "Jobs" };
 
@@ -9,7 +9,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const { id } = await params;
   return (
     <Suspense fallback={<div className="container" style={{ paddingTop: 24 }}><LoadingSkeleton rows={5} /></div>}>
-      <AdminDetailPage title={"Jobs"} endpoint={`/admin/integrations/jobs/${id}`} permission={"integrations.read"} actions={[{ label: "Test connection", path: "/admin/integrations/jobs/${id}/test", method: "POST", confirm: "Test the connection to this provider?" }]} />
+      <AdminListPage title="Jobs" endpoint="/admin/integrations/jobs" permission="integrations.read" columns={[{ key: "jobName", label: "Job" }, { key: "status", label: "Status" }, { key: "startedAt", label: "Started" }, { key: "finishedAt", label: "Finished" }]} />
     </Suspense>
   );
 }

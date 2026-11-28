@@ -8,6 +8,6 @@ export const metadata: Metadata = { title: "Quality control" };
 export default function Page() {
   return (
     <Suspense fallback={<div className="container" style={{ paddingTop: 24 }}><LoadingSkeleton rows={5} /></div>}>
-      <AdminListPage title="Quality control" endpoint="/admin/quality-control" permission="quality-control.read" columns={[{ key: "target", label: "Target" }, { key: "inspection", label: "Inspection" }, { key: "grade", label: "Grade" }, { key: "status", label: "Status" }]} detailHref="/admin/quality-control/{id}" />
+      <AdminListPage title="Quality control" endpoint="/admin/inspections" permission="quality-control.read" columns={[{ key: "template", label: "Template" }, { key: "grade", label: "Grade" }, { key: "status", label: "Status" }, { key: "createdAt", label: "Created" }]} detailHref="/admin/inspections/{id}" />
     </Suspense>  );
 }

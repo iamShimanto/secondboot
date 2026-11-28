@@ -1,0 +1,25 @@
+{
+  "run": "2026-11-28 fix pass (full re-crawl + targeted re-runs)",
+  "resultsJsonlLinesBefore": 384,
+  "resultsJsonlLinesAfter": 779,
+  "desktop": {
+    "pass": 326,
+    "pass-empty": 29,
+    "unresolvable-id": 1
+  },
+  "mobile": {
+    "pass": 26,
+    "pass-empty": 2
+  },
+  "desktopTotal": 356,
+  "mobileTotal": 28,
+  "fails": [],
+  "unresolvable": [
+    {
+      "index": 197,
+      "route": "/admin/products/import/[id]"
+    }
+  ],
+  "flows": "15/17 (same 2 known script artefacts as the original run: owner-mfa-enrol-shows-secret already-enrolled, admin-dashboard realKpis=false \u2014 flows script never completes the MFA challenge)",
+  "notes": "Latest verdict per (viewport,index) wins. 5 fails from the first full pass were re-run after fixes and pass: 4 account details via the seed-buyer session (state-seedbuyer.json), /admin/returns/[id]/intake via a verified owner session. 6 batch-boundary indices (59,119,179,239,299,355) were missed by the first full pass (end-exclusive ranges) and crawled in the re-run batch \u2014 all pass."
+}

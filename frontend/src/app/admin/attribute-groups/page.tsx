@@ -8,6 +8,6 @@ export const metadata: Metadata = { title: "Attribute groups" };
 export default function Page() {
   return (
     <Suspense fallback={<div className="container" style={{ paddingTop: 24 }}><LoadingSkeleton rows={5} /></div>}>
-      <AdminListPage title="Attribute groups" endpoint="/admin/attribute-groups" permission="attribute-groups.read" columns={[{ key: "name", label: "Name" }, { key: "key", label: "Key" }, { key: "sortOrder", label: "Order" }]} detailHref="/admin/attribute-groups/{id}" />
+      <AdminListPage title="Attribute groups" endpoint="/admin/attribute-groups" permission="attribute-groups.read" columns={[{ key: "name", label: "Name" }, { key: "sortOrder", label: "Order" }, { key: "createdAt", label: "Created" }]} detailHref="/admin/attribute-groups/{id}" />
     </Suspense>  );
 }

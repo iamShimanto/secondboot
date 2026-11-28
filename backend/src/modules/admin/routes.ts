@@ -6,11 +6,17 @@ import {
   createShippingRate,
   createShippingZone,
   createStaff,
+  getIntegration,
+  getIntegrationsHealth,
+  getRole,
+  getStaff,
   listAuditLogs,
   listFeatureFlags,
   listIntegrations,
   listJobs,
   listPermissionRegistry,
+  listProviderEvents,
+  listIntegrationJobs,
   listRoles,
   listSettings,
   listShippingRates,
@@ -51,6 +57,10 @@ adminRouter.post("/admin/staff", requireAuth, requirePermission("admin.staff"), 
   res.status(201).json({ data: await createStaff(body, req.userId as string, req.requestId) });
 }));
 
+adminRouter.get("/admin/staff/:id", requireAuth, requirePermission("admin.read"), asyncHandler(async (req, res) => {
+  res.json({ data: await getStaff(req.params.id as string) });
+}));
+
 adminRouter.patch("/admin/staff/:id/roles", requireAuth, requirePermission("admin.roles"), asyncHandler(async (req, res) => {
   const body = staffRolesSchema.parse(req.body);
   res.json({ data: await replaceStaffRoles(req.params.id as string, body.roleNames, req.userId as string, req.requestId) });
@@ -63,6 +73,10 @@ adminRouter.post("/admin/staff/:id/revoke-sessions", requireAuth, requirePermiss
 // ---------- Roles & permissions ----------
 adminRouter.get("/admin/roles", requireAuth, requirePermission("admin.read"), asyncHandler(async (_req, res) => {
   res.json({ data: await listRoles() });
+}));
+
+adminRouter.get("/admin/roles/:id", requireAuth, requirePermission("admin.read"), asyncHandler(async (req, res) => {
+  res.json({ data: await getRole(req.params.id as string) });
 }));
 
 adminRouter.post("/admin/roles", requireAuth, requirePermission("admin.roles"), asyncHandler(async (req, res) => {
@@ -121,8 +135,44 @@ adminRouter.post("/admin/shipping-zones/:id/rates", requireAuth, requirePermissi
 }));
 
 // ---------- Integrations ----------
+// Literal sub-paths first: GET /admin/integrations/:provider would otherwise
+// swallow "events", "jobs" and "health" as a provider name.
 adminRouter.get("/admin/integrations", requireAuth, requirePermission("admin.read"), asyncHandler(async (_req, res) => {
   res.json({ data: await listIntegrations() });
+}));
+
+adminRouter.get("/admin/integrations/events", requireAuth, requirePermission("admin.read"), asyncHandler(async (req, res) => {
+  const { limit, offset } = pagination(req);
+  const { rows, total } = await listProviderEvents(
+    {
+      provider: typeof req.query.provider === "string" ? req.query.provider : undefined,
+      status: typeof req.query.status === "string" ? req.query.status : undefined,
+    },
+    limit,
+    offset,
+  );
+  res.json({ data: rows, meta: pageMeta(total, limit, offset) });
+}));
+
+adminRouter.get("/admin/integrations/jobs", requireAuth, requirePermission("admin.read"), asyncHandler(async (req, res) => {
+  const { limit, offset } = pagination(req);
+  const { rows, total } = await listIntegrationJobs(
+    {
+      jobName: typeof req.query.jobName === "string" ? req.query.jobName : undefined,
+      status: typeof req.query.status === "string" ? req.query.status : undefined,
+    },
+    limit,
+    offset,
+  );
+  res.json({ data: rows, meta: pageMeta(total, limit, offset) });
+}));
+
+adminRouter.get("/admin/integrations/health", requireAuth, requirePermission("admin.read"), asyncHandler(async (_req, res) => {
+  res.json({ data: await getIntegrationsHealth() });
+}));
+
+adminRouter.get("/admin/integrations/:provider", requireAuth, requirePermission("admin.read"), asyncHandler(async (req, res) => {
+  res.json({ data: await getIntegration(req.params.provider as string) });
 }));
 
 adminRouter.patch("/admin/integrations/:provider", requireAuth, requirePermission("admin.integrations"), asyncHandler(async (req, res) => {

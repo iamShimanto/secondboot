@@ -35,6 +35,28 @@
 - Helmet (incl. CSP), `X-Powered-By` disabled, JSON body limit 1 MB,
   `express-rate-limit` (global 600/15 min; auth 20/15 min; checkout 30/min;
   tracking 60/min). CORS same-origin only (`APP_URL`, credentials).
+
+## Rate limits
+- Global limiter: 600 req / 15 min per IP (`backend/src/app.ts`). The limit
+  was deliberately NOT raised: it is the abuse control.
+- **Server-to-server exemption (Bug H fix, 2026-11-28):** the Next.js
+  server fetches the API from the same localhost IP as the browser, so the
+  browser and the server shared one budget and home-page server fetches
+  429'd under crawl load (see docs/MANUAL_TEST.md "Other findings"). A
+  request carrying header `X-Internal-Token` equal to `INTERNAL_API_TOKEN`
+  (env, ≥16 chars, `openssl rand -hex 32`; documented in `.env.example`)
+  bypasses the **global** limiter only — auth (20/15 min), checkout
+  (30/min) and tracking (60/min) limiters still apply to every caller, and
+  the token grants no authentication or permission by itself. Comparison is
+  constant-time; a missing/wrong token is simply not exempt. When
+  `INTERNAL_API_TOKEN` is unset (e.g. a fresh dev checkout) there is no
+  bypass at all. Rotate the token like any other secret; the same value
+  must be in `backend/.env` and `frontend/.env.local`.
+- **Frontend wiring (not done by the backend pass):** `frontend/src/lib/
+  server-fetch.ts` `getJson` must send the header on server-side calls:
+  `headers: { Accept: "application/json", "X-Internal-Token": process.env.INTERNAL_API_TOKEN ?? "" }`
+  (omit the header entirely when the env var is unset). Browser-side calls
+  (RTK Query) must NOT send it — the secret must never reach the browser.
 - HTTPS in production (terminated at the proxy); secure cookies in production
   (`secure: NODE_ENV === "production"`).
 

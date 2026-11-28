@@ -1053,6 +1053,82 @@ export async function listPublicDeals(limit: number, offset: number): Promise<{ 
   return { deals: deals.slice(offset, offset + limit), total };
 }
 
+/** Single derived collection by slug (bundle / promotion code / category slug). */
+export async function getPublicCollection(slug: string) {
+  const collections = await listPublicCollections();
+  const found = collections.find((c) => c.slug === slug);
+  if (!found) throw notFound("Collection not found");
+  let rows: Array<ReturnType<typeof toPublicProduct>> = [];
+  if (found.type === "bundle") {
+    const bundle = await getPublicBundle(slug);
+    const variantIds = bundle.items.map((i) => i.variantId);
+    const listings = await prisma.productListing.findMany({
+      where: { status: "PUBLISHED", variantId: { in: variantIds } },
+      include: publicListingInclude,
+      orderBy: { publishAt: "desc" },
+    });
+    rows = listings.map(toPublicProduct);
+  } else if (found.type === "promotion") {
+    const promotion = await prisma.promotion.findUnique({ where: { id: found.id }, include: { rules: true } });
+    if (!promotion) throw notFound("Collection not found");
+    const listings = await prisma.productListing.findMany({
+      where: eligibleListingWhere(promotion),
+      include: publicListingInclude,
+      orderBy: { publishAt: "desc" },
+    });
+    rows = listings.map(toPublicProduct);
+  } else {
+    const listings = await prisma.productListing.findMany({
+      where: { status: "PUBLISHED", variant: { model: { category: { slug } } } },
+      include: publicListingInclude,
+      orderBy: { publishAt: "desc" },
+    });
+    rows = listings.map(toPublicProduct);
+  }
+  return { ...found, items: rows.map((r) => ({ slug: r.slug, title: r.title, name: r.title })), listings: rows };
+}
+
+/** Single deal by promotion code (case-insensitive) or promotion id. */
+export async function getPublicDeal(slug: string) {
+  // NB: `id` is a @db.Uuid column — passing a non-UUID slug into the id
+  // filter makes Prisma throw (500). Only test the id clause for UUIDs.
+  const isUuid = /^[0-9a-f-]{36}$/i.test(slug);
+  const promotion = await prisma.promotion.findFirst({
+    where: { OR: [{ code: { equals: slug, mode: "insensitive" } }, ...(isUuid ? [{ id: slug }] : [])] },
+    include: { rules: true },
+  });
+  if (!promotion || !isPromotionCurrentlyValid(promotion)) throw notFound("Deal not found");
+  const rows = await prisma.productListing.findMany({
+    where: eligibleListingWhere(promotion),
+    include: publicListingInclude,
+    orderBy: [{ publishAt: "desc" }, { createdAt: "desc" }],
+  });
+  const listings = rows.map((l) => {
+    const { discountMinor, discountedPriceMinor } = promotionDiscountFor(l.priceMinor, promotion);
+    return { ...toPublicProduct(l), originalPriceMinor: l.priceMinor, discountMinor, discountedPriceMinor };
+  });
+  const deal: PublicDeal = {
+    promotion: {
+      id: promotion.id,
+      code: promotion.code,
+      title: promotion.title,
+      description: promotion.description,
+      discountType: promotion.discountType,
+      discountValue: promotion.discountValue,
+      maxDiscountMinor: promotion.maxDiscountMinor,
+      endsAt: promotion.endsAt,
+    },
+    listings,
+  };
+  return {
+    ...deal,
+    slug: promotion.code ?? promotion.id,
+    title: promotion.title,
+    description: promotion.description,
+    items: listings.map((l) => ({ slug: l.slug, title: l.title, name: l.title })),
+  };
+}
+
 // ---------- Admin listings ----------
 
 export async function createListing(input: CreateListingInput, actorId: string | null, requestId?: string) {
@@ -1328,6 +1404,365 @@ export async function createBundle(input: CreateBundleInput, actorId: string | n
   });
   await audit(actorId, "catalog.bundle.create", "Bundle", created.id, { slug }, requestId);
   return created;
+}
+
+// ---------- Admin reads (Bug H) ----------
+import { parseSort, sortOrderBy } from "../../lib/admin-read";
+
+export interface AdminListFilters {
+  search?: string;
+  status?: string;
+}
+
+export async function listAdminCategories(
+  filters: AdminListFilters,
+  sort: { field: string; dir: "asc" | "desc" },
+  limit: number,
+  offset: number,
+) {
+  const where: Prisma.CategoryWhereInput = {
+    ...(filters.status ? { status: filters.status as CategoryStatus } : {}),
+    ...(filters.search
+      ? { OR: [{ title: { contains: filters.search, mode: "insensitive" } }, { slug: { contains: filters.search, mode: "insensitive" } }] }
+      : {}),
+  };
+  const [total, rows] = await Promise.all([
+    prisma.category.count({ where }),
+    prisma.category.findMany({
+      where,
+      include: { _count: { select: { models: true, children: true } } },
+      orderBy: [sortOrderBy(sort) as Prisma.CategoryOrderByWithRelationInput, { id: "desc" }],
+      take: limit,
+      skip: offset,
+    }),
+  ]);
+  return { rows, total };
+}
+
+export async function getAdminCategory(id: string) {
+  const row = await prisma.category.findUnique({
+    where: { id },
+    include: {
+      parent: { select: { id: true, slug: true, title: true } },
+      children: { orderBy: { sortOrder: "asc" } },
+      categoryAttributes: { include: { attribute: true }, orderBy: { sortOrder: "asc" } },
+      _count: { select: { models: true } },
+    },
+  });
+  if (!row) throw notFound("Category not found");
+  return row;
+}
+
+export async function listCategoryAttributes(id: string) {
+  const category = await prisma.category.findUnique({ where: { id }, select: { id: true } });
+  if (!category) throw notFound("Category not found");
+  return prisma.categoryAttribute.findMany({
+    where: { categoryId: id },
+    include: { attribute: true },
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+  });
+}
+
+export async function listAdminBrands(
+  filters: AdminListFilters,
+  sort: { field: string; dir: "asc" | "desc" },
+  limit: number,
+  offset: number,
+) {
+  const where: Prisma.BrandWhereInput = filters.search
+    ? { OR: [{ name: { contains: filters.search, mode: "insensitive" } }, { slug: { contains: filters.search, mode: "insensitive" } }] }
+    : {};
+  const [total, rows] = await Promise.all([
+    prisma.brand.count({ where }),
+    prisma.brand.findMany({
+      where,
+      include: { _count: { select: { models: true } } },
+      orderBy: [sortOrderBy(sort) as Prisma.BrandOrderByWithRelationInput, { id: "desc" }],
+      take: limit,
+      skip: offset,
+    }),
+  ]);
+  return { rows, total };
+}
+
+export async function getAdminBrand(id: string) {
+  const row = await prisma.brand.findUnique({
+    where: { id },
+    include: { models: { orderBy: { name: "asc" } } },
+  });
+  if (!row) throw notFound("Brand not found");
+  return row;
+}
+
+export async function listAdminModels(
+  filters: AdminListFilters & { categoryId?: string; brandId?: string },
+  sort: { field: string; dir: "asc" | "desc" },
+  limit: number,
+  offset: number,
+) {
+  const where: Prisma.ProductModelWhereInput = {
+    ...(filters.categoryId ? { categoryId: filters.categoryId } : {}),
+    ...(filters.brandId ? { brandId: filters.brandId } : {}),
+    ...(filters.status ? { status: filters.status as Prisma.ProductModelWhereInput["status"] } : {}),
+    ...(filters.search ? { name: { contains: filters.search, mode: "insensitive" } } : {}),
+  };
+  const [total, rows] = await Promise.all([
+    prisma.productModel.count({ where }),
+    prisma.productModel.findMany({
+      where,
+      include: {
+        brand: { select: { id: true, slug: true, name: true } },
+        category: { select: { id: true, slug: true, title: true } },
+        _count: { select: { variants: true } },
+      },
+      orderBy: [sortOrderBy(sort) as Prisma.ProductModelOrderByWithRelationInput, { id: "desc" }],
+      take: limit,
+      skip: offset,
+    }),
+  ]);
+  return { rows, total };
+}
+
+export async function getAdminModel(id: string) {
+  const row = await prisma.productModel.findUnique({
+    where: { id },
+    include: {
+      brand: true,
+      category: { select: { id: true, slug: true, title: true } },
+      variants: { orderBy: { name: "asc" } },
+      attributeValues: true,
+    },
+  });
+  if (!row) throw notFound("Model not found");
+  return row;
+}
+
+export async function listAdminVariants(
+  filters: AdminListFilters & { modelId?: string },
+  sort: { field: string; dir: "asc" | "desc" },
+  limit: number,
+  offset: number,
+) {
+  const where: Prisma.ProductVariantWhereInput = {
+    ...(filters.modelId ? { modelId: filters.modelId } : {}),
+    ...(filters.status ? { status: filters.status as Prisma.ProductVariantWhereInput["status"] } : {}),
+    ...(filters.search
+      ? { OR: [{ name: { contains: filters.search, mode: "insensitive" } }, { sku: { contains: filters.search, mode: "insensitive" } }] }
+      : {}),
+  };
+  const [total, rows] = await Promise.all([
+    prisma.productVariant.count({ where }),
+    prisma.productVariant.findMany({
+      where,
+      include: {
+        model: { include: { brand: { select: { id: true, slug: true, name: true } }, category: { select: { id: true, slug: true, title: true } } } },
+        _count: { select: { units: true, listings: true } },
+      },
+      orderBy: [sortOrderBy(sort) as Prisma.ProductVariantOrderByWithRelationInput, { id: "desc" }],
+      take: limit,
+      skip: offset,
+    }),
+  ]);
+  return { rows, total };
+}
+
+export async function getAdminVariant(id: string) {
+  const row = await prisma.productVariant.findUnique({
+    where: { id },
+    include: {
+      model: { include: { brand: true, category: { select: { id: true, slug: true, title: true } } } },
+      attributeValues: true,
+      listings: { select: { id: true, slug: true, title: true, status: true, priceMinor: true } },
+    },
+  });
+  if (!row) throw notFound("Variant not found");
+  return row;
+}
+
+export async function listAdminAttributes(
+  filters: AdminListFilters & { groupId?: string; type?: string },
+  sort: { field: string; dir: "asc" | "desc" },
+  limit: number,
+  offset: number,
+) {
+  const where: Prisma.AttributeDefinitionWhereInput = {
+    ...(filters.groupId ? { groupId: filters.groupId } : {}),
+    ...(filters.type ? { type: filters.type as Prisma.AttributeDefinitionWhereInput["type"] } : {}),
+    ...(filters.search
+      ? { OR: [{ label: { contains: filters.search, mode: "insensitive" } }, { key: { contains: filters.search, mode: "insensitive" } }] }
+      : {}),
+  };
+  const [total, rows] = await Promise.all([
+    prisma.attributeDefinition.count({ where }),
+    prisma.attributeDefinition.findMany({
+      where,
+      include: { group: true, options: { orderBy: { sortOrder: "asc" } } },
+      orderBy: [sortOrderBy(sort) as Prisma.AttributeDefinitionOrderByWithRelationInput, { id: "desc" }],
+      take: limit,
+      skip: offset,
+    }),
+  ]);
+  return { rows, total };
+}
+
+export async function getAdminAttribute(id: string) {
+  const row = await prisma.attributeDefinition.findUnique({
+    where: { id },
+    include: { group: true, options: { orderBy: { sortOrder: "asc" } } },
+  });
+  if (!row) throw notFound("Attribute not found");
+  return row;
+}
+
+export async function listAdminAttributeGroups(
+  sort: { field: string; dir: "asc" | "desc" },
+  limit: number,
+  offset: number,
+) {
+  const [total, rows] = await Promise.all([
+    prisma.attributeGroup.count(),
+    prisma.attributeGroup.findMany({
+      include: { _count: { select: { attributes: true } } },
+      orderBy: [sortOrderBy(sort) as Prisma.AttributeGroupOrderByWithRelationInput, { id: "desc" }],
+      take: limit,
+      skip: offset,
+    }),
+  ]);
+  return { rows, total };
+}
+
+export async function getAdminAttributeGroup(id: string) {
+  const row = await prisma.attributeGroup.findUnique({
+    where: { id },
+    include: { attributes: { orderBy: { sortOrder: "asc" } } },
+  });
+  if (!row) throw notFound("Attribute group not found");
+  return row;
+}
+
+export async function listAdminConditions(
+  filters: { active?: boolean },
+  sort: { field: string; dir: "asc" | "desc" },
+  limit: number,
+  offset: number,
+) {
+  const where: Prisma.ConditionDefinitionWhereInput = filters.active !== undefined ? { active: filters.active } : {};
+  const [total, rows] = await Promise.all([
+    prisma.conditionDefinition.count({ where }),
+    prisma.conditionDefinition.findMany({
+      where,
+      include: { _count: { select: { units: true, listings: true } } },
+      orderBy: [sortOrderBy(sort) as Prisma.ConditionDefinitionOrderByWithRelationInput, { id: "desc" }],
+      take: limit,
+      skip: offset,
+    }),
+  ]);
+  return { rows, total };
+}
+
+export async function getAdminCondition(id: string) {
+  const row = await prisma.conditionDefinition.findUnique({ where: { id } });
+  if (!row) throw notFound("Condition not found");
+  return row;
+}
+
+export async function listAdminCompatibility(
+  filters: { variantId?: string },
+  limit: number,
+  offset: number,
+) {
+  const where: Prisma.CompatibilityMappingWhereInput = filters.variantId ? { variantId: filters.variantId } : {};
+  const [total, rows] = await Promise.all([
+    prisma.compatibilityMapping.count({ where }),
+    prisma.compatibilityMapping.findMany({ where, orderBy: { createdAt: "desc" }, take: limit, skip: offset }),
+  ]);
+  const variantIds = [...new Set(rows.flatMap((r) => [r.variantId, r.compatibleVariantId]))];
+  const variants = await prisma.productVariant.findMany({
+    where: { id: { in: variantIds } },
+    include: { model: { select: { id: true, slug: true, name: true } } },
+  });
+  const byId = new Map(variants.map((v) => [v.id, v]));
+  return {
+    rows: rows.map((r) => ({ ...r, variant: byId.get(r.variantId) ?? null, compatibleVariant: byId.get(r.compatibleVariantId) ?? null })),
+    total,
+  };
+}
+
+export async function listAdminBundles(
+  filters: AdminListFilters,
+  sort: { field: string; dir: "asc" | "desc" },
+  limit: number,
+  offset: number,
+) {
+  const where: Prisma.BundleWhereInput = {
+    ...(filters.status ? { status: filters.status as Prisma.BundleWhereInput["status"] } : {}),
+    ...(filters.search ? { name: { contains: filters.search, mode: "insensitive" } } : {}),
+  };
+  const [total, rows] = await Promise.all([
+    prisma.bundle.count({ where }),
+    prisma.bundle.findMany({
+      where,
+      include: {
+        items: { include: { variant: { include: { model: { select: { name: true, slug: true } } } } } },
+        _count: { select: { items: true, offers: true } },
+      },
+      orderBy: [sortOrderBy(sort) as Prisma.BundleOrderByWithRelationInput, { id: "desc" }],
+      take: limit,
+      skip: offset,
+    }),
+  ]);
+  return { rows, total };
+}
+
+export async function getAdminBundle(id: string) {
+  const row = await prisma.bundle.findUnique({
+    where: { id },
+    include: {
+      items: { include: { variant: { include: { model: { include: { brand: { select: { id: true, slug: true, name: true } } } } } } } },
+      offers: true,
+    },
+  });
+  if (!row) throw notFound("Bundle not found");
+  return row;
+}
+
+export async function getAdminListing(id: string) {
+  const row = await prisma.productListing.findUnique({
+    where: { id },
+    include: {
+      variant: { include: { model: { include: { brand: true, category: true } } } },
+      condition: true,
+      unit: { select: { id: true, internalCode: true, status: true } },
+      warrantyPolicyVersion: { include: { policy: { select: { id: true, name: true } } } },
+      media: { include: { mediaAsset: { select: { id: true, status: true, contentType: true } } }, orderBy: { sortOrder: "asc" } },
+      priceHistory: { orderBy: { createdAt: "desc" }, take: 10 },
+    },
+  });
+  if (!row) throw notFound("Listing not found");
+  return row;
+}
+
+/** Listings with publishAt in the future (ListingStatus has no SCHEDULED
+ * value — scheduling is a future publishAt on DRAFT/READY rows). */
+export async function listScheduledListings(limit: number, offset: number) {
+  const where: Prisma.ProductListingWhereInput = {
+    publishAt: { gt: new Date() },
+    status: { not: "ARCHIVED" },
+  };
+  const [total, rows] = await Promise.all([
+    prisma.productListing.count({ where }),
+    prisma.productListing.findMany({
+      where,
+      include: {
+        variant: { include: { model: { include: { brand: true, category: true } } } },
+        condition: true,
+      },
+      orderBy: [{ publishAt: "asc" }, { id: "desc" }],
+      take: limit,
+      skip: offset,
+    }),
+  ]);
+  return { rows, total };
 }
 
 export type { AttributeDefinition };

@@ -8,10 +8,18 @@
 export async function getJson<T>(path: string): Promise<T | null> {
   const base =
     process.env.API_URL ?? "http://localhost:4000";
+  // Server-to-server only: this file is imported solely by Server Components
+  // and sitemap.ts, never by client code, so the shared internal token never
+  // reaches the browser. It exempts these calls from the backend's global
+  // rate limiter (see backend/src/app.ts); without it, home-page server
+  // fetches share the browser's localhost budget and 429 under crawl load.
+  const headers: Record<string, string> = { Accept: "application/json" };
+  const internalToken = process.env.INTERNAL_API_TOKEN;
+  if (internalToken) headers["X-Internal-Token"] = internalToken;
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const res = await fetch(`${base}/api/v1${path}`, {
-        headers: { Accept: "application/json" },
+        headers,
         next: { revalidate: 60 },
       });
       if (res.ok) return (await res.json()) as T;
