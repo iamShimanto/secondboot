@@ -940,6 +940,75 @@ the cable adds fine and checkout still places real orders
 (SB-20261128-000007 in the latest run). Test-data exhaustion, not a
 product bug — a reseed restores it.
 
+### Route-count correction: 356 → 376 — crawl of indices 356–375 (29 Nov)
+
+The "356" in this document's title and in the earlier sections is now
+superseded. It came from the original build: `frontend/route-inventory.json`
+held 355 entries + `/` = 356, and `scripts/manual-crawl.mjs` defaulted
+`END` to 356. During the mutation audit Phase C, 20 new pages were added —
+the missing edit/create forms — in commit `edfa24c` (28 Nov 20:33 UTC,
+"Mutation audit Phase C + C2: verify all save/action flows, full re-crawl
+0 fails"; e.g. `frontend/src/app/admin/cms/banners/[id]/edit/page.tsx`,
+`frontend/src/app/admin/refunds/new/page.tsx`,
+`frontend/src/app/admin/cod/collections/[id]/page.tsx`). That took
+`find frontend/src/app -name page.tsx` to **376** and the inventory to 375
+entries + `/` = 376, but the crawl scope (`END` default 356, ranges to 355)
+was never updated — so indices 356–375 had **no crawl record at all**,
+even though the C2 re-crawl reported "0 fails" over indices 0–355. Most of
+the 20 pages' SAVE flows were already proven in the C2 mutation run (all
+`ok=true`); what was missing was crawl-level proof as page loads. This
+section closes that gap.
+
+Method: backend `:4001` + frontend `:3210` via
+`SB_BACKEND_PORT=4001 scripts/start-secondboot.sh`, `/health/ready` 200
+(db ok, redis ok) before crawling; `scripts/resolve-ids.mjs` re-run first
+(`resolved.json` unchanged — fresh); `scripts/owner-login.mjs` re-run
+(`state-owner.json` VERIFIED). The COD collection id
+`5a915f83-dca9-4417-b210-00e0dfb0afe7` is the seed's only `CODCollection`
+and its status is **EXPECTED** (not COLLECTED as the C2 note assumed — the
+re-seed reset it), so index 362 loaded against a live EXPECTED collection.
+Command: `node ../scripts/manual-crawl.mjs --indices
+356,357,358,359,360,361,362,363,364,365,366,367,368,369,370,371,372,373,374,375`
+(desktop). No code changes were needed; servers stopped cleanly after.
+
+| Idx | Route | Status | Verdict |
+|-----|-------|--------|---------|
+| 356 | `/admin/cms/banners/[id]/edit` | 200 | pass |
+| 357 | `/admin/cms/blog/[id]/edit` | 200 | pass |
+| 358 | `/admin/cms/blog/categories/new` | 200 | pass |
+| 359 | `/admin/cms/faqs/new` | 200 | pass |
+| 360 | `/admin/cms/pages/[id]/edit` | 200 | pass |
+| 361 | `/admin/cms/policies/new` | 200 | pass |
+| 362 | `/admin/cod/collections/[id]` | 200 | pass |
+| 363 | `/admin/cod/settlements/new` | 200 | pass |
+| 364 | `/admin/coupons/[id]/edit` | 200 | pass |
+| 365 | `/admin/finance/accounts/new` | 200 | pass |
+| 366 | `/admin/finance/credit-notes/new` | 200 | pass |
+| 367 | `/admin/finance/journals/new` | 200 | pass |
+| 368 | `/admin/finance/periods/new` | 200 | pass |
+| 369 | `/admin/marketing/notifications/new` | 200 | pass |
+| 370 | `/admin/marketing/redirects/new` | 200 | pass |
+| 371 | `/admin/marketing/seo/new` | 200 | pass |
+| 372 | `/admin/refunds/new` | 200 | pass |
+| 373 | `/admin/reports/exports/new` | 200 | pass |
+| 374 | `/admin/settings/shipping-zones/[id]/rates/new` | 200 | pass |
+| 375 | `/admin/settings/shipping-zones/new` | 200 | pass |
+
+All 20: rendered, 0 console errors, 0 failed `/api` requests, 0 horizontal
+overflow (bodyLen 1021–1290). Evidence: `.verify-manual/results.jsonl`
+(the 20 new lines appended by this run).
+
+### Final combined counts — all 376 routes (latest verdict per route, desktop)
+
+| Viewport | Pass | Pass (empty list) | Fail | Unresolvable-id | Total |
+|----------|------|-------------------|------|-----------------|-------|
+| Desktop | **354** | 21 | **0** | 1 | **376** |
+
+Computed from `.verify-manual/results.jsonl` (latest desktop record per
+index, indices 0–375 all covered, none missing). 354 = 334 (C2, indices
+0–355) + 20 new passes here. The single unresolvable-id is unchanged:
+`/admin/products/import/[id]` (no ImportJob model).
+
 ### Counts — backend tests, tsc, build (C2)
 
 - Backend `pnpm test`: **89/89** (`.verify-manual/backend-test-c2-final.log`,
