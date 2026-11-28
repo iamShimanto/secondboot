@@ -1,0 +1,13 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { LoadingSkeleton } from "@/components/ui";
+import { AdminFormPage } from "@/components/templates";
+
+export const metadata: Metadata = { title: "New New" };
+
+export default function Page() {
+  return (
+    <Suspense fallback={<div className="container" style={{ paddingTop: 24 }}><LoadingSkeleton rows={5} /></div>}>
+      <AdminFormPage title="New New" endpoint="/admin/attributes" permission="attributes.read" backHref="/admin/attributes" fields={[{ name: "key", label: "Stable key", required: true }, { name: "label", label: "Label", required: true }, { name: "type", label: "Value type", type: "select", required: true, options: [{ value: "text", label: "Text" }, { value: "integer", label: "Integer" }, { value: "decimal", label: "Decimal" }, { value: "boolean", label: "Boolean" }, { value: "single-select", label: "Single select" }, { value: "multi-select", label: "Multi select" }] }, { name: "unit", label: "Unit" }]} />
+    </Suspense>  );
+}

@@ -1,0 +1,35 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+  margin: 24px 0;
+}
+.kpi {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--text);
+}
+.kpi:hover {
+  text-decoration: none;
+  border-color: var(--primary);
+}
+.kpiLabel {
+  font-size: 14px;
+  color: var(--secondary);
+  font-weight: 600;
+}
+.kpiValue {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--primary);
+}
+.kpiLink {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--primary);
+}

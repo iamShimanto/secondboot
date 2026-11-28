@@ -1,0 +1,145 @@
+.header {
+  background: var(--elevated);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.headerInner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 64px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+.brand {
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--text);
+  white-space: nowrap;
+}
+.brand:hover {
+  text-decoration: none;
+}
+.brandMark {
+  background: var(--primary);
+  color: #fff;
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-size: 14px;
+  margin-right: 6px;
+}
+.catNav {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.catNav a {
+  color: var(--text);
+  font-weight: 600;
+  font-size: 14px;
+  padding: 8px 0;
+}
+.searchWrap {
+  flex: 1;
+  min-width: 200px;
+  position: relative;
+}
+.searchInput {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--page);
+}
+.suggestions {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow-md);
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  z-index: 60;
+}
+.suggestions a {
+  display: block;
+  padding: 10px 12px;
+  color: var(--text);
+  border-radius: 6px;
+}
+.suggestions a:hover {
+  background: var(--soft-green);
+  text-decoration: none;
+}
+.actions {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  font-weight: 600;
+  font-size: 14px;
+}
+.actions a {
+  color: var(--text);
+  padding: 8px 0;
+  white-space: nowrap;
+}
+.menuBtn {
+  display: none;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 20px;
+}
+.footer {
+  background: var(--primary);
+  color: #e8efdc;
+  margin-top: 48px;
+  padding: 40px 0 24px;
+}
+.footer a {
+  color: #e8efdc;
+  display: block;
+  padding: 4px 0;
+}
+.footerGrid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 32px;
+}
+.footerTitle {
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 8px;
+}
+.copy {
+  margin-top: 32px;
+  font-size: 13px;
+  opacity: 0.85;
+}
+@media (max-width: 1023px) {
+  .catNav {
+    display: none;
+  }
+  .menuBtn {
+    display: block;
+  }
+}
+@media (max-width: 767px) {
+  .footerGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .searchWrap {
+    order: 3;
+    flex-basis: 100%;
+  }
+}

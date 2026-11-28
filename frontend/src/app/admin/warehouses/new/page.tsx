@@ -1,0 +1,13 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { LoadingSkeleton } from "@/components/ui";
+import { AdminFormPage } from "@/components/templates";
+
+export const metadata: Metadata = { title: "New New" };
+
+export default function Page() {
+  return (
+    <Suspense fallback={<div className="container" style={{ paddingTop: 24 }}><LoadingSkeleton rows={5} /></div>}>
+      <AdminFormPage title="New New" endpoint="/admin/warehouses" permission="warehouses.read" backHref="/admin/warehouses" fields={[{ name: "code", label: "Code", required: true }, { name: "name", label: "Name", required: true }, { name: "address", label: "Address", type: "textarea" }]} />
+    </Suspense>  );
+}

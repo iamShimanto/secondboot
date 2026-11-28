@@ -1,0 +1,17 @@
+.catalogLayout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 24px;
+  margin-top: 16px;
+}
+.rail {
+  display: block;
+}
+@media (max-width: 767px) {
+  .catalogLayout {
+    grid-template-columns: 1fr;
+  }
+  .rail {
+    display: none;
+  }
+}
