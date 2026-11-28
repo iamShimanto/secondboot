@@ -1,0 +1,174 @@
+{
+  "run": "2026-11-29-c2",
+  "date": "2026-11-28",
+  "lines_before": 779,
+  "lines_after": 1157,
+  "records": 378,
+  "counts": {
+    "desktop:fail": 8,
+    "desktop:pass": 313,
+    "desktop:pass-empty": 21,
+    "desktop:unresolvable-id": 8,
+    "mobile:pass": 23,
+    "mobile:pass-empty": 2,
+    "mobile:unresolvable-id": 3
+  },
+  "fails": [
+    {
+      "index": 5,
+      "route": "/account/addresses/[id]/edit",
+      "viewport": "desktop",
+      "failedRequests": [
+        "401 /api/v1/auth/me"
+      ],
+      "notes": [
+        "1 console error(s)",
+        "1 failed API request(s)"
+      ]
+    },
+    {
+      "index": 11,
+      "route": "/account/orders/[id]/invoice",
+      "viewport": "desktop",
+      "failedRequests": [
+        "404 /api/v1/account/orders/d961548b-a0a0-406a-bb18-afd3b0046681/invoice"
+      ],
+      "notes": [
+        "1 console error(s)",
+        "1 failed API request(s)",
+        "error-state text on page"
+      ]
+    },
+    {
+      "index": 18,
+      "route": "/account/refunds/[id]",
+      "viewport": "desktop",
+      "failedRequests": [
+        "401 /api/v1/auth/me"
+      ],
+      "notes": [
+        "1 console error(s)",
+        "1 failed API request(s)"
+      ]
+    },
+    {
+      "index": 20,
+      "route": "/account/returns/[id]",
+      "viewport": "desktop",
+      "failedRequests": [
+        "401 /api/v1/auth/me"
+      ],
+      "notes": [
+        "1 console error(s)",
+        "1 failed API request(s)"
+      ]
+    },
+    {
+      "index": 25,
+      "route": "/account/tickets/[id]",
+      "viewport": "desktop",
+      "failedRequests": [
+        "401 /api/v1/auth/me"
+      ],
+      "notes": [
+        "1 console error(s)",
+        "1 failed API request(s)"
+      ]
+    },
+    {
+      "index": 57,
+      "route": "/admin/cms/banners",
+      "viewport": "desktop",
+      "failedRequests": [
+        "500 /api/v1/catalog/categories?limit=12"
+      ],
+      "notes": [
+        "1 console error(s)",
+        "1 failed API request(s)"
+      ]
+    },
+    {
+      "index": 173,
+      "route": "/admin/packing/[id]",
+      "viewport": "desktop",
+      "failedRequests": [
+        "404 /api/v1/admin/shipments/d3d0d2d0-15dd-4533-b390-8773620f455f"
+      ],
+      "notes": [
+        "1 console error(s)",
+        "1 failed API request(s)",
+        "error-state text on page"
+      ]
+    },
+    {
+      "index": 182,
+      "route": "/admin/picking/[id]",
+      "viewport": "desktop",
+      "failedRequests": [
+        "404 /api/v1/admin/shipments/d2f70b16-696a-48b7-87a5-adc9cf587495"
+      ],
+      "notes": [
+        "1 console error(s)",
+        "1 failed API request(s)",
+        "error-state text on page"
+      ]
+    }
+  ],
+  "unresolvable": [
+    {
+      "index": 41,
+      "route": "/admin/audit/[id]",
+      "viewport": "desktop"
+    },
+    {
+      "index": 102,
+      "route": "/admin/finance/journals/[id]",
+      "viewport": "desktop"
+    },
+    {
+      "index": 142,
+      "route": "/admin/inventory/reservations/[id]",
+      "viewport": "desktop"
+    },
+    {
+      "index": 197,
+      "route": "/admin/products/import/[id]",
+      "viewport": "desktop"
+    },
+    {
+      "index": 306,
+      "route": "/brands/[slug]",
+      "viewport": "desktop"
+    },
+    {
+      "index": 311,
+      "route": "/categories/[...slug]",
+      "viewport": "desktop"
+    },
+    {
+      "index": 323,
+      "route": "/collections/[slug]",
+      "viewport": "desktop"
+    },
+    {
+      "index": 344,
+      "route": "/products/[slug]",
+      "viewport": "desktop"
+    },
+    {
+      "index": 306,
+      "route": "/brands/[slug]",
+      "viewport": "mobile"
+    },
+    {
+      "index": 311,
+      "route": "/categories/[...slug]",
+      "viewport": "mobile"
+    },
+    {
+      "index": 344,
+      "route": "/products/[slug]",
+      "viewport": "mobile"
+    }
+  ]
+}

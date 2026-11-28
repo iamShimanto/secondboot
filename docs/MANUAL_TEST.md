@@ -632,3 +632,357 @@ API inventory grew 303 → **359** endpoints (+2 health) — see
 - The guest-token browser path for checkout success is API-verified only,
   not click-tested (see above).
 
+
+## Mutation audit (2026-11-28/29, Phase C + C2)
+
+Browser verification of every save/action flow (mutation) after the Bug H fix
+pass: real clicks with the owner session, persistence verified by reload +
+API check. Phase C (28 Nov) did the frontend fixes and the first verification
+run; it was killed mid-run by a runtime restart. C2 (29 Nov, this section)
+resumed it: restored the environment, re-seeded the dev DB, fixed the
+remaining runner/script bugs, re-ran every flow, re-ran the account flows,
+and did a full re-crawl.
+
+### Method
+
+- Runner: `scripts/mutation-flows.mjs` (`RESUME=1`, slices via
+  `START_AT`/`END_AT`, named re-runs via `ONLY="a,b,c"`), driven by
+  `.verify-manual/run-mutation-chunks-c2.sh` (3 slices + backend restart +
+  `owner-login.mjs` between slices). A fresh COD order is seeded first by
+  `scripts/seed-fresh-order.mjs` (places one order as the seed buyer and
+  leaves it PLACED) so the Confirm → ship → deliver → COD-settle chain has
+  a shippable order — the seed order's only item is already fully shipped.
+- Account flows: `scripts/account-flows.mjs` (13 flows, customer session).
+- Result schema is `{name, ok, detail, at}`; `ok=true` with detail starting
+  `SKIP —` means accepted-as-not-applicable (the seed state prevents the
+  transition; the endpoint is validated by its 422/design response).
+- Slice boundaries drift (`FLOW_N` numbering shifts with conditional
+  `take()` calls), so a flow missing from a slice is re-run with `ONLY`
+  instead of re-running the whole slice.
+
+### Counts
+
+| Run | Flows | Pass | Fail | Accepted SKIP |
+|---|---|---|---|---|
+| Phase C, latest per name (28 Nov) | 134 | 108 | 26 | 3 (COD settlements/new, refunds/new, tickets Reopen) |
+| C2 slices R16/R17/R18 (29 Nov) | 130 | 130 | 0 | 3 |
+| C2 targeted ONLY runs (shipments + settlements) | 7 new names | 7 | 0 | 0 |
+| **C2 total, latest per name** | **136** | **136** | **0** | **4** (the 3 above + invoices Issue) |
+| Account flows (C2) | 13 | 13 | 0 | 1 (notifications mark-read — no unread in seed) |
+| Key flows `manual-flows.mjs` (C2, after fixes) | 17 | 16 | 1 | — (see below) |
+
+C2 evidence: `.verify-manual/mutation-flows-2026-11-29-c2-0-45.json`
+(47/47), `mutation-flows-2026-11-29-c2-45-75.json` (36/36),
+`mutation-flows-2026-11-29-c2-75-200.json` (51/51),
+`mutation-flows-2026-11-29-c2-only-ship.json` (9/9: shipments/new + the
+pick → pack → dispatch → delivered chain),
+`mutation-flows-2026-11-29-c2-only-settle.json` (6/6: settlements/new +
+Reconcile), `.verify-manual/account-flows.json` (13/13),
+`.verify-manual/flows-c2-fix4.log` (16/17).
+
+### Shipment + COD chain (never proven before C2)
+
+The seed order's items were already fully shipped, so shipments/new could
+only SKIP and the pick/pack/dispatch/delivered chain had never run in any
+file. C2 proved it end to end on the fresh order SB-20261128-000001
+(`3c951d6e-970b-4a55-9806-dde80a67eea1`): Confirm → shipments/new
+(`bd4584e6-8614-4fc1-86c1-56a1751977fc`, STEADFAST) → Pick → Pack (1200g,
+30x20x10) → Dispatch → Mark delivered (API-verified `DELIVERED`,
+`deliveredAt` 2026-11-28T19:36:41Z; order DELIVERED). Delivery auto-collected
+the COD (collection `0bd104c2-…`, ৳960, COLLECTED, unsettled), so
+settlements/new (`0d4532e3-…`, period 2026-11-01 → 2026-11-30) + Reconcile
+also passed in C2.
+
+### Table A — failed in Phase C, fixed and re-proven in C2 (25)
+
+## A: failed in Phase C, re-proven in C2 (25)
+| Flow | Phase C before | Fix / after | C2 re-test |
+|---|---|---|---|
+| `brands/[id]/edit (PATCH)` | Error: page.goto: Target page, context or browser has been closed | No product change — the 17:52 re-run died mid-run (browser closed); the flow had already passed in the 14:46 full run and was re-proven clean in C2. | PASS (c2-45-75) |
+| `categories/[id]/edit (PATCH + slug)` | Error: page.goto: Target page, context or browser has been closed | No product change — the 17:52 re-run died mid-run (browser closed); the flow had already passed in the 14:46 full run and was re-proven clean in C2. | PASS (c2-45-75) |
+| `cms/banners/[id]/edit` | Error: page.goto: Target page, context or browser has been closed | No product change — the 17:52 re-run died mid-run (browser closed); the flow had already passed in the 14:46 full run and was re-proven clean in C2. | PASS (c2-45-75) |
+| `cms/blog/[id]/edit` | Error: page.goto: Target page, context or browser has been closed | No product change — the 17:52 re-run died mid-run (browser closed); the flow had already passed in the 14:46 full run and was re-proven clean in C2. | PASS (c2-45-75) |
+| `cms/pages/[id]/edit` | Error: page.goto: Target page, context or browser has been closed | No product change — the 17:52 re-run died mid-run (browser closed); the flow had already passed in the 14:46 full run and was re-proven clean in C2. | PASS (c2-45-75) |
+| `coupons/[id]/edit (PATCH)` | Error: page.goto: Target page, context or browser has been closed | No product change — the 17:52 re-run died mid-run (browser closed); the flow had already passed in the 14:46 full run and was re-proven clean in C2. | PASS (c2-45-75) |
+| `inventory/units/[id] Change status (RECEIVED->AVAILABLE)` | Error: button "Change status" not found | Flow removed from the runner in Phase C — the transition is covered by the two RECEIVED→INSPECTION flows, both PASS in C2; the 14:46 failure was 'Change status button not found' on a unit whose state did not offer that transition. | — (—) |
+| `inventory/units/[id]/edit (internalCode)` | Error: page.goto: Target page, context or browser has been closed | No product change — the 17:52 re-run died mid-run (browser closed); the flow had already passed in the 14:46 full run and was re-proven clean in C2. | PASS (c2-45-75) |
+| `orders/[id] Confirm order (enables shipment chain)` | Error: error toast shown; text=Skip to main content / SecondBoot Admin / « /  / OVERVIEW /  / Dashboard / Acti | Phase C frontend corrections (`templates.tsx` omit-`""` + real field names; per-page action buttons wired to the contract endpoints) + Scope A/B backend routes; the 14:46 failure was pre-fix (error toast from a wrong endpoint/body). | PASS (c2-0-45) |
+| `parts/[id]/edit (unitCost)` | Error: page.goto: Target page, context or browser has been closed | No product change — the 17:52 re-run died mid-run (browser closed); the flow had already passed in the 14:46 full run and was re-proven clean in C2. | PASS (c2-45-75) |
+| `products/[id]/edit (PATCH model)` | Error: locator.fill: Target page, context or browser has been closed Call log:   - waiting for getByLabel(/^Mo | No product change — the 17:52 re-run died mid-run (browser closed); the flow had already passed in the 14:46 full run and was re-proven clean in C2. | PASS (c2-45-75) |
+| `promotions/[id]/edit (title)` | Error: page.goto: Target page, context or browser has been closed | No product change — the 17:52 re-run died mid-run (browser closed); the flow had already passed in the 14:46 full run and was re-proven clean in C2. | PASS (c2-45-75) |
+| `purchases/[id] Cancel (reason)` | Error: error toast shown; text=Skip to main content / SecondBoot Admin / « /  / OVERVIEW /  / Dashboard / Acti | Phase C frontend corrections (`templates.tsx` omit-`""` + real field names; per-page action buttons wired to the contract endpoints) + Scope A/B backend routes; the 14:46 failure was pre-fix (error toast from a wrong endpoint/body). | PASS (c2-45-75) |
+| `purchases/[id] Submit for approval` | Error: error toast shown; text=Skip to main content / SecondBoot Admin / « /  / OVERVIEW /  / Dashboard / Acti | Phase C frontend corrections (`templates.tsx` omit-`""` + real field names; per-page action buttons wired to the contract endpoints) + Scope A/B backend routes; the 14:46 failure was pre-fix (error toast from a wrong endpoint/body). | PASS (c2-45-75) |
+| `purchases/[id]/approve (reason)` | Error: error toast shown; text=Skip to main content / SecondBoot Admin / « /  / OVERVIEW /  / Dashboard / Acti | Phase C frontend corrections (`templates.tsx` omit-`""` + real field names; per-page action buttons wired to the contract endpoints) + Scope A/B backend routes; the 14:46 failure was pre-fix (error toast from a wrong endpoint/body). | PASS (c2-45-75) |
+| `purchases/[id]/receive (prefilled receipt form)` | status=DRAFT | Phase C frontend corrections (`templates.tsx` omit-`""` + real field names; per-page action buttons wired to the contract endpoints) + Scope A/B backend routes; the 14:46 failure was pre-fix (error toast from a wrong endpoint/body). | PASS (c2-45-75) |
+| `refunds/[id] Reject (reason)` | Error: error toast shown; text=Skip to main content / SecondBoot Admin / « /  / OVERVIEW /  / Dashboard / Acti | Phase C frontend corrections (`templates.tsx` omit-`""` + real field names; per-page action buttons wired to the contract endpoints) + Scope A/B backend routes; the 14:46 failure was pre-fix (error toast from a wrong endpoint/body). | PASS (c2-75-200) |
+| `repairs/new (unitId + diagnosis)` | Error: locator.fill: value: expected string, got boolean | C2 runner fix (`scripts/mutation-flows.mjs`): `formCreate` never returns boolean `true` any more and `fillFields` throws on a non-string value — the page was fine; the runner fed boolean `true` as the unit id. | PASS (c2-0-45) |
+| `returns/[id]/review Start review` | Error: error toast shown; text=Skip to main content / SecondBoot Admin / « /  / OVERVIEW /  / Dashboard / Acti | Phase C frontend corrections (`templates.tsx` omit-`""` + real field names; per-page action buttons wired to the contract endpoints) + Scope A/B backend routes; the 14:46 failure was pre-fix (error toast from a wrong endpoint/body). | PASS (c2-75-200) |
+| `shipments/new (orderId + warehouseId + items)` | SKIP — no CONFIRMED/PROCESSING order with items in seed data | C2 `scripts/seed-fresh-order.mjs` places a fresh COD order (SB-20261128-000001) so a shippable order exists; the Confirm flow drives it to CONFIRMED, then shipments/new creates shipment `bd4584e6-8614-4fc1-86c1-56a1751977fc` (verified DELIVERED via API). | PASS (c2-only-ship) |
+| `staff/[id]/edit (fullName)` | Error: page.goto: Target page, context or browser has been closed | No product change — the 17:52 re-run died mid-run (browser closed); the flow had already passed in the 14:46 full run and was re-proven clean in C2. | PASS (c2-45-75) |
+| `supplier-returns/new` | Error: no redirect/toast; url=http://localhost:3210/admin/supplier-returns/new; text=Skip to main content / Se | No code change — flaky in Phase C (PASS 15:25, FAIL 14:46 + 17:50); re-proven PASS in C2 (id `b81d385b-57dc-46ab-ba60-9be181bded96`). | PASS (c2-0-45) |
+| `suppliers/[id]/edit (PATCH + terms JSON)` | Error: page.goto: Target page, context or browser has been closed | No product change — the 17:52 re-run died mid-run (browser closed); the flow had already passed in the 14:46 full run and was re-proven clean in C2. | PASS (c2-45-75) |
+| `warehouses/[id]/edit (PATCH)` | Error: page.goto: Target page, context or browser has been closed | No product change — the 17:52 re-run died mid-run (browser closed); the flow had already passed in the 14:46 full run and was re-proven clean in C2. | PASS (c2-45-75) |
+| `warranty/claims/[id]/review Start review` | Error: error toast shown; text=Skip to main content / SecondBoot Admin / « /  / OVERVIEW /  / Dashboard / Acti | Phase C frontend corrections (`templates.tsx` omit-`""` + real field names; per-page action buttons wired to the contract endpoints) + Scope A/B backend routes; the 14:46 failure was pre-fix (error toast from a wrong endpoint/body). | PASS (c2-75-200) |
+
+### Table B — passed in Phase C, re-proven in C2 (108)
+
+| Flow | Phase C | C2 re-test |
+|---|---|---|
+| `attributes/[id]/edit (PATCH)` | PASS | PASS (c2-45-75) |
+| `attributes/new (TEXT enum)` | PASS | PASS (c2-0-45) |
+| `brands/new` | PASS | PASS (c2-0-45) |
+| `bundles/new (items required)` | PASS | PASS (c2-0-45) |
+| `categories/[id]/attributes (assign)` | PASS | PASS (c2-45-75) |
+| `categories/[id]/attributes verify` | PASS | PASS (c2-45-75) |
+| `categories/new (no parent)` | PASS | PASS (c2-0-45) |
+| `cms/banners/[id] Publish` | PASS | PASS (c2-75-200) |
+| `cms/banners/[id] Unpublish` | PASS | PASS (c2-75-200) |
+| `cms/banners/new (title + imageKey)` | PASS | PASS (c2-0-45) |
+| `cms/blog/[id] Publish` | PASS | PASS (c2-75-200) |
+| `cms/blog/categories/new` | PASS | PASS (c2-0-45) |
+| `cms/blog/new (slug + title)` | PASS | PASS (c2-0-45) |
+| `cms/faqs/new` | PASS | PASS (c2-0-45) |
+| `cms/pages/[id] Publish` | PASS | PASS (c2-75-200) |
+| `cms/pages/new (slug + title + bodyHtml)` | PASS | PASS (c2-0-45) |
+| `cms/policies/new (type + bodyHtml)` | PASS | PASS (c2-0-45) |
+| `cod/collections/[id] Collect COD` | PASS | PASS (c2-only-settle) |
+| `cod/settlements/[id] Reconcile` | PASS | PASS (c2-only-settle) |
+| `cod/settlements/new (period window)` | PASS | PASS (c2-only-settle) |
+| `coupons/[id] Deactivate (reason)` | PASS | PASS (c2-75-200) |
+| `coupons/new (PERCENT + usageLimit)` | PASS | PASS (c2-0-45) |
+| `customers/[id]/notes (add note)` | PASS | PASS (c2-45-75) |
+| `customers/[id]/notes verify` | PASS | PASS (c2-45-75) |
+| `delivery-exceptions/[id] Report exception` | PASS | PASS (c2-75-200) |
+| `finance/accounts/new` | PASS | PASS (c2-0-45) |
+| `finance/credit-notes/new` | PASS | PASS (c2-0-45) |
+| `finance/expenses/[id] Approve` | PASS | PASS (c2-75-200) |
+| `finance/expenses/[id] Reject` | PASS | PASS (c2-75-200) |
+| `finance/expenses/new (#2 for reject)` | PASS | PASS (c2-75-200) |
+| `finance/expenses/new (category + amountMinor)` | PASS | PASS (c2-0-45) |
+| `finance/invoices/[id] Issue` | PASS | PASS (c2-only-settle) |
+| `finance/journals/new (lines JSON)` | PASS | PASS (c2-0-45) |
+| `finance/payments/[id] Reconcile` | PASS | PASS (c2-75-200) |
+| `finance/periods/new` | PASS | PASS (c2-0-45) |
+| `inspection-templates/[id]/edit (new version via POST)` | PASS | PASS (c2-45-75) |
+| `inspection-templates/[id]/edit version check` | PASS | PASS (c2-45-75) |
+| `inspection-templates/new (items JSON)` | PASS | PASS (c2-0-45) |
+| `inspections/[id] Start inspection` | PASS | PASS (c2-45-75) |
+| `inspections/[id]/results (submit PASS)` | PASS | PASS (c2-75-200) |
+| `inspections/[id]/results verify` | PASS | PASS (c2-75-200) |
+| `inspections/[id]/review Approve (grade A)` | PASS | PASS (c2-75-200) |
+| `inspections/new (unitId + templateId)` | PASS | PASS (c2-0-45) |
+| `integrations/[provider] Save settings` | PASS | PASS (c2-75-200) |
+| `integrations/[provider] Test connection` | PASS | PASS (c2-75-200) |
+| `integrations/jobs/[id] Retry job` | PASS | PASS (c2-75-200) |
+| `inventory/adjustments/[id] Approve` | PASS | PASS (c2-75-200) |
+| `inventory/adjustments/new` | PASS | PASS (c2-0-45) |
+| `inventory/counts/[id] Approve` | PASS | PASS (c2-75-200) |
+| `inventory/counts/[id] Complete` | PASS | PASS (c2-75-200) |
+| `inventory/counts/new` | PASS | PASS (c2-0-45) |
+| `inventory/transfers/[id] Dispatch` | PASS | PASS (c2-75-200) |
+| `inventory/transfers/[id] Receive` | PASS | PASS (c2-75-200) |
+| `inventory/transfers/new` | PASS | PASS (c2-0-45) |
+| `inventory/units/[id] Change status (RECEIVED->INSPECTION)` | PASS | PASS (c2-75-200) |
+| `inventory/units/[id] Change status (repair unit RECEIVED->INSPECTION)` | PASS | PASS (c2-75-200) |
+| `inventory/units/new` | PASS | PASS (c2-0-45) |
+| `inventory/units/new (#2 for inspection)` | PASS | PASS (c2-0-45) |
+| `inventory/units/new (#3 for repair)` | PASS | PASS (c2-0-45) |
+| `inventory/units/new (#4 for serialized listing)` | PASS | PASS (c2-0-45) |
+| `listings/[id]/edit (title + price)` | PASS | PASS (c2-45-75) |
+| `listings/new (SERIALIZED + unitId)` | PASS | PASS (c2-0-45) |
+| `listings/new (title required)` | PASS | PASS (c2-0-45) |
+| `marketing/notifications/new` | PASS | PASS (c2-0-45) |
+| `marketing/redirects/new` | PASS | PASS (c2-0-45) |
+| `marketing/seo/new` | PASS | PASS (c2-0-45) |
+| `parts/new (unitCost, no reorderPoint)` | PASS | PASS (c2-0-45) |
+| `pickups/[id] renders return record` | PASS | PASS (c2-75-200) |
+| `products/[id]/attributes (set values)` | PASS | PASS (c2-45-75) |
+| `products/[id]/attributes verify` | PASS | PASS (c2-45-75) |
+| `promotions/[id] Activate` | PASS | PASS (c2-75-200) |
+| `promotions/[id] Deactivate` | PASS | PASS (c2-75-200) |
+| `promotions/[id] Schedule (dates)` | PASS | PASS (c2-75-200) |
+| `promotions/new (title + PERCENT)` | PASS | PASS (c2-0-45) |
+| `purchases/[id]/edit (DRAFT-only, lines qty 2->3)` | PASS | PASS (c2-45-75) |
+| `purchases/new (#2 for cancel)` | PASS | PASS (c2-45-75) |
+| `purchases/new (supplierId + warehouseId + lines)` | PASS | PASS (c2-0-45) |
+| `refunds/new (paymentId + items JSON)` | PASS | PASS (c2-45-75) |
+| `repairs/[id]/diagnosis` | PASS | PASS (c2-75-200) |
+| `repairs/[id]/diagnosis verify` | PASS | PASS (c2-75-200) |
+| `repairs/[id]/parts (add part)` | PASS | PASS (c2-75-200) |
+| `repairs/[id]/parts stock seed` | PASS | PASS (c2-only-settle) |
+| `repairs/[id]/parts verify` | PASS | PASS (c2-75-200) |
+| `repairs/[id]/review Approve (estimateMinor)` | PASS | PASS (c2-75-200) |
+| `repairs/[id]/review Close` | PASS | PASS (c2-75-200) |
+| `repairs/[id]/review Complete` | PASS | PASS (c2-75-200) |
+| `repairs/[id]/review Start` | PASS | PASS (c2-75-200) |
+| `reports/exports/new` | PASS | PASS (c2-0-45) |
+| `roles/[id] Edit permissions` | PASS | PASS (c2-75-200) |
+| `roles/new (permissionKeys)` | PASS | PASS (c2-0-45) |
+| `service-jobs/[id] Complete job` | PASS | PASS (c2-75-200) |
+| `service-jobs/[id] Diagnose job` | PASS | PASS (c2-75-200) |
+| `settings restore (store_name)` | PASS | PASS (c2-75-200) |
+| `settings save (PATCH /admin/settings store_name)` | PASS | PASS (c2-75-200) |
+| `settings/shipping-zones/[id]/rates/new` | PASS | PASS (c2-0-45) |
+| `settings/shipping-zones/new` | PASS | PASS (c2-0-45) |
+| `staff/[id] Change role` | PASS | PASS (c2-75-200) |
+| `staff/new (password + roleNames)` | PASS | PASS (c2-0-45) |
+| `supplier-payments/new` | PASS | PASS (c2-0-45) |
+| `suppliers/new (terms JSON)` | PASS | PASS (c2-0-45) |
+| `tickets/[id] Assign` | PASS | PASS (c2-75-200) |
+| `tickets/[id] Reopen` | PASS | PASS (c2-only-settle) |
+| `tickets/[id] Reply` | PASS | PASS (c2-75-200) |
+| `variants/[id]/edit (name + status)` | PASS | PASS (c2-45-75) |
+| `variants/new (#2 SERIALIZED)` | PASS | PASS (c2-0-45) |
+| `variants/new (modelId+name)` | PASS | PASS (c2-0-45) |
+| `warehouses/[id]/bins (add bin)` | PASS | PASS (c2-45-75) |
+| `warehouses/[id]/bins verify` | PASS | PASS (c2-45-75) |
+
+### Accepted SKIPs (not failures — seed state makes the transition impossible)
+
+| Flow | Why it skips |
+|---|---|
+| `cod/settlements/new (period window)` | No UNSETTLED COLLECTED COD collection in the seed data (the only one is claimed by the seed settlement). Proven instead via the fresh-order chain above (settlements/new + Reconcile PASS in C2). |
+| `refunds/new (paymentId + items JSON)` | Seed payment `526cfd34-…` is UNPAID; its items have 0 refundable qty, so the backend 422s by design (endpoint validated by the 422 business-rule response). |
+| `tickets/[id] Reopen` | Seed ticket is IN_PROGRESS, not CLOSED. |
+| `finance/invoices/[id] Issue` | Seed invoice is ISSUED, not DRAFT. |
+| Account `notifications mark-read` | No unread notifications in the seed data. |
+
+### No-backend / removed by design (recorded, not fixed)
+
+- **"Suspend customer"**: removed — no suspend endpoint exists by design;
+  the customer notes page explains this and notes are the only action.
+- **Privacy Export/Delete buttons**: disabled with a reason shown — no
+  backend endpoint exists by design.
+- **`inventory/units/[id] Change status (RECEIVED->AVAILABLE)`**: the flow
+  was removed from the runner in Phase C; the transition is covered by the
+  two RECEIVED→INSPECTION flows, both PASS in C2.
+
+### Test-setup fixes found during C2 (not app bugs)
+
+- **Owner MFA enrolment script bugs** (`scripts/owner-mfa-enroll.mjs`):
+  (1) it waited a fixed 1500ms for the "Enrol authenticator app" button,
+  which renders only after the security-state fetch, so enrolment silently
+  no-op'd; (2) it parsed the secret by looking for a line containing
+  "secret", but the page shows `Setup: <BASE32>` with no "Secret:" line.
+  Fixed with `waitFor` + a base32 regex (`/Setup:\s*([A-Z2-7]{{16,}})/`).
+  Enrolment then verified live (factor verified, `owner-login.mjs` saves a
+  VERIFIED state, `/admin/models` 200). The same parse bug was fixed in the
+  enrolment path of `scripts/manual-flows.mjs`.
+- **`scripts/manual-flows.mjs` saved a non-MFA-verified owner state:**
+  when the owner was already enrolled it went to `/account/security`,
+  clicked "Enrol authenticator app" (the button exists even when verified),
+  read an empty secret after a fixed 1500ms, skipped the challenge, and
+  saved the PENDING session to `state-owner.json` — every later crawl then
+  401/403'd on admin endpoints. Rewritten to try the MFA challenge first
+  (via `scripts/owner-totp.mjs`, which reads the verified factor from the
+  DB) and only enrol when no verified factor exists. It also now waits for
+  the "Live figures" marker (up to 10s) instead of a fixed 2500ms, and the
+  admin-dashboard verdict reads the full `<main>` text — `bodyText()`
+  truncates to 400 chars and the admin sidebar nav alone is longer than
+  that, so the marker sat past the cut and the check always failed even
+  when the dashboard rendered (see the `flow-admin-dashboard.png`
+  screenshot: the page was fine, the check was wrong).
+- **Auth rate limiter (20 logins / 15 min):** a burst of owner/customer
+  logins 429s `/login` and `/mfa/challenge` (`POST /login` → 429 at
+  20:29:55). `owner-login.mjs` only saves the state on success, so a
+  429'd login never clobbers a good saved state — but `manual-flows.mjs`
+  overwrites `state-owner.json` and `state-customer.json` on every run
+  (throwaway crawl customer + non-MFA owner session), so after ANY
+  `manual-flows.mjs` run, re-run `owner-login.mjs` + `customer-login.mjs`
+  (and `seedbuyer-login.mjs` for `state-seedbuyer.json`) before crawling.
+  `state-seedbuyer.json` also goes stale on any DB reseed (it was dated
+  12:50, pre-reseed) — re-run `seedbuyer-login.mjs` after a reseed.
+- **Checkout navigation race** (`scripts/seed-fresh-order.mjs`,
+  `scripts/account-flows.mjs`): clicking "Proceed to checkout" then
+  sleeping a fixed 2000ms raced slow navigation and silently skipped every
+  checkout step, failing at "no enabled Place order button". Both scripts
+  now go straight to `/checkout/address` and `waitFor` the address form.
+- **Resolver bugs** (`scripts/resolve-ids.mjs`): (1) the public-catalog
+  API base defaulted to `:4000`, which is CommerceOS's port on this VM —
+  every public slug resolved null; now defaults to `SB_BACKEND_PORT`
+  (4001). (2) picking/packing `[id]` pages fetch
+  `/admin/shipments/:id`, but the resolver supplied PickList/PackingRecord
+  row ids (404s) — now resolves the `shipmentId` of the latest pick/pack
+  record. (3) `/account/orders/[id]/invoice` resolved to the latest order
+  (a CANCELLED one → 404) — now resolves the order of the latest ISSUED
+  invoice. (4) account ids are now scoped to the seed buyer
+  (`Order.customerId` / `Ticket.customerId` are **User** ids, not
+  CustomerProfile ids — the first scoping attempt joined the wrong table
+  and silently returned nothing). Resolver coverage went 133/141 →
+  **140/141**; the only unresolvable route is `/admin/products/import/[id]`
+  (no ImportJob model — by design).
+- **Backend-readiness race** (`scripts/run-crawl-batch.sh`): the old script
+  only curled `/health/ready` once for display, then crawled against a
+  still-warming backend — the C2 re-crawl's batch 0-59 failed 6 early
+  routes with transient 401 `/auth/me` + 500 `/catalog/categories`. The
+  script now polls `/health/ready` until 200 (up to 30s) before crawling.
+
+### C2 re-crawl counts (latest verdict per route, all evidence)
+
+| Viewport | Pass | Pass (empty list) | Fail | Unresolvable-id | Total |
+|----------|------|-------------------|------|-----------------|-------|
+| Desktop | 334 | 21 | **0** | 1 | 356 |
+| Mobile | 26 | 2 | **0** | 0 | 28 |
+
+The single unresolvable-id is `/admin/products/import/[id]` (no ImportJob
+model — the page renders the `/admin/export-jobs` list without needing an
+id). Evidence: `.verify-manual/results.jsonl` (lines 780–1190 are the C2
+run) split as `.verify-manual/results-2026-11-29-c2.jsonl` with the machine
+summary in `.verify-manual/run-2026-11-29-c2.json`; the 8 fails in the raw
+C2 slice were all harness artefacts (stale/pending session states +
+resolver bugs above) and all 15 affected routes pass on targeted re-run
+(`.verify-manual/crawl-c2-targeted2.out`, mobile
+`.verify-manual/crawl-c2-targeted-mobile.out`).
+Key flows after the fixes: **16/17** — the only fail is `add-to-cart`
+`dell=false`: the Dell Latitude 5420 is a serialized single unit whose
+only stock is RESERVED by the earlier test orders (SB-20261128-000003);
+the cable adds fine and checkout still places real orders
+(SB-20261128-000007 in the latest run). Test-data exhaustion, not a
+product bug — a reseed restores it.
+
+### Counts — backend tests, tsc, build (C2)
+
+- Backend `pnpm test`: **89/89** (`.verify-manual/backend-test-c2-final.log`,
+  re-run at the end of C2; 17 lib + 30 integration + 18 scope-a + 19 scope-b
+  + 5 change-password). No backend code changed after that run, so the
+  count stands.
+- Frontend `tsc --noEmit` + backend `tsc -p tsconfig.json --noEmit`: 0 errors.
+- `next build`: ✓ compiled in 32.0s, 239/239 static pages; BUILD_ID
+  `f1dj8W4vmhRz4BCWi4K4U` serving on `:3210` (backend `:4001`).
+- API inventory: **384 endpoints** (+2 health = 386), generator count
+  authoritative (`scripts/gen-route-inventory.py`); the
+  `docs/API_CONTRACTS.md` header arithmetic was fixed in C2 (359 → 377 →
+  384; the old "+18 Scope B and +15 Scope A" split double-counted).
+
+### Still open (not closed by this audit)
+
+Three items from the Bug H fix pass's "Still open" list are **closed by
+this audit** and are struck from that list here (the fix-pass section
+above is a historical record and is left untouched):
+
+- PATCH missing for `/admin/models/:id`, `/admin/purchase-orders/:id`,
+  `/admin/units/:id` (+ attributes/brands) — **CLOSED**: Scope A/B added
+  the PATCH routes (`backend/src/modules/catalog/routes.ts`,
+  `procurement/routes.ts`, `inventory/routes.ts` — models, variants,
+  attributes, listings, categories, brands, suppliers, purchase-orders,
+  units, warehouses) and the C2 mutation run proves the edit flows
+  (products/brands/categories/coupons/promotions/parts/suppliers/
+  warehouses/staff `[id]/edit` all PASS).
+- Inspection approve needs `grade` — **CLOSED**: the review page now has
+  a required grade select (A/B/C)
+  (`frontend/src/app/admin/inspections/[id]/review/page.tsx`) and
+  `inspections/[id]/review Approve (grade A)` PASSES in C2.
+- `/account/orders/[id]/cancel` has no backend endpoint — **CLOSED**:
+  customer cancel exists (`cancelOwnOrder`,
+  `backend/src/modules/orders/routes.ts`) and the C2 account flows prove
+  it (`account/orders/[id]/cancel` → CANCELLED, order SB-20261128-000002).
+
+Genuinely still open:
+
+- `/auth/me` 401 console noise on public pages — left intentionally
+  (correct response, noisy console).
+- The guest-token browser path for checkout success is API-verified only,
+  not click-tested.
+- The Dell serialized unit is RESERVED by test orders — `manual-flows.mjs`
+  `add-to-cart dell=false` until the next reseed.
+

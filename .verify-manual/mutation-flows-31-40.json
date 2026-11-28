@@ -1,0 +1,70 @@
+{
+  "run": "mutation-audit-2026-11-28",
+  "slice": [
+    31,
+    40
+  ],
+  "at": "2026-11-28T15:52:48.345Z",
+  "results": [
+    {
+      "name": "purchases/new (supplierId + warehouseId + lines)",
+      "ok": true,
+      "detail": "id=77caade3-05ed-480e-ba1d-4f7641038cc0",
+      "at": "2026-11-28T15:52:16.639Z"
+    },
+    {
+      "name": "inventory/units/new",
+      "ok": true,
+      "detail": "id=aad2a275-b64a-43d1-acd2-091c54753460",
+      "at": "2026-11-28T15:52:20.634Z"
+    },
+    {
+      "name": "inventory/units/new (#2 for inspection)",
+      "ok": true,
+      "detail": "id=1bda7d45-6460-45df-99c1-9b45d1d14abc",
+      "at": "2026-11-28T15:52:24.529Z"
+    },
+    {
+      "name": "inventory/units/new (#3 for repair)",
+      "ok": true,
+      "detail": "id=08ccc3b2-96e1-4b66-ae49-d3a0ff144435",
+      "at": "2026-11-28T15:52:28.457Z"
+    },
+    {
+      "name": "inventory/adjustments/new",
+      "ok": true,
+      "detail": "id=dc4aaabb-0a6d-4e8e-9305-39c543dd2602",
+      "at": "2026-11-28T15:52:32.320Z"
+    },
+    {
+      "name": "inventory/counts/new",
+      "ok": true,
+      "detail": "id=d4af9b0c-2053-4e31-815b-75c3525a11a2",
+      "at": "2026-11-28T15:52:36.165Z"
+    },
+    {
+      "name": "inventory/transfers/new",
+      "ok": true,
+      "detail": "id=cc82de28-e3b4-4f48-a85c-78401e4484cb",
+      "at": "2026-11-28T15:52:40.054Z"
+    },
+    {
+      "name": "inspections/new (unitId + templateId)",
+      "ok": true,
+      "detail": "id=455e4614-8eb9-42ca-810e-4af4a26d06d9",
+      "at": "2026-11-28T15:52:43.936Z"
+    },
+    {
+      "name": "repairs/new (unitId + diagnosis)",
+      "ok": true,
+      "detail": "id=beb0691d-3f2c-48b4-8258-e86fea2fdbab",
+      "at": "2026-11-28T15:52:47.838Z"
+    },
+    {
+      "name": "tickets/[id] Reopen",
+      "ok": true,
+      "detail": "SKIP — seed ticket status=OPEN (not CLOSED)",
+      "at": "2026-11-28T15:52:48.065Z"
+    }
+  ]
+}

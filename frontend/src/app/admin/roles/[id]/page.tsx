@@ -9,7 +9,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const { id } = await params;
   return (
     <Suspense fallback={<div className="container" style={{ paddingTop: 24 }}><LoadingSkeleton rows={5} /></div>}>
-      <AdminDetailPage title={"Roles"} endpoint={`/admin/roles/${id}`} permission={"roles.read"} actions={[]} />
+      <AdminDetailPage title={"Roles"} endpoint={`/admin/roles/${id}`} permission={"roles.read"} actions={[{ label: "Edit permissions", path: "/admin/roles/{id}/permissions", method: "PATCH", confirm: "Replace this role's permissions?", fields: [{ name: "permissionKeys", label: "Permission keys (comma-separated)", type: "stringArray", required: true, help: "E.g. catalog.read, catalog.update" }] }]} />
     </Suspense>
   );
 }

@@ -25,6 +25,7 @@ import {
   diagnoseServiceJob,
   getAdminReturn,
   getAdminWarrantyClaim,
+  getServiceJob,
   getOwnReturn,
   inspectReturn,
   listAdminReturns,
@@ -290,6 +291,16 @@ afterSalesRouter.post(
     const input = warrantyPolicyVersionSchema.parse(req.body);
     const version = await createWarrantyPolicyVersion(req.params.id as string, input);
     res.status(201).json({ data: version });
+  }),
+);
+
+afterSalesRouter.get(
+  "/admin/service-jobs/:id",
+  requireAuth,
+  requirePermission("aftersales.read"),
+  asyncHandler(async (req, res) => {
+    const job = await getServiceJob(req.params.id as string);
+    res.json({ data: job });
   }),
 );
 

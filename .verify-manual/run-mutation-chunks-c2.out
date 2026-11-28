@@ -1,0 +1,24 @@
+stopped
+backend pid 25297 port 4001 frontend pid 25298
+{"status":"ready","checks":{"db":"ok","redis":"ok"}}
+in-page /admin/models status: 200
+saved state-owner.json (VERIFIED)
+R16_EXIT=0
+stopped
+backend pid 29298 port 4001 frontend pid 29299
+{"status":"ready","checks":{"db":"ok","redis":"ok"}}
+in-page /admin/models status: 200
+saved state-owner.json (VERIFIED)
+R17_EXIT=0
+stopped
+backend pid 29942 port 4001 frontend pid 29943
+{"status":"ready","checks":{"db":"ok","redis":"ok"}}
+in-page /admin/models status: 200
+saved state-owner.json (VERIFIED)
+R18_EXIT=0
+== .verify-manual/mutation-r16.log ==
+47
+== .verify-manual/mutation-r17.log ==
+36
+== .verify-manual/mutation-r18.log ==
+51

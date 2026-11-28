@@ -7,6 +7,7 @@ import {
   createShippingZone,
   createStaff,
   getIntegration,
+  getIntegrationJob,
   getIntegrationsHealth,
   getRole,
   getStaff,
@@ -30,6 +31,7 @@ import {
   updateFeatureFlag,
   updateIntegration,
   updateSetting,
+  updateStaff,
 } from "./service";
 import {
   featureFlagSchema,
@@ -40,6 +42,7 @@ import {
   shippingRateSchema,
   shippingZoneSchema,
   staffCreateSchema,
+  staffPatchSchema,
   staffRolesSchema,
 } from "./schemas";
 
@@ -59,6 +62,13 @@ adminRouter.post("/admin/staff", requireAuth, requirePermission("admin.staff"), 
 
 adminRouter.get("/admin/staff/:id", requireAuth, requirePermission("admin.read"), asyncHandler(async (req, res) => {
   res.json({ data: await getStaff(req.params.id as string) });
+}));
+
+// Staff edit form: PATCH /admin/staff/:id (name/email). The form used to
+// 404 — only PATCH /:id/roles existed. Roles stay on that route.
+adminRouter.patch("/admin/staff/:id", requireAuth, requirePermission("admin.staff"), asyncHandler(async (req, res) => {
+  const body = staffPatchSchema.parse(req.body);
+  res.json({ data: await updateStaff(req.params.id as string, body, req.userId as string, req.requestId) });
 }));
 
 adminRouter.patch("/admin/staff/:id/roles", requireAuth, requirePermission("admin.roles"), asyncHandler(async (req, res) => {
@@ -165,6 +175,11 @@ adminRouter.get("/admin/integrations/jobs", requireAuth, requirePermission("admi
     offset,
   );
   res.json({ data: rows, meta: pageMeta(total, limit, offset) });
+}));
+
+// Phase C: single job-execution read for the job detail page (Retry button).
+adminRouter.get("/admin/integrations/jobs/:id", requireAuth, requirePermission("admin.read"), asyncHandler(async (req, res) => {
+  res.json({ data: await getIntegrationJob(req.params.id as string) });
 }));
 
 adminRouter.get("/admin/integrations/health", requireAuth, requirePermission("admin.read"), asyncHandler(async (_req, res) => {

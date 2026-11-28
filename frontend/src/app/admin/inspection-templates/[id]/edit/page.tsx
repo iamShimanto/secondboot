@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { LoadingSkeleton } from "@/components/ui";
-import { AdminFormPage } from "@/components/templates";
+import InspectionTemplateEditForm from "./edit-form";
 
-export const metadata: Metadata = { title: "Edit Edit" };
+export const metadata: Metadata = { title: "Edit" };
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   return (
     <Suspense fallback={<div className="container" style={{ paddingTop: 24 }}><LoadingSkeleton rows={5} /></div>}>
-      <AdminFormPage title={"Edit Edit"} endpoint={`/admin/inspection-templates/${id}`} permission={"inspection-templates.read"} backHref={"/admin/inspection-templates"} fields={[{ name: "name", label: "Name", required: true }, { name: "description", label: "Description", type: "textarea" }]} isEdit />
-    </Suspense>
-  );
+      <InspectionTemplateEditForm id={id} />
+    </Suspense>  );
 }

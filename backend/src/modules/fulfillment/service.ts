@@ -510,6 +510,23 @@ export async function reconcileCodSettlement(
   };
 }
 
+// Phase C: single-GETs for the COD detail pages (collect / reconcile had
+// nowhere to live without them).
+export async function getCodCollection(id: string) {
+  const row = await prisma.cODCollection.findUnique({ where: { id } });
+  if (!row) throw notFound("COD collection not found");
+  return row;
+}
+
+export async function getCodSettlement(id: string) {
+  const row = await prisma.cODSettlement.findUnique({
+    where: { id },
+    include: { lines: true, adjustments: true, collections: { select: { id: true, status: true, amountMinor: true } } },
+  });
+  if (!row) throw notFound("COD settlement not found");
+  return row;
+}
+
 export async function listCodCollections(req: Request) {
   const { limit, offset } = pagination(req);
   const where: Prisma.CODCollectionWhereInput = {};

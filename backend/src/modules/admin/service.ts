@@ -5,7 +5,7 @@ import { conflict, notFound, unprocessable } from "../../lib/http";
 import { auditLog } from "../../lib/audit";
 import { PERMISSIONS } from "../../config/permissions";
 import { SETTING_KEYS } from "./schemas";
-import type { IntegrationPatchInput, RoleCreateInput, ShippingRateInput, ShippingZoneInput, StaffCreateInput } from "./schemas";
+import type { IntegrationPatchInput, RoleCreateInput, ShippingRateInput, ShippingZoneInput, StaffCreateInput, StaffPatchInput } from "./schemas";
 
 const safeStaffSelect = {
   id: true,
@@ -55,6 +55,38 @@ export async function createStaff(input: StaffCreateInput, actorId: string, requ
   await auditLog({ actorId, action: "staff.create", entityType: "User", entityId: user.id, diff: { email: emailNormalized, roleNames: input.roleNames.join(",") }, requestId });
   const full = await prisma.user.findUnique({ where: { id: user.id }, select: safeStaffSelect });
   return full;
+}
+
+/** Staff edit (PATCH /admin/staff/:id): full name (StaffProfile) and email
+ * (User + normalized form). Email moves are rejected when another user
+ * already holds the address. Role changes are deliberately not accepted
+ * here — they go through PATCH /:id/roles with "admin.roles". */
+export async function updateStaff(userId: string, input: StaffPatchInput, actorId: string, requestId: string) {
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { id: true, email: true } });
+  if (!user) throw notFound("Staff user not found");
+  if (input.email !== undefined) {
+    const emailNormalized = input.email.trim().toLowerCase();
+    const clash = await prisma.user.findUnique({ where: { emailNormalized } });
+    if (clash && clash.id !== userId) throw conflict(`User ${input.email} already exists`);
+    await prisma.$transaction(async (tx) => {
+      await tx.user.update({ where: { id: userId }, data: { email: input.email!.trim(), emailNormalized } });
+      if (input.fullName !== undefined) {
+        await tx.staffProfile.upsert({
+          where: { userId },
+          update: { fullName: input.fullName },
+          create: { userId, fullName: input.fullName, mfaRequired: true },
+        });
+      }
+    });
+  } else if (input.fullName !== undefined) {
+    await prisma.staffProfile.upsert({
+      where: { userId },
+      update: { fullName: input.fullName },
+      create: { userId, fullName: input.fullName, mfaRequired: true },
+    });
+  }
+  await auditLog({ actorId, action: "staff.update", entityType: "User", entityId: userId, diff: { ...(input.fullName !== undefined ? { fullName: input.fullName } : {}), ...(input.email !== undefined ? { email: input.email.trim().toLowerCase() } : {}) }, requestId });
+  return prisma.user.findUnique({ where: { id: userId }, select: safeStaffSelect });
 }
 
 export async function replaceStaffRoles(userId: string, roleNames: string[], actorId: string, requestId: string) {
@@ -322,6 +354,13 @@ export async function listProviderEvents(
     }),
   ]);
   return { rows, total };
+}
+
+// Phase C: single job-execution read so the job detail page can offer Retry.
+export async function getIntegrationJob(id: string) {
+  const row = await prisma.jobExecution.findUnique({ where: { id } });
+  if (!row) throw notFound("Job not found");
+  return row;
 }
 
 export async function listIntegrationJobs(

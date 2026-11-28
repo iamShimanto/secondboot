@@ -17,8 +17,11 @@ import {
   publicProductsQuerySchema,
   searchQuerySchema,
   setAttributeValuesSchema,
+  updateAttributeSchema,
+  updateBrandSchema,
   updateCategorySchema,
   updateListingSchema,
+  updateModelSchema,
   updateVariantSchema,
 } from "./schemas";
 import { parseSort } from "../../lib/admin-read";
@@ -507,6 +510,16 @@ catalogRouter.post(
   }),
 );
 
+catalogRouter.patch(
+  "/admin/brands/:id",
+  requireAuth,
+  requirePermission("catalog.update"),
+  asyncHandler(async (req, res) => {
+    const input = updateBrandSchema.parse(req.body);
+    res.json({ data: await catalog.updateBrand(param(req, "id"), input, req.userId ?? null, req.requestId) });
+  }),
+);
+
 catalogRouter.post(
   "/admin/models",
   requireAuth,
@@ -515,6 +528,16 @@ catalogRouter.post(
     const input = createModelSchema.parse(req.body);
     const row = await catalog.createModel(input, req.userId ?? null, req.requestId);
     res.status(201).json({ data: row });
+  }),
+);
+
+catalogRouter.patch(
+  "/admin/models/:id",
+  requireAuth,
+  requirePermission("catalog.update"),
+  asyncHandler(async (req, res) => {
+    const input = updateModelSchema.parse(req.body);
+    res.json({ data: await catalog.updateModel(param(req, "id"), input, req.userId ?? null, req.requestId) });
   }),
 );
 
@@ -548,6 +571,16 @@ catalogRouter.post(
     const input = createAttributeSchema.parse(req.body);
     const row = await catalog.createAttribute(input, req.userId ?? null, req.requestId);
     res.status(201).json({ data: row });
+  }),
+);
+
+catalogRouter.patch(
+  "/admin/attributes/:id",
+  requireAuth,
+  requirePermission("catalog.update"),
+  asyncHandler(async (req, res) => {
+    const input = updateAttributeSchema.parse(req.body);
+    res.json({ data: await catalog.updateAttribute(param(req, "id"), input, req.userId ?? null, req.requestId) });
   }),
 );
 
@@ -656,7 +689,15 @@ catalogRouter.patch(
   requireAuth,
   requirePermission("catalog.update"),
   asyncHandler(async (req, res) => {
-    const input = updateListingSchema.parse(req.body);
+    // The shared AdminFormPage sends the record version only as an If-Match
+    // header, never in the body — accept it as the version when the body
+    // omits it, so the edit form can save. An explicit body version wins.
+    const body = { ...(req.body as Record<string, unknown>) };
+    if (body.version === undefined) {
+      const headerVersion = Number(req.header("if-match"));
+      if (Number.isInteger(headerVersion) && headerVersion > 0) body.version = headerVersion;
+    }
+    const input = updateListingSchema.parse(body);
     res.json({ data: await catalog.updateListing(param(req, "id"), input, req.userId ?? null, req.requestId) });
   }),
 );

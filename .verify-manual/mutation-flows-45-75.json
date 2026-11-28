@@ -1,0 +1,118 @@
+{
+  "run": "mutation-audit-2026-11-28",
+  "slice": [
+    45,
+    75
+  ],
+  "at": "2026-11-28T17:52:52.152Z",
+  "results": [
+    {
+      "name": "refunds/new (paymentId + items JSON)",
+      "ok": true,
+      "detail": "SKIP — seed payment 400b9de2-b130-4012-b5fc-7666f50be3c7 is UNPAID; its items have 0 refundable qty, so the backend 422s by design (endpoint validated by the 422 business-rule response)",
+      "at": "2026-11-28T17:52:31.452Z"
+    },
+    {
+      "name": "attributes/[id]/edit (PATCH)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T17:52:38.238Z"
+    },
+    {
+      "name": "variants/[id]/edit (name + status)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T17:52:44.340Z"
+    },
+    {
+      "name": "listings/[id]/edit (title + price)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T17:52:49.539Z"
+    },
+    {
+      "name": "products/[id]/edit (PATCH model)",
+      "ok": false,
+      "detail": "Error: locator.fill: Target page, context or browser has been closed\nCall log:\n  - waiting for getByLabel(/^Model name( \\*)?$/)\n",
+      "at": "2026-11-28T17:52:51.949Z"
+    },
+    {
+      "name": "brands/[id]/edit (PATCH)",
+      "ok": false,
+      "detail": "Error: page.goto: Target page, context or browser has been closed",
+      "at": "2026-11-28T17:52:52.042Z"
+    },
+    {
+      "name": "categories/[id]/edit (PATCH + slug)",
+      "ok": false,
+      "detail": "Error: page.goto: Target page, context or browser has been closed",
+      "at": "2026-11-28T17:52:52.045Z"
+    },
+    {
+      "name": "warehouses/[id]/edit (PATCH)",
+      "ok": false,
+      "detail": "Error: page.goto: Target page, context or browser has been closed",
+      "at": "2026-11-28T17:52:52.049Z"
+    },
+    {
+      "name": "suppliers/[id]/edit (PATCH + terms JSON)",
+      "ok": false,
+      "detail": "Error: page.goto: Target page, context or browser has been closed",
+      "at": "2026-11-28T17:52:52.053Z"
+    },
+    {
+      "name": "parts/[id]/edit (unitCost)",
+      "ok": false,
+      "detail": "Error: page.goto: Target page, context or browser has been closed",
+      "at": "2026-11-28T17:52:52.054Z"
+    },
+    {
+      "name": "coupons/[id]/edit (PATCH)",
+      "ok": false,
+      "detail": "Error: page.goto: Target page, context or browser has been closed",
+      "at": "2026-11-28T17:52:52.057Z"
+    },
+    {
+      "name": "promotions/[id]/edit (title)",
+      "ok": false,
+      "detail": "Error: page.goto: Target page, context or browser has been closed",
+      "at": "2026-11-28T17:52:52.062Z"
+    },
+    {
+      "name": "cms/banners/[id]/edit",
+      "ok": false,
+      "detail": "Error: page.goto: Target page, context or browser has been closed",
+      "at": "2026-11-28T17:52:52.063Z"
+    },
+    {
+      "name": "cms/blog/[id]/edit",
+      "ok": false,
+      "detail": "Error: page.goto: Target page, context or browser has been closed",
+      "at": "2026-11-28T17:52:52.065Z"
+    },
+    {
+      "name": "cms/pages/[id]/edit",
+      "ok": false,
+      "detail": "Error: page.goto: Target page, context or browser has been closed",
+      "at": "2026-11-28T17:52:52.068Z"
+    },
+    {
+      "name": "staff/[id]/edit (fullName)",
+      "ok": false,
+      "detail": "Error: page.goto: Target page, context or browser has been closed",
+      "at": "2026-11-28T17:52:52.072Z"
+    },
+    {
+      "name": "inventory/units/[id]/edit (internalCode)",
+      "ok": false,
+      "detail": "Error: page.goto: Target page, context or browser has been closed",
+      "at": "2026-11-28T17:52:52.073Z"
+    },
+    {
+      "name": "mutation-flows runner",
+      "ok": false,
+      "detail": "Error: page.evaluate: Target page, context or browser has been closed",
+      "at": "2026-11-28T17:52:52.136Z"
+    }
+  ]
+}

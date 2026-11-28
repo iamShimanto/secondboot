@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSelector } from "react-redux";
 import type { RootState } from "@/store";
-import { useGetListQuery, useGetOneQuery, useMutateMutation } from "@/services/api";
+import { useGetListQuery, useGetOneQuery, useLazyGetOneQuery, useMutateMutation } from "@/services/api";
 import { formatBDT, formatDhakaDate } from "@/lib/format";
 import {
   Alert,
@@ -147,15 +147,20 @@ export function AccountRequestForm({
   endpoint,
   fields,
   successHref,
+  initialValues,
+  omitNonUuidOrderId,
 }: {
   title: string;
   intro?: string;
   endpoint: string;
   fields: { name: string; label: string; type?: "text" | "number" | "textarea" | "select"; options?: { value: string; label: string }[]; required?: boolean; help?: string }[];
   successHref: string;
+  initialValues?: Record<string, string>;
+  /** Drop a non-UUID orderId instead of sending it (the backend 422s on it). */
+  omitNonUuidOrderId?: boolean;
 }) {
   const toast = useToast();
-  const [values, setValues] = useState<Record<string, string>>({});
+  const [values, setValues] = useState<Record<string, string>>(initialValues ?? {});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [mutate, state] = useMutateMutation();
   const [done, setDone] = useState(false);
@@ -166,7 +171,17 @@ export function AccountRequestForm({
     setErrors(errs);
     if (Object.keys(errs).length) return;
     try {
-      await mutate({ path: endpoint, method: "POST", body: values }).unwrap();
+      // Blank optional fields are omitted, never sent as "" — the backend
+      // 422s on "" for uuid/enum fields. Number fields are sent as numbers.
+      const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      const body: Record<string, unknown> = {};
+      for (const f of fields) {
+        const v = values[f.name] ?? "";
+        if (v.trim() === "") continue;
+        if (omitNonUuidOrderId && f.name === "orderId" && !UUID_RE.test(v.trim())) continue;
+        body[f.name] = f.type === "number" ? Number(v) : v;
+      }
+      await mutate({ path: endpoint, method: "POST", body }).unwrap();
       setDone(true);
       toast("Request submitted", "success");
     } catch (err) {
@@ -201,6 +216,176 @@ export function AccountRequestForm({
   );
 }
 
+/* ---------- Return request (order number -> real items) ---------- */
+/** POST /account/returns needs {orderId: UUID, items:[{orderItemId, quantity,
+ * reason, requestedResolution}]}. The customer only ever knows the public
+ * SB- number, so the form resolves it first (GET /account/orders/:id accepts
+ * either the UUID or the SB- number) and lets them pick real order items. */
+export function ReturnRequestForm() {
+  const toast = useToast();
+  const [mutate, state] = useMutateMutation();
+  const [orderNumber, setOrderNumber] = useState("");
+  const [orderId, setOrderId] = useState("");
+  const [orderItems, setOrderItems] = useState<Record<string, unknown>[]>([]);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [sel, setSel] = useState<Record<string, { quantity: number; reason: string; resolution: string }>>({});
+  const [done, setDone] = useState(false);
+  const [fetchOrder] = useLazyGetOneQuery();
+  async function loadOrder() {
+    const num = orderNumber.trim();
+    if (!num) return;
+    setLoading(true);
+    setLoadError(null);
+    try {
+      const res = await fetchOrder({ path: `/account/orders/${num}` });
+      const item = asObject((res.data as { data?: unknown } | undefined)?.data);
+      if (!item) throw new Error("not found");
+      setOrderId(str(item.id, ""));
+      const items = Array.isArray(item.items) ? (item.items as Record<string, unknown>[]) : [];
+      setOrderItems(items);
+      const next: Record<string, { quantity: number; reason: string; resolution: string }> = {};
+      for (const it of items)
+        next[str(it.id)] = { quantity: 1, reason: "", resolution: "REFUND" };
+      setSel(next);
+    } catch {
+      setLoadError("That order could not be found on your account. Check the SB- number.");
+      setOrderItems([]);
+    } finally {
+      setLoading(false);
+    }
+  }
+  if (done)
+    return (
+      <div>
+        <h1>New return request</h1>
+        <Alert tone="success">Your return request was submitted. You can track its progress from the list page.</Alert>
+        <Link href="/account/returns"><Button>Back to list</Button></Link>
+      </div>
+    );
+  return (
+    <div>
+      <h1>New return request</h1>
+      <p style={{ color: "var(--secondary)" }}>Enter your order number (SB-…), load its items, then choose what to return.</p>
+      <div style={{ display: "flex", gap: 8, maxWidth: 640, marginBottom: 16 }}>
+        <Input label="Order number" required value={orderNumber} onChange={(e) => setOrderNumber(e.target.value)} help="E.g. SB-20261128-000005" />
+        <Button type="button" variant="secondary" disabled={loading || !orderNumber.trim()} onClick={() => void loadOrder()}>
+          {loading ? "Loading…" : "Load order"}
+        </Button>
+      </div>
+      {loadError ? (
+        <div role="alert">
+          <Alert tone="error">{loadError}</Alert>
+        </div>
+      ) : null}
+      {orderItems.length > 0 ? (
+        <form
+          style={{ maxWidth: 640 }}
+          onSubmit={async (e) => {
+            e.preventDefault();
+            const items = orderItems
+              .map((it) => {
+                const s = sel[str(it.id)];
+                return s && s.reason.trim()
+                  ? { orderItemId: str(it.id), quantity: Math.max(1, s.quantity), reason: s.reason.trim(), requestedResolution: s.resolution }
+                  : null;
+              })
+              .filter(Boolean);
+            if (items.length === 0) {
+              toast("Add a reason for at least one item.", "error");
+              return;
+            }
+            try {
+              await mutate({ path: "/account/returns", method: "POST", body: { orderId, items } }).unwrap();
+              setDone(true);
+              toast("Return request submitted", "success");
+            } catch (err) {
+              toast((err as { data?: { error?: { message?: string } } })?.data?.error?.message ?? "Could not submit the return.", "error");
+            }
+          }}
+        >
+          {orderItems.map((it) => {
+            const s = sel[str(it.id)] ?? { quantity: 1, reason: "", resolution: "REFUND" };
+            const title = str(asObject(it.listing)?.title ?? it.listingId ?? it.id, "");
+            return (
+              <div key={str(it.id)} style={{ border: "1px solid var(--border)", borderRadius: 12, padding: 16, marginBottom: 12 }}>
+                <strong>{title}</strong>
+                <p style={{ color: "var(--secondary)", fontSize: 14, margin: "4px 0" }}>
+                  Ordered qty {str(it.quantity)} · {formatBDT(Number(it.priceMinor ?? 0))}
+                </p>
+                <Input
+                  label="Quantity to return"
+                  type="number"
+                  value={String(s.quantity)}
+                  onChange={(e) =>
+                    setSel((prev) => ({ ...prev, [str(it.id)]: { ...s, quantity: Math.max(1, Number(e.target.value) || 1) } }))
+                  }
+                />
+                <Textarea
+                  label="Reason"
+                  required
+                  value={s.reason}
+                  onChange={(e) =>
+                    setSel((prev) => ({ ...prev, [str(it.id)]: { ...s, reason: e.target.value } }))
+                  }
+                />
+                <Select
+                  label="Requested resolution"
+                  value={s.resolution}
+                  options={[
+                    { value: "REFUND", label: "Refund" },
+                    { value: "REPLACEMENT", label: "Replacement" },
+                    { value: "REPAIR", label: "Repair" },
+                  ]}
+                  onChange={(e) =>
+                    setSel((prev) => ({ ...prev, [str(it.id)]: { ...s, resolution: e.target.value } }))
+                  }
+                />
+              </div>
+            );
+          })}
+          <Button type="submit" disabled={state.isLoading}>{state.isLoading ? "Submitting…" : "Submit return request"}</Button>
+        </form>
+      ) : null}
+    </div>
+  );
+}
+
+/* ---------- Ticket reply (customer side) ---------- */
+export function TicketReplyForm({ id }: { id: string }) {
+  const toast = useToast();
+  const [mutate, state] = useMutateMutation();
+  const [body, setBody] = useState("");
+  const [done, setDone] = useState(false);
+  return (
+    <div style={{ marginTop: 24 }}>
+      <h2 style={{ fontSize: 17 }}>Reply</h2>
+      {done ? (
+        <Alert tone="success">Reply sent.</Alert>
+      ) : (
+        <form
+          style={{ maxWidth: 640 }}
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (!body.trim()) return;
+            try {
+              await mutate({ path: `/account/tickets/${id}/messages`, method: "POST", body: { body: body.trim() } }).unwrap();
+              toast("Reply sent", "success");
+              setBody("");
+              setDone(true);
+            } catch {
+              toast("Could not send the reply.", "error");
+            }
+          }}
+        >
+          <Textarea label="Your reply" required value={body} onChange={(e) => setBody(e.target.value)} />
+          <Button type="submit" disabled={state.isLoading}>Send reply</Button>
+        </form>
+      )}
+    </div>
+  );
+}
+
 /* ---------- Profile ---------- */
 export function ProfileSection() {
   const q = useGetOneQuery({ path: "/account/profile" });
@@ -208,12 +393,12 @@ export function ProfileSection() {
   const [mutate, state] = useMutateMutation();
   const toast = useToast();
   const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
   const [ready, setReady] = useState(false);
   useEffect(() => {
     if (user && !ready) {
-      setName(str(user.name, ""));
-      setPhone(str(user.phone, ""));
+      // GET /account/profile returns { customerProfile: { fullName } } —
+      // there is no top-level `name` field.
+      setName(str(asObject(user.customerProfile)?.fullName ?? "", ""));
       setReady(true);
     }
   }, [user, ready]);
@@ -223,20 +408,23 @@ export function ProfileSection() {
     <div>
       <h1>Profile</h1>
       <p>Email: <strong>{str(user?.email)}</strong> {user?.emailVerified ? "(verified)" : "(not verified — "}<Link href="/verify-email">verify</Link>{user?.emailVerified ? "" : ")"}</p>
+      <p style={{ color: "var(--secondary)" }}>
+        Mobile on file: <strong>{str(user?.phone)}</strong> — the profile endpoint has no
+        phone field; phone changes go through account support.
+      </p>
       <form
         style={{ maxWidth: 560 }}
         onSubmit={async (e) => {
           e.preventDefault();
           try {
-            await mutate({ path: "/account/profile", method: "PATCH", body: { name, phone } }).unwrap();
-            toast("Profile saved. Email changes require re-verification.", "success");
+            await mutate({ path: "/account/profile", method: "PATCH", body: { fullName: name } }).unwrap();
+            toast("Profile saved.", "success");
           } catch {
             toast("Could not save your profile.", "error");
           }
         }}
       >
         <Input label="Full name" required value={name} onChange={(e) => setName(e.target.value)} />
-        <Input label="Mobile (+880)" required value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" />
         <Button type="submit" disabled={state.isLoading}>Save profile</Button>
       </form>
     </div>
@@ -369,7 +557,7 @@ export function AddressFormSection({ id }: { id?: string }) {
   const [mutate, state] = useMutateMutation();
   const toast = useToast();
   const [v, setV] = useState<Record<string, string>>({
-    recipient: "", phone: "", division: "Dhaka", district: "", area: "", addressLine: "", postalCode: "", isDefault: "false",
+    recipient: "", phone: "", division: "Dhaka", district: "", area: "", lines: "", postalCode: "", isDefault: "false",
   });
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -407,7 +595,7 @@ export function AddressFormSection({ id }: { id?: string }) {
           <Select label="Division" required value={v.division} options={["Dhaka", "Chattogram", "Khulna", "Rajshahi", "Barishal", "Sylhet", "Rangpur", "Mymensingh"].map((d) => ({ value: d, label: d }))} onChange={set("division")} />
           <Input label="District" required value={v.district} onChange={set("district")} />
           <Input label="Area / Upazila" optional value={v.area} onChange={set("area")} />
-          <Input label="Street address" required value={v.addressLine} onChange={set("addressLine")} />
+          <Input label="Street address" required value={v.lines} onChange={set("lines")} />
           <Input label="Postal code" optional value={v.postalCode} onChange={set("postalCode")} inputMode="numeric" />
           <Select label="Default address" value={v.isDefault} options={[{ value: "true", label: "Yes" }, { value: "false", label: "No" }]} onChange={set("isDefault")} />
           <Button type="submit" disabled={state.isLoading}>Save address</Button>
@@ -420,14 +608,17 @@ export function AddressFormSection({ id }: { id?: string }) {
 /* ---------- Preferences ---------- */
 export function PreferencesSection() {
   const q = useGetOneQuery({ path: "/account/preferences" });
-  const prefs = asObject((q.data as { data?: unknown } | undefined)?.data);
+  // GET /account/preferences returns an ARRAY of {channel, category, enabled}
+  // rows — there is no marketingOptIn key.
+  const prefs = asArray((q.data as { data?: unknown } | undefined)?.data);
   const [mutate, state] = useMutateMutation();
   const toast = useToast();
   const [marketing, setMarketing] = useState(false);
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    if (prefs && !ready) {
-      setMarketing(prefs.marketingOptIn === true);
+    if (prefs.length > 0 && !ready) {
+      const row = prefs.find((r) => str(r.category) === "marketing" && str(r.channel) === "EMAIL");
+      setMarketing(row?.enabled === true);
       setReady(true);
     }
   }, [prefs, ready]);
@@ -440,7 +631,7 @@ export function PreferencesSection() {
         onSubmit={async (e) => {
           e.preventDefault();
           try {
-            await mutate({ path: "/account/preferences", method: "PATCH", body: { marketingOptIn: marketing } }).unwrap();
+            await mutate({ path: "/account/preferences", method: "PATCH", body: { channel: "EMAIL", category: "marketing", enabled: marketing } }).unwrap();
             toast("Preferences saved", "success");
           } catch {
             toast("Could not save preferences.", "error");
@@ -460,6 +651,8 @@ export function PreferencesSection() {
 /* ---------- Notifications ---------- */
 export function NotificationsSection() {
   const q = useGetListQuery({ path: "/account/notifications" });
+  const [mutate, mut] = useMutateMutation();
+  const toast = useToast();
   const items = asArray((q.data as { data?: unknown } | undefined)?.data);
   return (
     <div>
@@ -475,6 +668,25 @@ export function NotificationsSection() {
               <strong>{str(n.title ?? n.type)}</strong>
               <p style={{ margin: "4px 0" }}>{str(n.body ?? n.message)}</p>
               <span style={{ fontSize: 13, color: "var(--secondary)" }}>{formatDhakaDate(str(n.createdAt, ""))}</span>
+              {n.readAt ? null : (
+                <div style={{ marginTop: 8 }}>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled={mut.isLoading}
+                    onClick={async () => {
+                      try {
+                        await mutate({ path: `/account/notifications/${str(n.id)}/read`, method: "POST", body: {} }).unwrap();
+                        void q.refetch();
+                      } catch {
+                        toast("Could not mark the notification read.", "error");
+                      }
+                    }}
+                  >
+                    Mark read
+                  </Button>
+                </div>
+              )}
             </li>
           ))}
         </ul>
@@ -486,6 +698,8 @@ export function NotificationsSection() {
 /* ---------- Wishlist ---------- */
 export function WishlistSection() {
   const q = useGetListQuery({ path: "/account/wishlist" });
+  const [mutate, mut] = useMutateMutation();
+  const toast = useToast();
   const items = asArray((q.data as { data?: unknown } | undefined)?.data);
   const products = items.map((i) => (asObject(i.product) ?? i) as unknown as Product);
   return (
@@ -497,7 +711,30 @@ export function WishlistSection() {
         <EmptyState title="Your wishlist is empty" body="Save devices you like from product pages." action={<a href="/products"><Button>Browse products</Button></a>} />
       ) : (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 16 }}>
-          {products.map((p) => <ProductCard key={p.id ?? p.slug} product={p} />)}
+          {products.map((p, i) => (
+            <div key={p.id ?? p.slug}>
+              <ProductCard product={p} />
+              <div style={{ marginTop: 8 }}>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={mut.isLoading}
+                  onClick={async () => {
+                    try {
+                      const listingId = str(items[i]?.listingId ?? p.id, "");
+                      await mutate({ path: `/account/wishlist/${listingId}`, method: "DELETE" }).unwrap();
+                      toast("Removed from wishlist", "success");
+                      void q.refetch();
+                    } catch {
+                      toast("Could not remove that item.", "error");
+                    }
+                  }}
+                >
+                  Remove from wishlist
+                </Button>
+              </div>
+            </div>
+          ))}
         </div>
       )}
     </div>
@@ -528,47 +765,31 @@ export function RecentlyViewedSection() {
 
 /* ---------- Privacy ---------- */
 export function PrivacySection() {
-  const toast = useToast();
-  const [mutate, state] = useMutateMutation();
   return (
     <div>
       <h1>Privacy</h1>
       <section style={{ marginBottom: 24 }}>
         <h2>Export my data</h2>
         <p>Request a copy of the personal data held about your account. Financial records are retained as required by law.</p>
-        <Button
-          variant="secondary"
-          disabled={state.isLoading}
-          onClick={async () => {
-            try {
-              await mutate({ path: "/account/privacy/export", method: "POST", body: {} }).unwrap();
-              toast("Export requested — you will be notified when it is ready", "success");
-            } catch {
-              toast("Export could not be requested.", "error");
-            }
-          }}
-        >
+        <Button variant="secondary" disabled title="Data export is not available yet — no backend endpoint exists for it.">
           Request data export
         </Button>
+        <p style={{ color: "var(--secondary)", fontSize: 14 }}>
+          Not available yet: there is no data-export endpoint, and the export
+          format and retention rules still need a decision before one is built.
+        </p>
       </section>
       <section>
         <h2>Delete my account</h2>
         <p>Deletion removes your profile and marketing data. Order, invoice and financial records are kept for the legally required retention period, anonymised where possible.</p>
-        <Button
-          variant="danger"
-          disabled={state.isLoading}
-          onClick={async () => {
-            if (!window.confirm("Delete your account? This cannot be undone. Orders already placed remain on record for legal retention.")) return;
-            try {
-              await mutate({ path: "/account/privacy/delete", method: "POST", body: { reason: "Customer requested deletion" } }).unwrap();
-              toast("Deletion request submitted", "success");
-            } catch {
-              toast("Deletion could not be requested.", "error");
-            }
-          }}
-        >
+        <Button variant="danger" disabled title="Account deletion is not available yet — no backend endpoint exists for it.">
           Request account deletion
         </Button>
+        <p style={{ color: "var(--secondary)", fontSize: 14 }}>
+          Not available yet: there is no account-deletion endpoint, and the
+          retention/anonymisation rules still need a decision before one is built.
+          Contact support if you need your account closed in the meantime.
+        </p>
       </section>
     </div>
   );

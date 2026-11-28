@@ -24,11 +24,25 @@ import { formatBDT, formatDhakaDate } from "@/lib/format";
 import type { ApiResponse } from "@/lib/types";
 
 export function hrefFrom(pattern: string, item: Record<string, unknown>): string {
-  return pattern
+  // Both placeholder spellings are accepted: `{id}` (the template contract)
+  // and `${id}` (easy to write by accident in a quoted string, where it is
+  // NOT a JS template literal — leaving the `$` in the URL used to send
+  // requests to /admin/.../$<uuid>/..., which the API answered with a 500).
+  let out = pattern
+    .replace(/\$\{id\}/g, str(item.id))
+    .replace(/\$\{slug\}/g, str(item.slug))
+    .replace(/\$\{provider\}/g, str(item.provider))
+    .replace(/\$\{number\}/g, str(item.number ?? item.id))
     .replace("{id}", str(item.id))
     .replace("{slug}", str(item.slug))
     .replace("{provider}", str(item.provider))
     .replace("{number}", str(item.number ?? item.id));
+  // Any other {field} placeholder is filled from the record (e.g. {jobName}
+  // on the job detail page's Retry action); unknown keys stay untouched.
+  out = out.replace(/\{([a-zA-Z0-9_]+)\}/g, (m, k: string) =>
+    item[k] !== undefined && item[k] !== null ? String(item[k]) : m,
+  );
+  return out;
 }
 
 export function asArray(data: unknown): Record<string, unknown>[] {
@@ -583,6 +597,68 @@ export function AdminListPage({
   );
 }
 
+/** One field of an admin form (AdminFormPage) or of an action's inline form
+ * (AdminAction.fields). `nullable` means a blank value is sent as `null`
+ * instead of being omitted — for backend fields declared `.nullable()`.
+ * `json` fields hold a JSON value (object/array) as editable text; `stringArray`
+ * fields are comma-separated in the UI and sent as a string array. */
+export interface AdminFormField {
+  name: string;
+  label: string;
+  type?: "text" | "number" | "textarea" | "select" | "json" | "boolean" | "password" | "stringArray";
+  options?: { value: string; label: string }[];
+  required?: boolean;
+  nullable?: boolean;
+  help?: string;
+  /** Pre-filled value for create forms (e.g. a JSON example). */
+  defaultValue?: string;
+}
+
+/** Serialise one loaded record value into the string a form field holds. */
+export function fieldValueToString(raw: unknown, type?: AdminFormField["type"]): string {
+  if (raw === null || raw === undefined) return "";
+  if (type === "json") return typeof raw === "string" ? raw : JSON.stringify(raw, null, 2);
+  if (type === "stringArray") return Array.isArray(raw) ? (raw as unknown[]).join(", ") : String(raw);
+  if (type === "boolean") return raw === true ? "true" : raw === false ? "false" : String(raw);
+  if (typeof raw === "object") return JSON.stringify(raw);
+  return String(raw);
+}
+
+/** Parse one form-field string back into the value the API expects.
+ * Returns `{ skip: true }` when the field is blank and optional (omit it —
+ * sending "" 422s on uuid/enum/number fields), `{ value: null }` when blank
+ * and nullable, or `{ value }` otherwise. Throws on invalid JSON/number. */
+export function fieldValueFromString(
+  f: AdminFormField,
+  raw: string | undefined,
+): { skip?: boolean; value?: unknown } {
+  const v = raw ?? "";
+  if (v.trim() === "") {
+    if (f.required) return { value: "" }; // caught by validate() before submit
+    return f.nullable ? { value: null } : { skip: true };
+  }
+  switch (f.type) {
+    case "number": {
+      const n = Number(v);
+      if (Number.isNaN(n)) throw new Error(`${f.label} must be a number.`);
+      return { value: n };
+    }
+    case "boolean":
+      return { value: v === "true" };
+    case "json": {
+      try {
+        return { value: JSON.parse(v) };
+      } catch {
+        throw new Error(`${f.label} is not valid JSON.`);
+      }
+    }
+    case "stringArray":
+      return { value: v.split(",").map((s) => s.trim()).filter(Boolean) };
+    default:
+      return { value: v };
+  }
+}
+
 export interface AdminAction {
   label: string;
   path: string;
@@ -590,6 +666,12 @@ export interface AdminAction {
   confirm?: string;
   reason?: boolean;
   danger?: boolean;
+  /** Extra payload the action needs beyond {reason, version} — rendered as a
+   * real form inside the confirm modal (an action needing more payload must
+   * never silently send only {reason, version}). */
+  fields?: AdminFormField[];
+  /** Static extra payload merged into the action body. */
+  body?: Record<string, unknown>;
 }
 
 /* ---------------- Admin detail ---------------- */
@@ -598,12 +680,20 @@ export function AdminDetailPage({
   endpoint,
   permission,
   actions,
+  editHref,
+  recordKey,
   children,
 }: {
   title: string;
   endpoint: string;
   permission: string;
   actions?: AdminAction[];
+  editHref?: string;
+  // Some GETs nest the record under a key (the inspection review endpoint
+  // returns { inspection, summary, latestApproval, canApprove }). Without
+  // this, hrefFrom({id}) resolves to "—" and every action POSTs to
+  // /admin/.../—/... (400), and the overview shows the wrapper's keys.
+  recordKey?: string;
   children?: (item: Record<string, unknown>) => ReactNode;
 }) {
   const query = useGetOneQuery({ path: endpoint });
@@ -611,7 +701,10 @@ export function AdminDetailPage({
   const toast = useToast();
   const [confirm, setConfirm] = useState<AdminAction | null>(null);
   const [reason, setReason] = useState("");
-  const item = asObject((query.data as ApiResponse<unknown> | undefined)?.data);
+  const [actionValues, setActionValues] = useState<Record<string, string>>({});
+  const [actionErrors, setActionErrors] = useState<Record<string, string>>({});
+  const raw = asObject((query.data as ApiResponse<unknown> | undefined)?.data);
+  const item = recordKey && raw ? asObject(raw[recordKey] ?? raw) : raw;
   const [tab, setTab] = useState("overview");
   return (
     <div>
@@ -676,16 +769,37 @@ export function AdminDetailPage({
               {children ? children(item) : null}
               {actions && actions.length > 0 ? (
                 <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+                  {editHref ? (
+                    <a href={editHref}>
+                      <Button variant="secondary">Edit</Button>
+                    </a>
+                  ) : null}
                   {actions.map((a) => (
                     <Button
                       key={a.label}
                       variant={a.danger ? "danger" : "secondary"}
                       disabled={mut.isLoading}
-                      onClick={() => (a.confirm ? setConfirm(a) : void runAction(a))}
+                      onClick={() => {
+                        setActionValues({});
+                        setActionErrors({});
+                        // Only open the confirm modal when the action needs input.
+                        // A plain action runs immediately — opening the modal as
+                        // well leaves a stale "Confirm action" dialog behind, and
+                        // clicking Confirm then runs the action a SECOND time
+                        // (409 on any state transition, e.g. Start inspection).
+                        if (!a.confirm && !a.reason && !(a.fields && a.fields.length > 0)) void runAction(a);
+                        else setConfirm(a);
+                      }}
                     >
                       {a.label}
                     </Button>
                   ))}
+                </div>
+              ) : editHref ? (
+                <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+                  <a href={editHref}>
+                    <Button variant="secondary">Edit</Button>
+                  </a>
                 </div>
               ) : null}
               {mut.isError ? (
@@ -716,6 +830,48 @@ export function AdminDetailPage({
               This action will be recorded in the audit log
               {confirm?.danger ? " and cannot be undone" : ""}.
             </p>
+            {confirm?.fields?.map((f) =>
+              f.type === "textarea" || f.type === "json" ? (
+                <Textarea
+                  key={f.name}
+                  label={f.label}
+                  help={f.help}
+                  required={f.required}
+                  error={actionErrors[f.name]}
+                  value={actionValues[f.name] ?? f.defaultValue ?? ""}
+                  onChange={(e) => setActionValues((v) => ({ ...v, [f.name]: e.target.value }))}
+                />
+              ) : f.type === "select" || f.type === "boolean" ? (
+                <Select
+                  key={f.name}
+                  label={f.label}
+                  help={f.help}
+                  required={f.required}
+                  error={actionErrors[f.name]}
+                  value={actionValues[f.name] ?? f.defaultValue ?? ""}
+                  options={
+                    f.type === "boolean"
+                      ? [
+                          { value: "true", label: "Yes" },
+                          { value: "false", label: "No" },
+                        ]
+                      : (f.options ?? [])
+                  }
+                  onChange={(e) => setActionValues((v) => ({ ...v, [f.name]: e.target.value }))}
+                />
+              ) : (
+                <Input
+                  key={f.name}
+                  label={f.label}
+                  help={f.help}
+                  required={f.required}
+                  error={actionErrors[f.name]}
+                  type={f.type === "number" ? "number" : "text"}
+                  value={actionValues[f.name] ?? f.defaultValue ?? ""}
+                  onChange={(e) => setActionValues((v) => ({ ...v, [f.name]: e.target.value }))}
+                />
+              ),
+            )}
             {confirm?.reason ? (
               <Textarea label="Reason (required)" value={reason} onChange={(e) => setReason(e.target.value)} required />
             ) : null}
@@ -728,9 +884,31 @@ export function AdminDetailPage({
                 disabled={confirm?.reason === true && !reason.trim()}
                 onClick={() => {
                   if (!confirm) return;
-                  void runAction(confirm, reason);
+                  const errs: Record<string, string> = {};
+                  for (const f of confirm.fields ?? []) {
+                    const val = actionValues[f.name] ?? f.defaultValue ?? "";
+                    if (f.required && !val.trim()) errs[f.name] = `${f.label} is required.`;
+                    if (f.type === "number" && val && Number.isNaN(Number(val)))
+                      errs[f.name] = `${f.label} must be a number.`;
+                    if (f.type === "json" && val.trim()) {
+                      try {
+                        JSON.parse(val);
+                      } catch {
+                        errs[f.name] = `${f.label} is not valid JSON.`;
+                      }
+                    }
+                  }
+                  if (Object.keys(errs).length) {
+                    setActionErrors(errs);
+                    return;
+                  }
+                  const action = confirm;
+                  const values = { ...actionValues };
                   setConfirm(null);
                   setReason("");
+                  setActionValues({});
+                  setActionErrors({});
+                  void runAction(action, reason, values);
                 }}
               >
                 Confirm
@@ -744,13 +922,22 @@ export function AdminDetailPage({
     </div>
   );
 
-  async function runAction(a: AdminAction, r?: string) {
+  async function runAction(a: AdminAction, r?: string, extra?: Record<string, string>) {
     try {
+      const body: Record<string, unknown> = { ...(a.body ?? {}) };
+      for (const f of a.fields ?? []) {
+        const raw = extra?.[f.name] ?? f.defaultValue ?? "";
+        const parsed = fieldValueFromString(f, raw);
+        if (!parsed.skip) body[f.name] = parsed.value;
+      }
+      if (r) body.reason = r;
+      const version = Number(item?.version ?? 0) || undefined;
+      if (version !== undefined) body.version = version;
       await mutate({
-        path: a.path,
+        path: hrefFrom(a.path, item ?? {}),
         method: a.method ?? "POST",
-        body: r ? { reason: r, version: Number(item?.version ?? 0) || undefined } : { version: Number(item?.version ?? 0) || undefined },
-        version: Number(item?.version ?? 0) || undefined,
+        body,
+        version,
       }).unwrap();
       toast("Action completed", "success");
       void query.refetch();
@@ -768,13 +955,25 @@ export function AdminFormPage({
   fields,
   isEdit,
   backHref,
+  initialValues,
+  notice,
+  redirectTo,
 }: {
   title: string;
   endpoint: string;
   permission: string;
-  fields: { name: string; label: string; type?: "text" | "number" | "textarea" | "select"; options?: { value: string; label: string }[]; required?: boolean; help?: string }[];
+  fields: AdminFormField[];
   isEdit?: boolean;
   backHref: string;
+  /** Exact URL to land on after a successful save. Defaults to
+   * backHref (+ the new record id for creates). Set it for sub-resource
+   * creates (bins, notes, results…) where backHref/id is not a real page. */
+  redirectTo?: string;
+  /** Seed values for a create form (e.g. "edit" that really creates a new
+   * version). When given, no record is loaded from `endpoint`. */
+  initialValues?: Record<string, string>;
+  /** Info line shown above the form (e.g. "only DRAFT records can be edited"). */
+  notice?: string;
 }) {
   const router = useRouter();
   const toast = useToast();
@@ -785,13 +984,24 @@ export function AdminFormPage({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [summary, setSummary] = useState<string | null>(null);
   const loaded = asObject((existing.data as ApiResponse<unknown> | undefined)?.data);
+  // Prefill source: CMS pages keep the editable body on the latest revision
+  // (GET /admin/pages/:id returns revisions:[{bodyHtml, version}], no
+  // top-level bodyHtml) — without this merge the body field prefills empty
+  // and a required bodyHtml blocks every page edit at validation.
+  const revisions = loaded && Array.isArray(loaded.revisions) ? (loaded.revisions as unknown[]) : [];
+  const prefillSource = loaded && revisions.length > 0 ? { ...loaded, ...asObject(revisions[0]) } : loaded;
+  useEffect(() => {
+    if (initialValues && Object.keys(values).length === 0) {
+      const v: Record<string, string> = {};
+      for (const f of fields) v[f.name] = initialValues[f.name] ?? f.defaultValue ?? "";
+      setValues(v);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialValues]);
   useEffect(() => {
     if (loaded && Object.keys(values).length === 0) {
       const v: Record<string, string> = {};
-      for (const f of fields) {
-        const raw = loaded[f.name];
-        v[f.name] = raw === null || raw === undefined ? "" : String(raw);
-      }
+      for (const f of fields) v[f.name] = fieldValueToString(prefillSource?.[f.name], f.type);
       setValues(v);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -807,9 +1017,17 @@ export function AdminFormPage({
   function validate(): boolean {
     const errs: Record<string, string> = {};
     for (const f of fields) {
-      if (f.required && !values[f.name]?.trim()) errs[f.name] = `${f.label} is required.`;
-      if (f.type === "number" && values[f.name] && Number.isNaN(Number(values[f.name])))
+      const val = values[f.name] ?? "";
+      if (f.required && !val.trim()) errs[f.name] = `${f.label} is required.`;
+      if (f.type === "number" && val && Number.isNaN(Number(val)))
         errs[f.name] = `${f.label} must be a number.`;
+      if (f.type === "json" && val.trim()) {
+        try {
+          JSON.parse(val);
+        } catch {
+          errs[f.name] = `${f.label} is not valid JSON.`;
+        }
+      }
     }
     setErrors(errs);
     setSummary(Object.keys(errs).length ? "Please fix the errors below before saving." : null);
@@ -820,9 +1038,16 @@ export function AdminFormPage({
     e.preventDefault();
     if (!validate()) return;
     try {
+      // Blank optional fields are OMITTED (never sent as "") — the backend
+      // 422s on "" for uuid/enum/number fields — and blank nullable fields
+      // are sent as null. The record version rides in the body on edits so
+      // versioned PATCH schemas (listings, purchase-order receive) validate.
       const body: Record<string, unknown> = {};
-      for (const f of fields)
-        body[f.name] = f.type === "number" ? Number(values[f.name]) : values[f.name];
+      for (const f of fields) {
+        const parsed = fieldValueFromString(f, values[f.name]);
+        if (!parsed.skip) body[f.name] = parsed.value;
+      }
+      if (isEdit && loaded?.version !== undefined) body.version = Number(loaded.version);
       const res = await mutate({
         path: endpoint,
         method: isEdit ? "PATCH" : "POST",
@@ -831,6 +1056,10 @@ export function AdminFormPage({
       }).unwrap();
       toast("Saved", "success");
       setDirty(false);
+      if (redirectTo) {
+        router.push(redirectTo);
+        return;
+      }
       const id = asObject(res.data)?.id;
       router.push(id ? `${backHref}/${String(id)}` : backHref);
     } catch (err) {
@@ -856,6 +1085,7 @@ export function AdminFormPage({
         Requires permission <code>{permission}</code>.
         {isEdit && loaded?.version !== undefined ? ` Version ${str(loaded.version)} — stale saves are rejected (409).` : ""}
       </p>
+      {notice ? <Alert tone="info">{notice}</Alert> : null}
       {isEdit && existing.isLoading ? (
         <LoadingSkeleton rows={5} />
       ) : isEdit && existing.isError ? (
@@ -869,28 +1099,36 @@ export function AdminFormPage({
           ) : null}
           {dirty ? <Alert tone="warning">You have unsaved changes.</Alert> : null}
           {fields.map((f) =>
-            f.type === "textarea" ? (
+            f.type === "textarea" || f.type === "json" ? (
               <Textarea
                 key={f.name}
                 label={f.label}
                 help={f.help}
                 required={f.required}
                 error={errors[f.name]}
-                value={values[f.name] ?? ""}
+                value={values[f.name] ?? f.defaultValue ?? ""}
                 onChange={(e) => {
                   setValues((v) => ({ ...v, [f.name]: e.target.value }));
                   setDirty(true);
                 }}
               />
-            ) : f.type === "select" ? (
+            ) : f.type === "select" || f.type === "boolean" ? (
               <Select
                 key={f.name}
                 label={f.label}
                 help={f.help}
                 required={f.required}
                 error={errors[f.name]}
-                value={values[f.name] ?? ""}
-                options={f.options ?? []}
+                value={values[f.name] ?? f.defaultValue ?? ""}
+                options={
+                  f.type === "boolean"
+                    ? [
+                        { value: "", label: "—" },
+                        { value: "true", label: "Yes" },
+                        { value: "false", label: "No" },
+                      ]
+                    : (f.options ?? [])
+                }
                 onChange={(e) => {
                   setValues((v) => ({ ...v, [f.name]: e.target.value }));
                   setDirty(true);
@@ -903,8 +1141,8 @@ export function AdminFormPage({
                 help={f.help}
                 required={f.required}
                 error={errors[f.name]}
-                type={f.type === "number" ? "number" : "text"}
-                value={values[f.name] ?? ""}
+                type={f.type === "number" ? "number" : f.type === "password" ? "password" : "text"}
+                value={values[f.name] ?? f.defaultValue ?? ""}
                 onChange={(e) => {
                   setValues((v) => ({ ...v, [f.name]: e.target.value }));
                   setDirty(true);

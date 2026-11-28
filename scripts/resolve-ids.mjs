@@ -29,7 +29,7 @@ const QUERIES = [
   ["auditLog", `"AuditLog"`], ["role", `"Role"`], ["warehouse", `"Warehouse"`],
   ["shippingZone", `"ShippingZone"`], ["blogPost", `"BlogPost"`], ["blogCategory", `"BlogCategory"`],
   ["faq", `"FAQ"`], ["banner", `"Banner"`], ["cmsPage", `"CMSPage"`], ["policyVersion", `"PolicyVersion"`],
-  ["codSettlement", `"CODSettlement"`], ["payment", `"Payment"`], ["paymentReconciliation", `"PaymentReconciliation"`],
+  ["codSettlement", `"CODSettlement"`], ["codCollection", `"CODCollection"`], ["payment", `"Payment"`], ["paymentReconciliation", `"PaymentReconciliation"`],
   ["deliveryException", `"DeliveryException"`], ["cancellation", `"CancellationRequest"`],
   ["packing", `"PackingRecord"`], ["picking", `"PickList"`], ["pickup", `"PickupRequest"`],
   ["part", `"Part"`], ["repair", `"RepairJob"`], ["serviceJob", `"ServiceJob"`],
@@ -57,6 +57,21 @@ sqlLines.push(`SELECT 'address|' || id FROM "Address" ORDER BY "createdAt" DESC 
 sqlLines.push(`SELECT 'banner|' || id FROM "Banner" ORDER BY "createdAt" DESC LIMIT 1;`);
 sqlLines.push(`SELECT 'bundleSlug|' || slug FROM "Bundle" ORDER BY "createdAt" DESC LIMIT 1;`);
 sqlLines.push(`SELECT 'orderPlaced|' || id FROM "Order" WHERE status='PLACED' ORDER BY "createdAt" DESC LIMIT 1;`);
+// C2 fixes (2026-11-29): account routes must resolve to records OWNED by the
+// seed buyer — the generic latest-row picks records other customers created
+// (flows-c2's crawl customer), and the account API 404s those for the seed
+// buyer. Picking/packing pages fetch /admin/shipments/:id, so they need the
+// SHIPMENT id, not the PickList/PackingRecord row id. The invoice page needs
+// an order that actually HAS an invoice (a cancelled order 404s).
+sqlLines.push(`SELECT 'order|' || o.id FROM "Order" o JOIN "User" u ON u.id = o."customerId" WHERE u.email='seed-buyer@secondboot.test' ORDER BY o."createdAt" DESC LIMIT 1;`);
+sqlLines.push(`SELECT 'orderPlacedBuyer|' || o.id FROM "Order" o JOIN "User" u ON u.id = o."customerId" WHERE u.email='seed-buyer@secondboot.test' AND o.status='PLACED' ORDER BY o."createdAt" DESC LIMIT 1;`);
+sqlLines.push(`SELECT 'address|' || a.id FROM "Address" a JOIN "User" u ON u.id = a."userId" WHERE u.email='seed-buyer@secondboot.test' ORDER BY a."createdAt" DESC LIMIT 1;`);
+sqlLines.push(`SELECT 'refund|' || r.id FROM "Refund" r JOIN "Payment" p ON p.id = r."paymentId" JOIN "Order" o ON o.id = p."orderId" JOIN "User" u ON u.id = o."customerId" WHERE u.email='seed-buyer@secondboot.test' ORDER BY r."createdAt" DESC LIMIT 1;`);
+sqlLines.push(`SELECT 'returnReq|' || rr.id FROM "ReturnRequest" rr JOIN "Order" o ON o.id = rr."orderId" JOIN "User" u ON u.id = o."customerId" WHERE u.email='seed-buyer@secondboot.test' ORDER BY rr."createdAt" DESC LIMIT 1;`);
+sqlLines.push(`SELECT 'ticket|' || t.id FROM "Ticket" t JOIN "User" u ON u.id = t."customerId" WHERE u.email='seed-buyer@secondboot.test' ORDER BY t."createdAt" DESC LIMIT 1;`);
+sqlLines.push(`SELECT 'invoiceOrder|' || i."orderId" FROM "Invoice" i JOIN "Order" o ON o.id = i."orderId" JOIN "User" u ON u.id = o."customerId" WHERE u.email='seed-buyer@secondboot.test' AND i.status='ISSUED' ORDER BY i."createdAt" DESC LIMIT 1;`);
+sqlLines.push(`SELECT 'picking|' || "shipmentId" FROM "PickList" ORDER BY "createdAt" DESC LIMIT 1;`);
+sqlLines.push(`SELECT 'packing|' || "shipmentId" FROM "PackingRecord" ORDER BY "createdAt" DESC LIMIT 1;`);
 // /tmp is world-traversable; the repo dir is not (postgres can't traverse it).
 const SQL_FILE = "/tmp/sb-resolve-ids.sql";
 fs.writeFileSync(SQL_FILE, sqlLines.join("\n"));
@@ -69,7 +84,9 @@ for (const line of rawIds.trim().split("\n").filter(Boolean)) {
 }
 const one = (sql) => null; // unused now — ids come from the batch query
 const all = (sql) => [];
-const API_BASE = process.env.SB_API_BASE ?? "http://localhost:4000";
+const API_BASE = process.env.SB_API_BASE ?? `http://localhost:${process.env.SB_BACKEND_PORT ?? "4001"}`;
+// C2: the old default :4000 is CommerceOS's port in this dev VM — the public
+// catalog calls hit the wrong backend and every public slug resolved null.
 const api = (p) => {
   try {
     const out = execSync(`curl -s ${API_BASE}/api/v1${p}`, { encoding: "utf8" });
@@ -104,8 +121,8 @@ const put = (route, value) => { R[route] = value ?? null; };
 // account
 put("/account/addresses/[id]/edit", ids.address);
 put("/account/orders/[id]", ids.order);
-put("/account/orders/[id]/cancel", ids.order);
-put("/account/orders/[id]/invoice", ids.order);
+put("/account/orders/[id]/cancel", ids.orderPlacedBuyer ?? ids.order); // a PLACED order renders the cancel form; a CANCELLED one shows an error state
+put("/account/orders/[id]/invoice", ids.invoiceOrder ?? ids.order); // must be an order that HAS an invoice
 put("/account/orders/[id]/tracking", ids.order);
 put("/account/refunds/[id]", ids.refund);
 put("/account/returns/[id]", ids.returnReq);
@@ -124,6 +141,12 @@ put("/admin/categories/[id]", ids.category);
 put("/admin/categories/[id]/attributes", ids.category);
 put("/admin/categories/[id]/edit", ids.category);
 put("/admin/cms/banners/[id]", ids.banner);
+put("/admin/cms/banners/[id]/edit", ids.banner);
+put("/admin/cms/blog/[id]/edit", ids.blogPost);
+put("/admin/cms/pages/[id]/edit", ids.cmsPage);
+put("/admin/cod/collections/[id]", ids.codCollection);
+put("/admin/coupons/[id]/edit", ids.coupon);
+put("/admin/settings/shipping-zones/[id]/rates/new", ids.shippingZone);
 put("/admin/cms/blog/[id]", ids.blogPost);
 put("/admin/cms/pages/[id]", ids.cmsPage);
 put("/admin/cms/pages/[id]/preview", ids.cmsPage);
@@ -136,7 +159,7 @@ put("/admin/customers/[id]", ids.customerUser);
 put("/admin/customers/[id]/claims", ids.customerUser);
 put("/admin/customers/[id]/notes", ids.customerUser);
 put("/admin/customers/[id]/orders", ids.customerUser);
-put("/admin/delivery-exceptions/[id]", ids.deliveryException);
+put("/admin/delivery-exceptions/[id]", ids.shipment); // parent id: page fetches /admin/shipments/:id
 put("/admin/finance/credit-notes/[id]", ids.creditNote);
 put("/admin/finance/expenses/[id]", ids.expense);
 put("/admin/finance/invoices/[id]", ids.invoice);
@@ -174,7 +197,7 @@ put("/admin/packing/[id]", ids.packing);
 put("/admin/parts/[id]", ids.part);
 put("/admin/parts/[id]/edit", ids.part);
 put("/admin/picking/[id]", ids.picking);
-put("/admin/pickups/[id]", ids.pickup);
+put("/admin/pickups/[id]", ids.returnReq); // parent id: page fetches /admin/returns/:id
 put("/admin/products/[id]", ids.model);
 put("/admin/products/[id]/attributes", ids.model);
 put("/admin/products/[id]/edit", ids.model);

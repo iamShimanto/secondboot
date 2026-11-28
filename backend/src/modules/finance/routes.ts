@@ -11,6 +11,7 @@ import {
   closePeriod,
   decideExpense,
   exportJobFilePath,
+  getExpense,
   getInvoice,
   issueInvoice,
   listCreditNotes,
@@ -76,6 +77,10 @@ financeRouter.get("/admin/expenses", requireAuth, requirePermission("finance.rea
   const { limit, offset } = pagination(req);
   const { rows, total } = await listExpenses(limit, offset);
   res.json({ data: rows, meta: pageMeta(total, limit, offset) });
+}));
+
+financeRouter.get("/admin/expenses/:id", requireAuth, requirePermission("finance.read"), asyncHandler(async (req, res) => {
+  res.json({ data: await getExpense(req.params.id as string) });
 }));
 
 financeRouter.post("/admin/expenses", requireAuth, requirePermission("finance.create"), asyncHandler(async (req, res) => {

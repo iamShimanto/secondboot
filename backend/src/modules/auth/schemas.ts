@@ -29,6 +29,18 @@ export const resetPasswordSchema = z.object({
   password: z.string().min(8, "Password must be at least 8 characters").max(128),
 });
 
+// POST /auth/change-password (mutation audit, Phase C): a signed-in user proves
+// the current password and sets a new one. No backend route existed before;
+// the /account/security form already posts here.
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Current password is required"),
+    newPassword: z.string().min(8, "Password must be at least 8 characters").max(128),
+  })
+  .refine((v) => v.currentPassword !== v.newPassword, {
+    message: "New password must be different from the current password",
+  });
+
 export const mfaConfirmSchema = z.object({
   code: z.string().trim().min(6, "Enter the 6-digit code from your authenticator app").max(8),
 });
@@ -43,3 +55,4 @@ export const recoveryCodeSchema = z.object({
 
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;

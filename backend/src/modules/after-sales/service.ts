@@ -544,6 +544,35 @@ export async function getAdminWarrantyClaim(claimId: string) {
   return serializeClaim(claim);
 }
 
+/** A service job by its own id, with the claim / return it belongs to.
+ * The /admin/service-jobs/:id page needs this: its Diagnose / Complete
+ * actions address the JOB id, so the detail view must load by the same id
+ * (it previously loaded /admin/warranty-claims/:id and 404d for any job). */
+export async function getServiceJob(jobId: string) {
+  const job = await prisma.serviceJob.findUnique({
+    where: { id: jobId },
+    include: { claim: { select: { id: true, status: true, issue: true } } },
+  });
+  if (!job) throw notFound("Service job not found");
+  // returnId has no Prisma relation on ServiceJob — load the return separately.
+  const ret = job.returnId
+    ? await prisma.returnRequest.findUnique({ where: { id: job.returnId }, select: { id: true, status: true } })
+    : null;
+  return {
+    id: job.id,
+    claimId: job.claimId,
+    returnId: job.returnId,
+    status: job.status,
+    diagnosis: job.diagnosis,
+    resolution: job.resolution,
+    assignedToId: job.assignedToId,
+    createdAt: job.createdAt,
+    updatedAt: job.updatedAt,
+    claim: job.claim,
+    return: ret,
+  };
+}
+
 async function transitionClaim(
   req: Request,
   claimId: string,

@@ -10,12 +10,20 @@ import {
   createPage,
   createPolicyVersion,
   createRedirect,
+  getAdminPage,
+  getBanner,
+  getBlog,
+  getBlogCategory,
+  getFaq,
   getHomepage,
   getLatestPolicy,
   getNavigation,
+  getNotificationTemplate,
+  getPolicyVersion,
   getPublishedBlog,
   getPublishedFaq,
   getPublishedPage,
+  getRedirect,
   listBanners,
   listBlogCategories,
   listPublishedPages,
@@ -103,6 +111,10 @@ cmsRouter.get("/admin/pages", requireAuth, requirePermission("content.read"), as
   res.json({ data: rows, meta: pageMeta(total, limit, offset) });
 }));
 
+cmsRouter.get("/admin/pages/:id", requireAuth, requirePermission("content.read"), asyncHandler(async (req, res) => {
+  res.json({ data: await getAdminPage(req.params.id as string) });
+}));
+
 cmsRouter.post("/admin/pages", requireAuth, requirePermission("content.create"), asyncHandler(async (req, res) => {
   const body = pageSchema.parse(req.body);
   res.status(201).json({ data: await createPage(body, req.userId as string, req.requestId) });
@@ -122,6 +134,10 @@ cmsRouter.get("/admin/banners", requireAuth, requirePermission("content.read"), 
   const { limit, offset } = pagination(req);
   const { rows, total } = await listBanners(limit, offset);
   res.json({ data: rows, meta: pageMeta(total, limit, offset) });
+}));
+
+cmsRouter.get("/admin/banners/:id", requireAuth, requirePermission("content.read"), asyncHandler(async (req, res) => {
+  res.json({ data: await getBanner(req.params.id as string) });
 }));
 
 cmsRouter.post("/admin/banners", requireAuth, requirePermission("content.create"), asyncHandler(async (req, res) => {
@@ -149,6 +165,10 @@ cmsRouter.get("/admin/faqs", requireAuth, requirePermission("content.read"), asy
   res.json({ data: rows, meta: pageMeta(total, limit, offset) });
 }));
 
+cmsRouter.get("/admin/faqs/:id", requireAuth, requirePermission("content.read"), asyncHandler(async (req, res) => {
+  res.json({ data: await getFaq(req.params.id as string) });
+}));
+
 cmsRouter.post("/admin/faqs", requireAuth, requirePermission("content.create"), asyncHandler(async (req, res) => {
   const body = faqSchema.parse(req.body);
   res.status(201).json({ data: await createFaq(body, req.userId as string, req.requestId) });
@@ -164,6 +184,10 @@ cmsRouter.get("/admin/blog-categories", requireAuth, requirePermission("content.
   res.json({ data: await listBlogCategories() });
 }));
 
+cmsRouter.get("/admin/blog-categories/:id", requireAuth, requirePermission("content.read"), asyncHandler(async (req, res) => {
+  res.json({ data: await getBlogCategory(req.params.id as string) });
+}));
+
 cmsRouter.post("/admin/blog-categories", requireAuth, requirePermission("content.create"), asyncHandler(async (req, res) => {
   const body = blogCategorySchema.parse(req.body);
   res.status(201).json({ data: await createBlogCategory(body, req.userId as string, req.requestId) });
@@ -173,6 +197,10 @@ cmsRouter.get("/admin/blogs", requireAuth, requirePermission("content.read"), as
   const { limit, offset } = pagination(req);
   const { rows, total } = await listBlogsAdmin(limit, offset);
   res.json({ data: rows, meta: pageMeta(total, limit, offset) });
+}));
+
+cmsRouter.get("/admin/blogs/:id", requireAuth, requirePermission("content.read"), asyncHandler(async (req, res) => {
+  res.json({ data: await getBlog(req.params.id as string) });
 }));
 
 cmsRouter.post("/admin/blogs", requireAuth, requirePermission("content.create"), asyncHandler(async (req, res) => {
@@ -196,6 +224,10 @@ cmsRouter.get("/admin/policy-versions", requireAuth, requirePermission("content.
   res.json({ data: rows, meta: pageMeta(total, limit, offset) });
 }));
 
+cmsRouter.get("/admin/policy-versions/:id", requireAuth, requirePermission("content.read"), asyncHandler(async (req, res) => {
+  res.json({ data: await getPolicyVersion(req.params.id as string) });
+}));
+
 cmsRouter.post("/admin/policy-versions", requireAuth, requirePermission("content.create"), asyncHandler(async (req, res) => {
   const body = policyVersionSchema.parse(req.body);
   res.status(201).json({ data: await createPolicyVersion(body, req.userId as string, req.requestId) });
@@ -214,6 +246,10 @@ cmsRouter.get("/admin/redirects", requireAuth, requirePermission("content.read")
   res.json({ data: await listRedirects() });
 }));
 
+cmsRouter.get("/admin/redirects/:id", requireAuth, requirePermission("content.read"), asyncHandler(async (req, res) => {
+  res.json({ data: await getRedirect(req.params.id as string) });
+}));
+
 cmsRouter.post("/admin/redirects", requireAuth, requirePermission("content.create"), asyncHandler(async (req, res) => {
   const body = redirectSchema.parse(req.body);
   res.status(201).json({ data: await createRedirect(body, req.userId as string, req.requestId) });
@@ -223,6 +259,10 @@ cmsRouter.get("/admin/notification-templates", requireAuth, requirePermission("c
   const { limit, offset } = pagination(req);
   const { rows, total } = await listNotificationTemplates(limit, offset);
   res.json({ data: rows, meta: pageMeta(total, limit, offset) });
+}));
+
+cmsRouter.get("/admin/notification-templates/:id", requireAuth, requirePermission("content.read"), asyncHandler(async (req, res) => {
+  res.json({ data: await getNotificationTemplate(req.params.id as string) });
 }));
 
 cmsRouter.post("/admin/notification-templates", requireAuth, requirePermission("content.create"), asyncHandler(async (req, res) => {

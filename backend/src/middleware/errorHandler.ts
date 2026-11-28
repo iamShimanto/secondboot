@@ -26,6 +26,15 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
     res.status(404).json({ error: { code: "NOT_FOUND", message: "Record not found", requestId } });
     return;
   }
+  // Prisma throws PrismaClientValidationError for malformed arguments — most
+  // commonly a non-UUID :id (e.g. a UI path that interpolated `$<uuid>`).
+  // That is a client error (400), never a 500: the id simply matches nothing.
+  // The same bad input can also surface as a known request error P2007
+  // ("Invalid input value: invalid input syntax for type uuid").
+  if (e?.name === "PrismaClientValidationError" || e?.code === "P2007") {
+    res.status(400).json({ error: { code: "VALIDATION", message: "Invalid identifier", requestId } });
+    return;
+  }
   if (e?.status === 409 && e?.code === "INVALID_TRANSITION") {
     res.status(409).json({ error: { code: "INVALID_TRANSITION", message: e.message, requestId } });
     return;

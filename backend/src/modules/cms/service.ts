@@ -115,6 +115,14 @@ export async function listPages(limit: number, offset: number) {
   return { rows, total };
 }
 
+// Admin single-read (Bug H pattern): the edit form GETs the same endpoint it
+// PATCHes, so every PATCHable CMS resource needs its :id read.
+export async function getAdminPage(id: string) {
+  const page = await prisma.cMSPage.findUnique({ where: { id }, include: { revisions: { orderBy: { version: "desc" }, take: 1 } } });
+  if (!page) throw notFound("Page not found");
+  return page;
+}
+
 export async function createPage(input: PageInput, actorId: string, requestId: string) {
   const existing = await prisma.cMSPage.findUnique({ where: { slug: input.slug } });
   if (existing) throw conflict(`Page slug ${input.slug} already exists`);
@@ -166,6 +174,12 @@ export async function listBanners(limit: number, offset: number) {
     prisma.banner.count(),
   ]);
   return { rows, total };
+}
+
+export async function getBanner(id: string) {
+  const banner = await prisma.banner.findUnique({ where: { id } });
+  if (!banner) throw notFound("Banner not found");
+  return banner;
 }
 
 export async function createBanner(input: BannerInput, actorId: string, requestId: string) {
@@ -222,6 +236,12 @@ export async function listFaqsAdmin(limit: number, offset: number) {
   return { rows, total };
 }
 
+export async function getFaq(id: string) {
+  const faq = await prisma.fAQ.findUnique({ where: { id } });
+  if (!faq) throw notFound("FAQ not found");
+  return faq;
+}
+
 export async function createFaq(input: FaqInput, actorId: string, requestId: string) {
   const created = await prisma.fAQ.create({ data: { question: input.question, answer: input.answer, category: input.category, sortOrder: input.sortOrder ?? 0, status: input.status ?? "PUBLISHED" } });
   await auditLog({ actorId, action: "faq.create", entityType: "FAQ", entityId: created.id, diff: { question: input.question }, requestId });
@@ -242,6 +262,12 @@ export async function listBlogCategories() {
   return prisma.blogCategory.findMany({ orderBy: { name: "asc" } });
 }
 
+export async function getBlogCategory(id: string) {
+  const category = await prisma.blogCategory.findUnique({ where: { id } });
+  if (!category) throw notFound("Blog category not found");
+  return category;
+}
+
 export async function createBlogCategory(input: BlogCategoryInput, actorId: string, requestId: string) {
   const existing = await prisma.blogCategory.findUnique({ where: { slug: input.slug } });
   if (existing) throw conflict(`Blog category slug ${input.slug} already exists`);
@@ -256,6 +282,12 @@ export async function listBlogsAdmin(limit: number, offset: number) {
     prisma.blogPost.count(),
   ]);
   return { rows, total };
+}
+
+export async function getBlog(id: string) {
+  const post = await prisma.blogPost.findUnique({ where: { id }, include: { category: { select: { id: true, slug: true, name: true } } } });
+  if (!post) throw notFound("Blog post not found");
+  return post;
 }
 
 export async function createBlog(input: BlogInput, actorId: string, requestId: string) {
@@ -310,6 +342,12 @@ export async function listPolicyVersions(limit: number, offset: number) {
   return { rows, total };
 }
 
+export async function getPolicyVersion(id: string) {
+  const version = await prisma.policyVersion.findUnique({ where: { id } });
+  if (!version) throw notFound("Policy version not found");
+  return version;
+}
+
 export async function createPolicyVersion(input: PolicyVersionInput, actorId: string, requestId: string) {
   const latest = await prisma.policyVersion.findFirst({ where: { type: input.type }, orderBy: { version: "desc" } });
   const version = (latest?.version ?? 0) + 1;
@@ -346,12 +384,24 @@ export async function listRedirects() {
   return prisma.slugRedirect.findMany({ orderBy: { createdAt: "desc" } });
 }
 
+export async function getRedirect(id: string) {
+  const redirect = await prisma.slugRedirect.findUnique({ where: { id } });
+  if (!redirect) throw notFound("Redirect not found");
+  return redirect;
+}
+
 export async function listNotificationTemplates(limit: number, offset: number) {
   const [rows, total] = await Promise.all([
     prisma.notificationTemplate.findMany({ orderBy: { key: "asc" }, take: limit, skip: offset }),
     prisma.notificationTemplate.count(),
   ]);
   return { rows, total };
+}
+
+export async function getNotificationTemplate(id: string) {
+  const template = await prisma.notificationTemplate.findUnique({ where: { id } });
+  if (!template) throw notFound("Notification template not found");
+  return template;
 }
 
 export async function createNotificationTemplate(input: NotificationTemplateInput, actorId: string, requestId: string) {

@@ -1,0 +1,66 @@
+stopped
+backend pid 21926 port 4001 frontend pid 21927
+{"status":"ready","checks":{"db":"ok","redis":"ok"}}
+in-page /admin/models status: 200
+saved state-owner.json (VERIFIED)
+R8B_EXIT=0
+stopped
+backend pid 22774 port 4001 frontend pid 22775
+{"status":"ready","checks":{"db":"ok","redis":"ok"}}
+in-page /admin/models status: 401
+NOT SAVING - session is not MFA-verified admin
+R9_EXIT=0
+== .verify-manual/mutation-r8b.log ==
+11
+FAIL  promotions/[id]/edit (title)  Error: page.evaluate: TypeError: Failed to fetch
+FAIL  cms/banners/[id]/edit  Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3210/admin/cms/banners/d68a039c-89cb-4abc-916e-989cd014a5d7/edit
+FAIL  cms/blog/[id]/edit  Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3210/admin/cms/blog/454d0b72-e451-4433-b1b8-381e44cf0de5/edit
+FAIL  cms/pages/[id]/edit  Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3210/admin/cms/pages/2c00075d-13bd-4aba-bdb8-d563384d5e9f/edit
+FAIL  staff/[id]/edit (fullName)  Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3210/admin/staff/edb838be-5d60-4df9-aef1-785173f8b50c/edit
+FAIL  inventory/units/[id]/edit (internalCode)  Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3210/admin/inventory/units/409df746-8bb9-4476-b3a4-19afeaa92ed8/edit
+FAIL  mutation-flows runner  Error: page.evaluate: SecurityError: Failed to read the 'cookie' property from 'Document': Access is denied for this document.
+FAIL promotions/[id]/edit (title) — Error: page.evaluate: TypeError: Failed to fetch
+FAIL cms/banners/[id]/edit — Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3210/admin/cms/banners/d68a039c-89cb-4abc-916e-989cd014a5d7/edit
+FAIL cms/blog/[id]/edit — Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3210/admin/cms/blog/454d0b72-e451-4433-b1b8-381e44cf0de5/edit
+FAIL cms/pages/[id]/edit — Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3210/admin/cms/pages/2c00075d-13bd-4aba-bdb8-d563384d5e9f/edit
+FAIL staff/[id]/edit (fullName) — Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3210/admin/staff/edb838be-5d60-4df9-aef1-785173f8b50c/edit
+FAIL inventory/units/[id]/edit (internalCode) — Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3210/admin/inventory/units/409df746-8bb9-4476-b3a4-19afeaa92ed8/edit
+FAIL mutation-flows runner — Error: page.evaluate: SecurityError: Failed to read the 'cookie' property from 'Document': Access is denied for this document.
+== .verify-manual/mutation-r9.log ==
+29
+FAIL  inspections/[id]/review Approve (grade A)  Error: button "Approve inspection (QC)" not found
+FAIL  repairs/[id]/review Approve (estimateMinor)  Error: button "Approve repair" not found
+FAIL  repairs/[id]/review Start  Error: button "Start repair" not found
+FAIL  repairs/[id]/parts (add part)  Error: no redirect/toast; url=http://localhost:3210/admin/repairs/7ed7721a-323b-4e66-878b-e844f4b4b980/parts; text=Skip to main content | SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Attributes | Conditions | Varia
+FAIL  inventory/units/[id] Change status (repair unit RECEIVED->INSPECTION)  Error: button "Change status" not found
+FAIL  repairs/[id]/review Complete  Error: error toast shown; text=Skip to main content | SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Attributes | Conditions | Variants | Bundles | Compatibility |  | INVENTORY |  | Inventory | Units | B
+FAIL  repairs/[id]/review Close  Error: button "Close repair" not found
+FAIL  delivery-exceptions/[id] Report exception  Error: button "Report exception" not found
+FAIL  inventory/units/[id] Change status (RECEIVED->INSPECTION)  Error: button "Change status" not found
+FAIL  inventory/adjustments/[id] Approve  Error: button "Approve adjustment" not found
+FAIL  inventory/counts/[id] Approve  Error: error toast shown; text=Skip to main content | SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Attributes | Conditions | Variants | Bundles | Compatibility |  | INVENTORY |  | Inventory | Units | B
+FAIL  inventory/transfers/[id] Receive  Error: button "Receive transfer" not found
+FAIL  promotions/[id] Activate  Error: button "Activate promotion" not found
+FAIL  promotions/[id] Deactivate  Error: button "Deactivate promotion" not found
+FAIL  finance/expenses/[id] Approve  Error: button "Approve expense" not found
+FAIL  finance/payments/[id] Reconcile  Error: verify mismatch: [{"id":"d1fbb32a-d34d-416d-9734-83b801e53698","actorId":"ede04eda-4a46-4526-88d6-26431e135713","action":"payments.reconcile","entityType":"Payment","entityId":"400b9de2-b130-4012-b5fc-7666f50be3c7","redactedDiff":{"provi
+FAIL  integrations/[provider] Test connection  provider=courier; toast=see text; Skip to main content | SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Attributes | Conditions | 
+FAIL  cod/settlements/new (period window)  Error: no redirect/toast; url=http://localhost:3210/admin/cod/settlements/new; text=Skip to main content | SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Attributes | Conditions | Variants | Bundles | Compatibility |
+FAIL inspections/[id]/review Approve (grade A) — Error: button "Approve inspection (QC)" not found
+FAIL repairs/[id]/review Approve (estimateMinor) — Error: button "Approve repair" not found
+FAIL repairs/[id]/review Start — Error: button "Start repair" not found
+FAIL repairs/[id]/parts (add part) — Error: no redirect/toast; url=http://localhost:3210/admin/repairs/7ed7721a-323b-4e66-878b-e844f4b4b980/parts; text=Skip to main content | SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Attributes | Conditions | Varia
+FAIL inventory/units/[id] Change status (repair unit RECEIVED->INSPECTION) — Error: button "Change status" not found
+FAIL repairs/[id]/review Complete — Error: error toast shown; text=Skip to main content | SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Attributes | Conditions | Variants | Bundles | Compatibility |  | INVENTORY |  | Inventory | Units | B
+FAIL repairs/[id]/review Close — Error: button "Close repair" not found
+FAIL delivery-exceptions/[id] Report exception — Error: button "Report exception" not found
+FAIL inventory/units/[id] Change status (RECEIVED->INSPECTION) — Error: button "Change status" not found
+FAIL inventory/adjustments/[id] Approve — Error: button "Approve adjustment" not found
+FAIL inventory/counts/[id] Approve — Error: error toast shown; text=Skip to main content | SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Attributes | Conditions | Variants | Bundles | Compatibility |  | INVENTORY |  | Inventory | Units | B
+FAIL inventory/transfers/[id] Receive — Error: button "Receive transfer" not found
+FAIL promotions/[id] Activate — Error: button "Activate promotion" not found
+FAIL promotions/[id] Deactivate — Error: button "Deactivate promotion" not found
+FAIL finance/expenses/[id] Approve — Error: button "Approve expense" not found
+FAIL finance/payments/[id] Reconcile — Error: verify mismatch: [{"id":"d1fbb32a-d34d-416d-9734-83b801e53698","actorId":"ede04eda-4a46-4526-88d6-26431e135713","action":"payments.reconcile","entityType":"Payment","entityId":"400b9de2-b130-4012-b5fc-7666f50be3c7","redactedDiff":{"provi
+FAIL integrations/[provider] Test connection — provider=courier; toast=see text; Skip to main content | SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Attributes | Conditions | 
+FAIL cod/settlements/new (period window) — Error: no redirect/toast; url=http://localhost:3210/admin/cod/settlements/new; text=Skip to main content | SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Attributes | Conditions | Variants | Bundles | Compatibility |

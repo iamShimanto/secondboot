@@ -1,0 +1,678 @@
+{
+  "run": "mutation-audit-2026-11-28",
+  "at": "2026-11-28T14:46:17.274Z",
+  "results": [
+    {
+      "name": "attributes/new (TEXT enum)",
+      "ok": false,
+      "detail": "Error: no redirect/toast; url=http://localhost:3210/admin/attributes/new; text=Skip to main content | SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Attributes | Conditions | Variants | Bundles | Compatibility |  | I",
+      "at": "2026-11-28T14:35:55.159Z"
+    },
+    {
+      "name": "brands/new",
+      "ok": true,
+      "detail": "id=395f75b0-6dc5-4ab2-a2cf-133122b5b242",
+      "at": "2026-11-28T14:35:59.173Z"
+    },
+    {
+      "name": "categories/new (no parent)",
+      "ok": true,
+      "detail": "id=bb031b3d-cc8f-4914-a7ad-1ec7084e351e",
+      "at": "2026-11-28T14:36:03.553Z"
+    },
+    {
+      "name": "variants/new (modelId+name)",
+      "ok": true,
+      "detail": "id=0cad96bc-d09b-48b5-a1fc-120ba16b67f3",
+      "at": "2026-11-28T14:36:08.009Z"
+    },
+    {
+      "name": "listings/new (title required)",
+      "ok": false,
+      "detail": "Error: no redirect/toast; url=http://localhost:3210/admin/listings/new; text=Skip to main content | SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Attributes | Conditions | Variants | Bundles | Compatibility |  | INV",
+      "at": "2026-11-28T14:36:12.018Z"
+    },
+    {
+      "name": "parts/new (unitCost, no reorderPoint)",
+      "ok": true,
+      "detail": "id=93094e27-aa91-466a-986b-f8e6d17e6d00",
+      "at": "2026-11-28T14:36:18.870Z"
+    },
+    {
+      "name": "coupons/new (PERCENT + usageLimit)",
+      "ok": true,
+      "detail": "id=80cbace8-549d-4b8a-8f0b-1a768aff4d57",
+      "at": "2026-11-28T14:36:24.671Z"
+    },
+    {
+      "name": "promotions/new (title + PERCENT)",
+      "ok": true,
+      "detail": "id=0aeddc8b-75dd-403f-852f-6b0cd3cc4e26",
+      "at": "2026-11-28T14:36:30.679Z"
+    },
+    {
+      "name": "staff/new (password + roleNames)",
+      "ok": false,
+      "detail": "Error: verify mismatch: {\"id\":\"414eab05-2807-4d7d-8915-1b9ee25f16f7\",\"email\":\"audit-staff-548428@secondboot.test\",\"phone\":null,\"status\":\"ACTIVE\",\"verifiedAt\":null,\"createdAt\":\"2026-11-28T14:36:35.163Z\",\"staffProfile\":{\"id\":\"6649e80f-20d6-47ca-9",
+      "at": "2026-11-28T14:36:36.392Z"
+    },
+    {
+      "name": "roles/new (permissionKeys)",
+      "ok": true,
+      "detail": "id=fdbf4d47-fffa-4555-b98a-e5b90be00398",
+      "at": "2026-11-28T14:36:40.980Z"
+    },
+    {
+      "name": "finance/expenses/new (category + amountMinor)",
+      "ok": true,
+      "detail": "id=f5ab9bea-3470-4348-8e97-7c6202d7b2a6",
+      "at": "2026-11-28T14:36:46.065Z"
+    },
+    {
+      "name": "finance/accounts/new",
+      "ok": true,
+      "detail": "id=dfcd2a82-4595-4d5f-af93-c0dafba3b9fb",
+      "at": "2026-11-28T14:36:51.059Z"
+    },
+    {
+      "name": "finance/journals/new (lines JSON)",
+      "ok": true,
+      "detail": "id=be2eb90b-ac5b-4e5d-a272-c92f94d989dc",
+      "at": "2026-11-28T14:36:57.578Z"
+    },
+    {
+      "name": "finance/credit-notes/new",
+      "ok": true,
+      "detail": "id=a9df7703-3472-4763-b0c8-c0d881e38094",
+      "at": "2026-11-28T14:37:03.556Z"
+    },
+    {
+      "name": "finance/periods/new",
+      "ok": true,
+      "detail": "id=23818cba-1da4-4c1a-bebe-f728aabbbcaa",
+      "at": "2026-11-28T14:37:12.365Z"
+    },
+    {
+      "name": "reports/exports/new",
+      "ok": true,
+      "detail": "id=2b1e8ab0-8a77-4fa9-9c14-8d84812a6dae",
+      "at": "2026-11-28T14:37:22.374Z"
+    },
+    {
+      "name": "cms/faqs/new",
+      "ok": true,
+      "detail": "id=736feda0-7bfe-4e6d-adf7-65a8d0b2dce4",
+      "at": "2026-11-28T14:37:32.558Z"
+    },
+    {
+      "name": "cms/blog/categories/new",
+      "ok": true,
+      "detail": "id=755cc74d-5532-4b6f-97a0-2f2b5ae67201",
+      "at": "2026-11-28T14:37:40.081Z"
+    },
+    {
+      "name": "cms/blog/new (slug + title)",
+      "ok": true,
+      "detail": "id=49053e0a-7006-498b-8c18-2f1ecaf243d9",
+      "at": "2026-11-28T14:37:50.442Z"
+    },
+    {
+      "name": "cms/pages/new (slug + title + bodyHtml)",
+      "ok": true,
+      "detail": "id=0678610a-3e50-48e8-bc9b-99d17947cc18",
+      "at": "2026-11-28T14:37:58.451Z"
+    },
+    {
+      "name": "cms/banners/new (title + imageKey)",
+      "ok": true,
+      "detail": "id=97cd659f-8148-4904-b975-cc71b5a6554b",
+      "at": "2026-11-28T14:38:08.153Z"
+    },
+    {
+      "name": "cms/policies/new (type + bodyHtml)",
+      "ok": true,
+      "detail": "id=477a9662-cbc0-4b90-9b3b-4916cb2ad1c3",
+      "at": "2026-11-28T14:38:15.467Z"
+    },
+    {
+      "name": "marketing/seo/new",
+      "ok": true,
+      "detail": "id=ffd73351-846b-4c58-83f9-3a9528589ea8",
+      "at": "2026-11-28T14:38:22.846Z"
+    },
+    {
+      "name": "marketing/redirects/new",
+      "ok": true,
+      "detail": "id=7abcb06e-62b9-4f5b-8b99-a91f02a6483c",
+      "at": "2026-11-28T14:38:31.973Z"
+    },
+    {
+      "name": "marketing/notifications/new",
+      "ok": true,
+      "detail": "id=48131b2a-65b4-4a6f-ab5b-20d9e163048e",
+      "at": "2026-11-28T14:38:39.356Z"
+    },
+    {
+      "name": "settings/shipping-zones/new",
+      "ok": false,
+      "detail": "Error: verify GET /admin/shipping-zones/60274161-4d79-4412-ad2e-1a475c9064b6 -> 404 {\"code\":\"NOT_FOUND\",\"message\":\"Route not found: GET /api/v1/admin/shipping-zones/60274161-4d79-4412-ad2e-1a475c9064b6\",\"requestId\":\"ae85dcff-5cc1-4f37-a099-6e0b",
+      "at": "2026-11-28T14:38:49.876Z"
+    },
+    {
+      "name": "suppliers/new (terms JSON)",
+      "ok": true,
+      "detail": "id=809d12e6-e7f1-47a7-a557-4f7d794a4a2a",
+      "at": "2026-11-28T14:38:58.588Z"
+    },
+    {
+      "name": "purchases/new (supplierId + warehouseId + lines)",
+      "ok": true,
+      "detail": "id=2a2079cd-bd69-496b-8ed2-54b502735448",
+      "at": "2026-11-28T14:39:09.554Z"
+    },
+    {
+      "name": "inventory/units/new",
+      "ok": true,
+      "detail": "id=e2c4bb84-095a-4385-b67a-8284675f2ace",
+      "at": "2026-11-28T14:39:18.948Z"
+    },
+    {
+      "name": "inventory/units/new (#2 for inspection)",
+      "ok": true,
+      "detail": "id=e5616901-9e21-4694-88bf-756ac889150b",
+      "at": "2026-11-28T14:39:26.973Z"
+    },
+    {
+      "name": "inventory/units/new (#3 for repair)",
+      "ok": true,
+      "detail": "id=ff6d2d20-1d17-4ada-aa7c-375441093b19",
+      "at": "2026-11-28T14:39:35.159Z"
+    },
+    {
+      "name": "inventory/adjustments/new",
+      "ok": false,
+      "detail": "Error: no redirect/toast; url=http://localhost:3210/admin/inventory/adjustments/new; text=Skip to main content | SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Attributes | Conditions | Variants | Bundles | Compatibi",
+      "at": "2026-11-28T14:39:42.143Z"
+    },
+    {
+      "name": "inventory/counts/new",
+      "ok": true,
+      "detail": "id=94b85ac2-593f-4b3c-ab38-c8a3eb8c411b",
+      "at": "2026-11-28T14:39:49.051Z"
+    },
+    {
+      "name": "inventory/transfers/new",
+      "ok": true,
+      "detail": "id=9bff1c0c-6c79-4429-858c-237584656f85",
+      "at": "2026-11-28T14:39:55.977Z"
+    },
+    {
+      "name": "inspections/new (unitId + templateId)",
+      "ok": false,
+      "detail": "Error: no redirect/toast; url=http://localhost:3210/admin/inspections/new; text=Skip to main content | SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Attributes | Conditions | Variants | Bundles | Compatibility |  | ",
+      "at": "2026-11-28T14:40:02.747Z"
+    },
+    {
+      "name": "repairs/new (unitId + diagnosis)",
+      "ok": true,
+      "detail": "id=957910b4-76e4-455b-829c-170a74f2fb60",
+      "at": "2026-11-28T14:40:09.261Z"
+    },
+    {
+      "name": "bundles/new (items required)",
+      "ok": true,
+      "detail": "id=bb5e6ff4-2d8e-4941-a4aa-d3631f2dbcb0",
+      "at": "2026-11-28T14:40:17.050Z"
+    },
+    {
+      "name": "inspection-templates/new (items JSON)",
+      "ok": true,
+      "detail": "id=72d09e20-d346-4d58-b624-17dd239ef655",
+      "at": "2026-11-28T14:40:25.047Z"
+    },
+    {
+      "name": "supplier-payments/new",
+      "ok": true,
+      "detail": "id=54a6244d-1828-492d-9e01-659048f2307e",
+      "at": "2026-11-28T14:40:31.047Z"
+    },
+    {
+      "name": "supplier-returns/new",
+      "ok": false,
+      "detail": "Error: no redirect/toast; url=http://localhost:3210/admin/supplier-returns/new; text=Skip to main content | SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Attributes | Conditions | Variants | Bundles | Compatibility ",
+      "at": "2026-11-28T14:40:36.272Z"
+    },
+    {
+      "name": "orders/[id] Confirm order (enables shipment chain)",
+      "ok": false,
+      "detail": "Error: error toast shown; text=Skip to main content | SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Attributes | Conditions | Variants | Bundles | Compatibility |  | INVENTORY |  | Inventory | Units | B",
+      "at": "2026-11-28T14:40:42.955Z"
+    },
+    {
+      "name": "shipments/new (orderId + warehouseId + items)",
+      "ok": false,
+      "detail": "Error: no redirect/toast; url=http://localhost:3210/admin/shipments/new; text=Skip to main content | SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Attributes | Conditions | Variants | Bundles | Compatibility |  | IN",
+      "at": "2026-11-28T14:40:47.279Z"
+    },
+    {
+      "name": "refunds/new (paymentId + items JSON)",
+      "ok": true,
+      "detail": "id=7cd9f8de-3023-4056-8a04-c070a71e0de0",
+      "at": "2026-11-28T14:40:52.356Z"
+    },
+    {
+      "name": "attributes/[id]/edit (PATCH)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T14:40:56.879Z"
+    },
+    {
+      "name": "variants/[id]/edit (name + status)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T14:41:01.086Z"
+    },
+    {
+      "name": "listings/[id]/edit (title + price)",
+      "ok": false,
+      "detail": "Error: no Saved toast; url=http://localhost:3210/admin/listings/25137d2e-4214-4158-8f3b-9f90c02abe2f/edit; text=Skip to main content | SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Attributes | Conditions | Variants",
+      "at": "2026-11-28T14:41:04.985Z"
+    },
+    {
+      "name": "products/[id]/edit (PATCH model)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T14:41:08.843Z"
+    },
+    {
+      "name": "brands/[id]/edit (PATCH)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T14:41:12.728Z"
+    },
+    {
+      "name": "categories/[id]/edit (PATCH + slug)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T14:41:16.608Z"
+    },
+    {
+      "name": "warehouses/[id]/edit (PATCH)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T14:41:20.555Z"
+    },
+    {
+      "name": "suppliers/[id]/edit (PATCH + terms JSON)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T14:41:24.408Z"
+    },
+    {
+      "name": "parts/[id]/edit (unitCost)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T14:41:28.267Z"
+    },
+    {
+      "name": "coupons/[id]/edit (PATCH)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T14:41:32.142Z"
+    },
+    {
+      "name": "promotions/[id]/edit (title)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T14:41:35.989Z"
+    },
+    {
+      "name": "cms/banners/[id]/edit",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T14:41:39.874Z"
+    },
+    {
+      "name": "cms/blog/[id]/edit",
+      "ok": false,
+      "detail": "Error: verify GET -> 404",
+      "at": "2026-11-28T14:41:43.772Z"
+    },
+    {
+      "name": "cms/pages/[id]/edit",
+      "ok": false,
+      "detail": "Error: no Saved toast; url=http://localhost:3210/admin/cms/pages/0678610a-3e50-48e8-bc9b-99d17947cc18/edit; text=Skip to main content | SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Attributes | Conditions | Variant",
+      "at": "2026-11-28T14:41:47.612Z"
+    },
+    {
+      "name": "inventory/units/[id]/edit (internalCode)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T14:41:51.493Z"
+    },
+    {
+      "name": "inspection-templates/[id]/edit (new version via POST)",
+      "ok": true,
+      "detail": "id=6bfb924d-f848-4b2f-ad21-5ba1b0a1e25d",
+      "at": "2026-11-28T14:41:55.509Z"
+    },
+    {
+      "name": "inspection-templates/[id]/edit version check",
+      "ok": true,
+      "detail": "old=72d09e20-d346-4d58-b624-17dd239ef655 v1 new=6bfb924d-f848-4b2f-ad21-5ba1b0a1e25d v2",
+      "at": "2026-11-28T14:41:55.523Z"
+    },
+    {
+      "name": "warehouses/[id]/bins (add bin)",
+      "ok": true,
+      "detail": "id=09a6851c-ef30-485f-ac30-51a3b452d4c9",
+      "at": "2026-11-28T14:41:59.357Z"
+    },
+    {
+      "name": "warehouses/[id]/bins verify",
+      "ok": true,
+      "detail": "bins=1",
+      "at": "2026-11-28T14:41:59.371Z"
+    },
+    {
+      "name": "customers/[id]/notes (add note)",
+      "ok": true,
+      "detail": "id=e5b91ed4-0f84-4015-a585-abdd7c8e52e5",
+      "at": "2026-11-28T14:42:03.205Z"
+    },
+    {
+      "name": "customers/[id]/notes verify",
+      "ok": true,
+      "detail": "notes=1",
+      "at": "2026-11-28T14:42:03.228Z"
+    },
+    {
+      "name": "categories/[id]/attributes (assign)",
+      "ok": true,
+      "detail": "id=69cfdba2-538b-4811-9bed-bee531a335ed",
+      "at": "2026-11-28T14:42:07.091Z"
+    },
+    {
+      "name": "categories/[id]/attributes verify",
+      "ok": true,
+      "detail": "attrs=1",
+      "at": "2026-11-28T14:42:07.107Z"
+    },
+    {
+      "name": "products/[id]/attributes (set values)",
+      "ok": true,
+      "detail": "id=338c5aee-bd7f-4352-9235-0231ec161f36",
+      "at": "2026-11-28T14:42:10.952Z"
+    },
+    {
+      "name": "products/[id]/attributes verify",
+      "ok": true,
+      "detail": "model fetch 200",
+      "at": "2026-11-28T14:42:10.971Z"
+    },
+    {
+      "name": "purchases/[id]/edit (DRAFT-only, lines qty 2->3)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T14:42:14.903Z"
+    },
+    {
+      "name": "purchases/[id] Submit for approval",
+      "ok": false,
+      "detail": "Error: error toast shown; text=Skip to main content | SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Attributes | Conditions | Variants | Bundles | Compatibility |  | INVENTORY |  | Inventory | Units | B",
+      "at": "2026-11-28T14:42:19.765Z"
+    },
+    {
+      "name": "purchases/[id]/approve (reason)",
+      "ok": false,
+      "detail": "Error: error toast shown; text=Skip to main content | SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Attributes | Conditions | Variants | Bundles | Compatibility |  | INVENTORY |  | Inventory | Units | B",
+      "at": "2026-11-28T14:42:27.361Z"
+    },
+    {
+      "name": "purchases/[id]/receive (prefilled receipt form)",
+      "ok": false,
+      "detail": "status=DRAFT",
+      "at": "2026-11-28T14:42:34.363Z"
+    },
+    {
+      "name": "purchases/new (#2 for cancel)",
+      "ok": true,
+      "detail": "id=fae62925-fc01-4914-acfb-edda116bf1db",
+      "at": "2026-11-28T14:42:40.776Z"
+    },
+    {
+      "name": "purchases/[id] Cancel (reason)",
+      "ok": false,
+      "detail": "Error: error toast shown; text=Skip to main content | SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Attributes | Conditions | Variants | Bundles | Compatibility |  | INVENTORY |  | Inventory | Units | B",
+      "at": "2026-11-28T14:42:49.271Z"
+    },
+    {
+      "name": "repairs/[id]/diagnosis",
+      "ok": true,
+      "detail": "id=957910b4-76e4-455b-829c-170a74f2fb60",
+      "at": "2026-11-28T14:42:55.050Z"
+    },
+    {
+      "name": "repairs/[id]/diagnosis verify",
+      "ok": false,
+      "detail": "status=undefined",
+      "at": "2026-11-28T14:42:55.369Z"
+    },
+    {
+      "name": "repairs/[id]/parts (add part)",
+      "ok": false,
+      "detail": "TimeoutError: locator.fill: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByLabel(/^Part ID( \\*)?$/)\n",
+      "at": "2026-11-28T14:43:28.047Z"
+    },
+    {
+      "name": "repairs/[id]/review Approve (estimateMinor)",
+      "ok": false,
+      "detail": "Error: button \"Approve repair\" not found",
+      "at": "2026-11-28T14:43:30.552Z"
+    },
+    {
+      "name": "repairs/[id]/review Complete",
+      "ok": false,
+      "detail": "Error: button \"Complete repair\" not found",
+      "at": "2026-11-28T14:43:33.077Z"
+    },
+    {
+      "name": "repairs/[id]/review Close",
+      "ok": false,
+      "detail": "Error: button \"Close repair\" not found",
+      "at": "2026-11-28T14:43:35.558Z"
+    },
+    {
+      "name": "delivery-exceptions/[id] Report exception",
+      "ok": true,
+      "detail": "SKIP — seed shipment status=429 (already delivered or id is not a shipment)",
+      "at": "2026-11-28T14:43:35.962Z"
+    },
+    {
+      "name": "inventory/units/[id] Change status (RECEIVED->AVAILABLE)",
+      "ok": false,
+      "detail": "Error: button \"Change status\" not found",
+      "at": "2026-11-28T14:43:38.841Z"
+    },
+    {
+      "name": "inventory/counts/[id] Approve",
+      "ok": false,
+      "detail": "Error: button \"Approve\" not found",
+      "at": "2026-11-28T14:43:41.156Z"
+    },
+    {
+      "name": "inventory/counts/[id] Complete",
+      "ok": false,
+      "detail": "Error: button \"Complete\" not found",
+      "at": "2026-11-28T14:43:42.777Z"
+    },
+    {
+      "name": "inventory/transfers/[id] Dispatch",
+      "ok": false,
+      "detail": "Error: button \"Dispatch\" not found",
+      "at": "2026-11-28T14:43:44.845Z"
+    },
+    {
+      "name": "inventory/transfers/[id] Receive",
+      "ok": false,
+      "detail": "Error: button \"Receive\" not found",
+      "at": "2026-11-28T14:43:47.176Z"
+    },
+    {
+      "name": "coupons/[id] Deactivate (reason)",
+      "ok": false,
+      "detail": "Error: button \"Deactivate coupon\" not found",
+      "at": "2026-11-28T14:43:50.355Z"
+    },
+    {
+      "name": "promotions/[id] Activate",
+      "ok": false,
+      "detail": "Error: button \"Activate promotion\" not found",
+      "at": "2026-11-28T14:43:52.878Z"
+    },
+    {
+      "name": "promotions/[id] Schedule (dates)",
+      "ok": false,
+      "detail": "Error: button \"Schedule promotion\" not found",
+      "at": "2026-11-28T14:43:55.041Z"
+    },
+    {
+      "name": "promotions/[id] Deactivate",
+      "ok": false,
+      "detail": "Error: button \"Deactivate promotion\" not found",
+      "at": "2026-11-28T14:43:57.664Z"
+    },
+    {
+      "name": "cms/banners/[id] Publish",
+      "ok": false,
+      "detail": "Error: button \"Publish\" not found",
+      "at": "2026-11-28T14:43:59.973Z"
+    },
+    {
+      "name": "cms/banners/[id] Unpublish",
+      "ok": false,
+      "detail": "Error: button \"Unpublish\" not found",
+      "at": "2026-11-28T14:44:02.070Z"
+    },
+    {
+      "name": "cms/blog/[id] Publish",
+      "ok": false,
+      "detail": "Error: button \"Publish\" not found",
+      "at": "2026-11-28T14:44:04.152Z"
+    },
+    {
+      "name": "cms/pages/[id] Publish",
+      "ok": false,
+      "detail": "Error: button \"Publish\" not found",
+      "at": "2026-11-28T14:44:06.876Z"
+    },
+    {
+      "name": "finance/expenses/[id] Approve",
+      "ok": false,
+      "detail": "Error: button \"Approve expense\" not found",
+      "at": "2026-11-28T14:44:09.141Z"
+    },
+    {
+      "name": "finance/expenses/new (#2 for reject)",
+      "ok": false,
+      "detail": "TimeoutError: locator.fill: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByLabel(/^Category( \\*)?$/)\n",
+      "at": "2026-11-28T14:44:40.943Z"
+    },
+    {
+      "name": "finance/invoices/[id] Issue",
+      "ok": true,
+      "detail": "SKIP — seed invoice status=undefined (not DRAFT)",
+      "at": "2026-11-28T14:44:41.356Z"
+    },
+    {
+      "name": "finance/payments/[id] Reconcile",
+      "ok": true,
+      "detail": "SKIP — seed payment status=undefined",
+      "at": "2026-11-28T14:44:41.575Z"
+    },
+    {
+      "name": "roles/[id] Edit permissions",
+      "ok": false,
+      "detail": "Error: button \"Edit permissions\" not found",
+      "at": "2026-11-28T14:44:44.460Z"
+    },
+    {
+      "name": "settings save (PATCH /admin/settings store_name)",
+      "ok": false,
+      "detail": "TimeoutError: locator.selectOption: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByLabel(/^Setting( \\*)?$/)\n",
+      "at": "2026-11-28T14:45:16.760Z"
+    },
+    {
+      "name": "integrations/jobs/[id] Retry job",
+      "ok": true,
+      "detail": "SKIP — job GET 429, no jobName",
+      "at": "2026-11-28T14:45:17.265Z"
+    },
+    {
+      "name": "tickets/[id] Reply",
+      "ok": false,
+      "detail": "Error: button \"Reply\" not found",
+      "at": "2026-11-28T14:45:20.294Z"
+    },
+    {
+      "name": "tickets/[id] Assign",
+      "ok": false,
+      "detail": "Error: button \"Assign\" not found",
+      "at": "2026-11-28T14:45:22.768Z"
+    },
+    {
+      "name": "tickets/[id] Reopen",
+      "ok": true,
+      "detail": "SKIP — seed ticket status=undefined (not CLOSED)",
+      "at": "2026-11-28T14:45:23.343Z"
+    },
+    {
+      "name": "cod/collections/[id] Collect COD",
+      "ok": true,
+      "detail": "SKIP — seed collection status=undefined",
+      "at": "2026-11-28T14:45:23.560Z"
+    },
+    {
+      "name": "cod/settlements/new (period window)",
+      "ok": false,
+      "detail": "TimeoutError: locator.fill: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByLabel(/^Period start \\(ISO datetime\\)( \\*)?$/)\n",
+      "at": "2026-11-28T14:45:55.359Z"
+    },
+    {
+      "name": "refunds/[id] Reject (reason)",
+      "ok": false,
+      "detail": "Error: error toast shown; text=Skip to main content | SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Attributes | Conditions | Variants | Bundles | Compatibility |  | INVENTORY |  | Inventory | Units | B",
+      "at": "2026-11-28T14:46:01.487Z"
+    },
+    {
+      "name": "returns/[id]/review Start review",
+      "ok": false,
+      "detail": "Error: error toast shown; text=Skip to main content | SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Attributes | Conditions | Variants | Bundles | Compatibility |  | INVENTORY |  | Inventory | Units | B",
+      "at": "2026-11-28T14:46:06.969Z"
+    },
+    {
+      "name": "pickups/[id] renders return record",
+      "ok": false,
+      "detail": "GET /admin/returns/98adc4ca-25c1-42cf-875d-192c727b145b -> 404",
+      "at": "2026-11-28T14:46:07.448Z"
+    },
+    {
+      "name": "warranty/claims/[id]/review Start review",
+      "ok": false,
+      "detail": "Error: error toast shown; text=Skip to main content | SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Attributes | Conditions | Variants | Bundles | Compatibility |  | INVENTORY |  | Inventory | Units | B",
+      "at": "2026-11-28T14:46:13.449Z"
+    },
+    {
+      "name": "service-jobs/[id] Diagnose job",
+      "ok": false,
+      "detail": "Error: button \"Diagnose job\" not found",
+      "at": "2026-11-28T14:46:15.183Z"
+    },
+    {
+      "name": "service-jobs/[id] Complete job",
+      "ok": false,
+      "detail": "Error: button \"Complete job\" not found",
+      "at": "2026-11-28T14:46:16.779Z"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "run": "mutation-audit-2026-11-28",
+  "at": "2026-11-28T19:38:24.974Z",
+  "results": [
+    {
+      "name": "account/profile update (fullName)",
+      "ok": true,
+      "detail": "name=Crawl Test Customer Edited"
+    },
+    {
+      "name": "account/addresses/new (lines)",
+      "ok": true,
+      "detail": "addresses=2 found=true"
+    },
+    {
+      "name": "account/preferences toggle (EMAIL/marketing)",
+      "ok": true,
+      "detail": "before=false now=true"
+    },
+    {
+      "name": "account/notifications mark-read",
+      "ok": true,
+      "detail": "SKIP — no unread notifications in the seed data"
+    },
+    {
+      "name": "product wishlist add (Save to wishlist)",
+      "ok": true,
+      "detail": "wishlist=1 hasCable=true"
+    },
+    {
+      "name": "account/wishlist remove",
+      "ok": true,
+      "detail": "wishlist=0"
+    },
+    {
+      "name": "account/returns/new (SB-20261128-000001)",
+      "ok": true,
+      "detail": "returns=1->2 text= | Shipping | Returns | Warranty | Privacy | Terms | Condition guide | Inspection guide |  | © 2026 SecondBoot. Prices in BDT (৳). All times Asia/Dhaka. |  | Return request submitted"
+    },
+    {
+      "name": "account/tickets/new (subject + body)",
+      "ok": true,
+      "detail": "tickets=2 mine=true"
+    },
+    {
+      "name": "account/tickets/[id] reply",
+      "ok": true,
+      "detail": "messages=2"
+    },
+    {
+      "name": "account/checkout fresh COD order",
+      "ok": true,
+      "detail": "order=SB-20261128-000002 status=PLACED"
+    },
+    {
+      "name": "account/orders/[id]/cancel",
+      "ok": true,
+      "detail": "status=CANCELLED"
+    },
+    {
+      "name": "account/security change-password",
+      "ok": true,
+      "detail": "me=200 (login check skipped — auth limiter)"
+    },
+    {
+      "name": "account/security change-password (restored)",
+      "ok": true,
+      "detail": "me=200 (password round-trip Seed -> Temp -> Seed)"
+    }
+  ]
+}

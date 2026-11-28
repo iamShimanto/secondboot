@@ -1,9 +1,10 @@
 import { Router } from "express";
 import { asyncHandler, badRequest } from "../../lib/http";
 import { requireAuth, requirePermission } from "../../middleware/auth";
-import { cancelOrderSchema, orderStatusSchema, paymentAttemptSchema } from "./schemas";
+import { cancelOrderSchema, customerCancelOrderSchema, orderStatusSchema, paymentAttemptSchema } from "./schemas";
 import {
   cancelOrder,
+  cancelOwnOrder,
   confirmOrder,
   createOrderPaymentAttempt,
   getAccountOrderInvoice,
@@ -83,6 +84,31 @@ ordersRouter.get(
   asyncHandler(async (req, res) => {
     const order = await loadOrderForCaller(req, req.params.id as string);
     res.json({ data: serializeOrder(order) });
+  }),
+);
+
+// Customer cancel: the account cancel form posts { orderId, reason } to
+// this literal path (the form only knows the order id the customer typed),
+// and the RESTful /account/orders/:id/cancel shape is supported too.
+// Both are owner-only (stranger's order → 404). Registered before the
+// admin routes; the literal "cancel" segment must not be swallowed by :id.
+ordersRouter.post(
+  "/account/orders/cancel",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const input = customerCancelOrderSchema.parse(req.body);
+    const order = await cancelOwnOrder(req, input.orderId, input);
+    res.json({ data: order });
+  }),
+);
+
+ordersRouter.post(
+  "/account/orders/:id/cancel",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const input = cancelOrderSchema.parse(req.body ?? {});
+    const order = await cancelOwnOrder(req, req.params.id as string, input);
+    res.json({ data: order });
   }),
 );
 

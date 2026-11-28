@@ -267,6 +267,28 @@ export async function resetPasswordWithToken(token: string, newPassword: string,
   await auditLog({ actorId: record.userId, action: "auth.password_reset", entityType: "User", entityId: record.userId, requestId });
 }
 
+/** Change password for a signed-in user: verify the current password with
+ * argon2, hash the new one, revoke every OTHER session, audit the change.
+ * Wrong current password is 401 (same as login), never 404/500. */
+export async function changePassword(
+  userId: string,
+  sessionId: string | undefined,
+  input: { currentPassword: string; newPassword: string },
+  requestId?: string,
+): Promise<void> {
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { id: true, passwordHash: true } });
+  if (!user) throw unauthorized();
+  if (!(await verifyPassword(user.passwordHash, input.currentPassword))) throw unauthorized("Current password is incorrect");
+  const passwordHash = await hashPassword(input.newPassword);
+  await prisma.user.update({ where: { id: userId }, data: { passwordHash } });
+  // Keep the caller's own session alive; every other device must sign in again.
+  await prisma.session.updateMany({
+    where: { userId, revokedAt: null, ...(sessionId ? { id: { not: sessionId } } : {}) },
+    data: { revokedAt: new Date() },
+  });
+  await auditLog({ actorId: userId, action: "auth.password_change", entityType: "User", entityId: userId, requestId });
+}
+
 // ---------- Login ----------
 
 export interface LoginResult {

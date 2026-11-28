@@ -25,8 +25,11 @@ import type {
   CreateModelInput,
   CreateVariantInput,
   PublicProductsQuery,
+  UpdateAttributeInput,
+  UpdateBrandInput,
   UpdateCategoryInput,
   UpdateListingInput,
+  UpdateModelInput,
   UpdateVariantInput,
 } from "./schemas";
 
@@ -162,6 +165,7 @@ export async function updateCategory(
   const updated = await prisma.category.update({
     where: { id },
     data: {
+      ...(input.slug !== undefined ? { slug: input.slug } : {}),
       ...(input.title !== undefined ? { title: input.title } : {}),
       ...(input.description !== undefined ? { description: input.description } : {}),
       ...(input.imageKey !== undefined ? { imageKey: input.imageKey } : {}),
@@ -199,6 +203,27 @@ export async function createBrand(input: CreateBrandInput, actorId: string | nul
   return created;
 }
 
+export async function updateBrand(
+  id: string,
+  input: UpdateBrandInput,
+  actorId: string | null,
+  requestId?: string,
+) {
+  const existing = await prisma.brand.findUnique({ where: { id } });
+  if (!existing) throw notFound("Brand not found");
+  const updated = await prisma.brand.update({
+    where: { id },
+    data: {
+      ...(input.slug !== undefined ? { slug: input.slug } : {}),
+      ...(input.name !== undefined ? { name: input.name } : {}),
+      ...(input.description !== undefined ? { description: input.description } : {}),
+      ...(input.logoKey !== undefined ? { logoKey: input.logoKey } : {}),
+    },
+  });
+  await audit(actorId, "catalog.brand.update", "Brand", id, { slug: updated.slug }, requestId);
+  return updated;
+}
+
 // ---------- Models / Variants ----------
 
 export async function listModels(categoryId?: string, brandId?: string) {
@@ -231,6 +256,37 @@ export async function createModel(input: CreateModelInput, actorId: string | nul
   });
   await audit(actorId, "catalog.model.create", "ProductModel", created.id, { slug: created.slug }, requestId);
   return created;
+}
+
+export async function updateModel(
+  id: string,
+  input: UpdateModelInput,
+  actorId: string | null,
+  requestId?: string,
+) {
+  const existing = await prisma.productModel.findUnique({ where: { id } });
+  if (!existing) throw notFound("Model not found");
+  if (input.brandId !== undefined) {
+    const brand = await prisma.brand.findUnique({ where: { id: input.brandId } });
+    if (!brand) throw notFound("Brand not found");
+  }
+  if (input.categoryId !== undefined) {
+    const category = await prisma.category.findUnique({ where: { id: input.categoryId } });
+    if (!category) throw notFound("Category not found");
+  }
+  const updated = await prisma.productModel.update({
+    where: { id },
+    data: {
+      ...(input.brandId !== undefined ? { brandId: input.brandId } : {}),
+      ...(input.categoryId !== undefined ? { categoryId: input.categoryId } : {}),
+      ...(input.slug !== undefined ? { slug: input.slug } : {}),
+      ...(input.name !== undefined ? { name: input.name } : {}),
+      ...(input.description !== undefined ? { description: input.description } : {}),
+      ...(input.status !== undefined ? { status: input.status } : {}),
+    },
+  });
+  await audit(actorId, "catalog.model.update", "ProductModel", id, { slug: updated.slug }, requestId);
+  return updated;
 }
 
 export async function listVariants(modelId?: string) {
@@ -277,6 +333,7 @@ export async function updateVariant(
   const updated = await prisma.productVariant.update({
     where: { id },
     data: {
+      ...(input.sku !== undefined ? { sku: input.sku } : {}),
       ...(input.name !== undefined ? { name: input.name } : {}),
       ...(input.trackingMode !== undefined ? { trackingMode: input.trackingMode } : {}),
       ...(input.status !== undefined ? { status: input.status } : {}),
@@ -334,6 +391,37 @@ export async function createAttribute(input: CreateAttributeInput, actorId: stri
   });
   await audit(actorId, "catalog.attribute.create", "AttributeDefinition", created.id, { key: created.key }, requestId);
   return created;
+}
+
+export async function updateAttribute(
+  id: string,
+  input: UpdateAttributeInput,
+  actorId: string | null,
+  requestId?: string,
+) {
+  const existing = await prisma.attributeDefinition.findUnique({ where: { id } });
+  if (!existing) throw notFound("Attribute not found");
+  if (input.groupId !== undefined && input.groupId !== null) {
+    const group = await prisma.attributeGroup.findUnique({ where: { id: input.groupId } });
+    if (!group) throw notFound("Attribute group not found");
+  }
+  const updated = await prisma.attributeDefinition.update({
+    where: { id },
+    data: {
+      ...(input.key !== undefined ? { key: input.key } : {}),
+      ...(input.label !== undefined ? { label: input.label } : {}),
+      ...(input.type !== undefined ? { type: input.type } : {}),
+      ...(input.unit !== undefined ? { unit: input.unit } : {}),
+      ...(input.required !== undefined ? { required: input.required } : {}),
+      ...(input.filterable !== undefined ? { filterable: input.filterable } : {}),
+      ...(input.searchable !== undefined ? { searchable: input.searchable } : {}),
+      ...(input.comparable !== undefined ? { comparable: input.comparable } : {}),
+      ...(input.sortOrder !== undefined ? { sortOrder: input.sortOrder } : {}),
+      ...(input.groupId !== undefined ? { groupId: input.groupId } : {}),
+    },
+  });
+  await audit(actorId, "catalog.attribute.update", "AttributeDefinition", id, { key: updated.key }, requestId);
+  return updated;
 }
 
 export async function createAttributeGroup(input: CreateAttributeGroupInput, actorId: string | null, requestId?: string) {
@@ -1180,7 +1268,10 @@ export async function updateListing(
     if (existing.version !== input.version) {
       throw conflict(`Listing version mismatch: expected ${existing.version}`);
     }
-    if (input.status !== undefined) {
+    // A PATCH that carries the listing's current status is a no-op, not a
+    // transition: edit forms always send the full field set, so DRAFT -> DRAFT
+    // must not 409 (the browser edit flow hit this on every save).
+    if (input.status !== undefined && input.status !== existing.status) {
       assertTransition(LISTING_TRANSITIONS, existing.status, input.status, "Listing");
     }
     const priceChanged = input.priceMinor !== undefined && input.priceMinor !== existing.priceMinor;

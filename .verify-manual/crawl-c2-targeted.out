@@ -1,0 +1,21 @@
+stopped
+backend pid 53877 port 4001 frontend pid 53878
+home 200
+backend ready 200
+crawling 15 routes [0..0) viewport=desktop
+FAIL 005 /account/addresses/[id]/edit 200 1 console error(s); 1 failed API request(s)
+pass 011 /account/orders/[id]/invoice 200 
+FAIL 018 /account/refunds/[id] 200 1 console error(s); 1 failed API request(s)
+FAIL 020 /account/returns/[id] 200 1 console error(s); 1 failed API request(s)
+FAIL 025 /account/tickets/[id] 200 1 console error(s); 1 failed API request(s)
+FAIL 041 /admin/audit/[id] 200 1 console error(s); 1 failed API request(s); error-state text on page
+FAIL 057 /admin/cms/banners 200 1 console error(s); 1 failed API request(s); error-state text on page
+FAIL 102 /admin/finance/journals/[id] 200 1 console error(s); 1 failed API request(s); error-state text on page
+FAIL 142 /admin/inventory/reservations/[id] 200 1 console error(s); 1 failed API request(s); error-state text on page
+FAIL 173 /admin/packing/[id] 200 1 console error(s); 1 failed API request(s); error-state text on page
+FAIL 182 /admin/picking/[id] 200 1 console error(s); 1 failed API request(s)
+pass 306 /brands/[slug] 200 
+pass 311 /categories/[...slug] 200 
+pass 323 /collections/[slug] 200 
+pass 344 /products/[slug] 200 
+done

@@ -11,6 +11,8 @@ import {
 import {
   collectCod,
   createCodSettlement,
+  getCodCollection,
+  getCodSettlement,
   createShipment,
   deliverShipment,
   dispatchShipment,
@@ -133,6 +135,15 @@ fulfillmentRouter.get(
   }),
 );
 
+fulfillmentRouter.get(
+  "/admin/cod-collections/:id",
+  requireAuth,
+  requirePermission("fulfillment.cod"),
+  asyncHandler(async (req, res) => {
+    res.json({ data: await getCodCollection(req.params.id as string) });
+  }),
+);
+
 fulfillmentRouter.post(
   "/admin/cod-collections/:id/collect",
   requireAuth,
@@ -161,6 +172,15 @@ fulfillmentRouter.get(
   asyncHandler(async (req, res) => {
     const result = await listCodSettlements(req);
     res.json({ data: result.data, meta: result.meta });
+  }),
+);
+
+fulfillmentRouter.get(
+  "/admin/cod-settlements/:id",
+  requireAuth,
+  requirePermission("fulfillment.cod"),
+  asyncHandler(async (req, res) => {
+    res.json({ data: await getCodSettlement(req.params.id as string) });
   }),
 );
 

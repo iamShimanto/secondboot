@@ -13,7 +13,9 @@ import type {
   CreateTransferInput,
   CreateUnitInput,
   CreateWarehouseInput,
+  UpdateUnitInput,
   UpdateUnitStatusInput,
+  UpdateWarehouseInput,
 } from "./schemas";
 
 type Tx = Prisma.TransactionClient;
@@ -181,6 +183,45 @@ export async function getUnitDetail(id: string) {
   const unit = await prisma.inventoryUnit.findUnique({ where: { id }, include: unitDetailInclude });
   if (!unit) throw notFound("Unit not found");
   return unit;
+}
+
+export async function updateUnit(
+  id: string,
+  input: UpdateUnitInput,
+  actorId: string | null,
+  requestId?: string,
+  expectedVersion?: number,
+) {
+  const updated = await prisma.$transaction(async (tx) => {
+    const unit = await tx.inventoryUnit.findUnique({ where: { id } });
+    if (!unit) throw notFound("Unit not found");
+    if (expectedVersion !== undefined && unit.version !== expectedVersion) {
+      throw conflict(`Unit version mismatch: expected ${unit.version}`);
+    }
+    if (input.conditionId !== undefined) {
+      const condition = await tx.conditionDefinition.findUnique({ where: { id: input.conditionId } });
+      if (!condition) throw notFound("Condition not found");
+    }
+    if (input.binId !== undefined && input.binId !== null) {
+      const bin = await tx.bin.findUnique({ where: { id: input.binId } });
+      if (!bin || bin.warehouseId !== unit.warehouseId) throw notFound("Bin not found in this warehouse");
+    }
+    // Warehouse moves stay on the transfer flow: a PATCH must never silently
+    // relocate a unit between warehouses without a movement record.
+    return tx.inventoryUnit.update({
+      where: { id },
+      data: {
+        ...(input.internalCode !== undefined ? { internalCode: input.internalCode } : {}),
+        ...(input.conditionId !== undefined ? { conditionId: input.conditionId } : {}),
+        ...(input.binId !== undefined ? { binId: input.binId } : {}),
+        version: { increment: 1 },
+      },
+    });
+  });
+  await audit(actorId, "inventory.unit.update", "InventoryUnit", id, {
+    internalCode: updated.internalCode,
+  }, requestId);
+  return updated;
 }
 
 export async function updateUnitStatus(
@@ -876,6 +917,27 @@ export async function createWarehouse(input: CreateWarehouseInput, actorId: stri
   });
   await audit(actorId, "inventory.warehouse.create", "Warehouse", created.id, { code: created.code }, requestId);
   return created;
+}
+
+export async function updateWarehouse(
+  id: string,
+  input: UpdateWarehouseInput,
+  actorId: string | null,
+  requestId?: string,
+) {
+  const existing = await prisma.warehouse.findUnique({ where: { id } });
+  if (!existing) throw notFound("Warehouse not found");
+  const updated = await prisma.warehouse.update({
+    where: { id },
+    data: {
+      ...(input.code !== undefined ? { code: input.code.toUpperCase() } : {}),
+      ...(input.name !== undefined ? { name: input.name } : {}),
+      ...(input.address !== undefined ? { address: input.address } : {}),
+      ...(input.status !== undefined ? { status: input.status } : {}),
+    },
+  });
+  await audit(actorId, "inventory.warehouse.update", "Warehouse", id, { code: updated.code }, requestId);
+  return updated;
 }
 
 export async function listBins(warehouseId: string) {

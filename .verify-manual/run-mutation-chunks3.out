@@ -1,0 +1,38 @@
+stopped
+backend pid 27702 port 4001 frontend pid 27703
+{"status":"not_ready","checks":{"db":"fail","redis":"ok"}}
+in-page /admin/models status: 200
+saved state-owner.json (VERIFIED)
+R10_EXIT=0
+stopped
+backend pid 31233 port 4001 frontend pid 31234
+{"status":"not_ready","checks":{"db":"fail","redis":"ok"}}
+in-page /admin/models status: 200
+saved state-owner.json (VERIFIED)
+R11_EXIT=0
+stopped
+backend pid 35669 port 4001 frontend pid 35670
+{"status":"ready","checks":{"db":"ok","redis":"ok"}}
+in-page /admin/models status: 200
+saved state-owner.json (VERIFIED)
+R12_EXIT=0
+== .verify-manual/mutation-r10.log ==
+49
+no FAIL lines
+== .verify-manual/mutation-r11.log ==
+38
+no FAIL lines
+== .verify-manual/mutation-r12.log ==
+42
+FAIL  inspections/[id]/review Approve (grade A)  Error: error toast shown; text=Skip to main content | SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Attributes | Conditions | Variants | Bundles | Compatibility |  | INVENTORY |  | Inventory | Units | B
+FAIL  inventory/units/[id] Change status (RECEIVED->INSPECTION)  Error: verify mismatch: {"id":"9e83b73a-9dc2-4894-acb0-2937e81a7892","variantId":"3a41c1e0-f660-4c5f-b389-a58918d566bb","internalCode":"AUDIT-U-EDIT-338954","conditionId":"48713f0d-9281-4a0c-b510-571c58d4ffa6","warehouseId":"c2657ab2-f4c0-4cbf-
+FAIL  inventory/adjustments/[id] Approve  Error: verify mismatch: {"id":"ad50b6cc-c794-4372-9b81-6afb336cdd7f","unitId":"9e83b73a-9dc2-4894-acb0-2937e81a7892","batchId":null,"warehouseId":"c2657ab2-f4c0-4cbf-b1b6-74716757b66b","quantityDelta":1,"reason":"Audit adjustment.","evidenceIds
+FAIL  inventory/counts/[id] Approve  Error: error toast shown; text=Skip to main content | SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Attributes | Conditions | Variants | Bundles | Compatibility |  | INVENTORY |  | Inventory | Units | B
+FAIL  integrations/[provider] Test connection  provider=courier; toast=see text; Skip to main content | SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Attributes | Conditions | 
+FAIL  cod/settlements/new (period window)  Error: no redirect/toast; url=http://localhost:3210/admin/cod/settlements/new; text=Skip to main content | SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Attributes | Conditions | Variants | Bundles | Compatibility |
+FAIL inspections/[id]/review Approve (grade A) — Error: error toast shown; text=Skip to main content | SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Attributes | Conditions | Variants | Bundles | Compatibility |  | INVENTORY |  | Inventory | Units | B
+FAIL inventory/units/[id] Change status (RECEIVED->INSPECTION) — Error: verify mismatch: {"id":"9e83b73a-9dc2-4894-acb0-2937e81a7892","variantId":"3a41c1e0-f660-4c5f-b389-a58918d566bb","internalCode":"AUDIT-U-EDIT-338954","conditionId":"48713f0d-9281-4a0c-b510-571c58d4ffa6","warehouseId":"c2657ab2-f4c0-4cbf-
+FAIL inventory/adjustments/[id] Approve — Error: verify mismatch: {"id":"ad50b6cc-c794-4372-9b81-6afb336cdd7f","unitId":"9e83b73a-9dc2-4894-acb0-2937e81a7892","batchId":null,"warehouseId":"c2657ab2-f4c0-4cbf-b1b6-74716757b66b","quantityDelta":1,"reason":"Audit adjustment.","evidenceIds
+FAIL inventory/counts/[id] Approve — Error: error toast shown; text=Skip to main content | SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Attributes | Conditions | Variants | Bundles | Compatibility |  | INVENTORY |  | Inventory | Units | B
+FAIL integrations/[provider] Test connection — provider=courier; toast=see text; Skip to main content | SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Attributes | Conditions | 
+FAIL cod/settlements/new (period window) — Error: no redirect/toast; url=http://localhost:3210/admin/cod/settlements/new; text=Skip to main content | SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Attributes | Conditions | Variants | Bundles | Compatibility |

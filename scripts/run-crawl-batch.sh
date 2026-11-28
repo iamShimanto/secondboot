@@ -20,6 +20,15 @@ for i in $(seq 1 15); do
   sleep 2
 done
 echo "home $code"
-curl -s -m 5 "http://localhost:$PORT/health/ready" || echo "backend health check failed"; echo
+# C2: poll the backend readiness endpoint too. The old script only curled it
+# once for display — the first batch then crawled against a still-warming
+# backend and the early routes failed with transient 401 /auth/me + 500
+# /catalog/categories (C2 recrawl batch 0-59: indices 5, 11, 18, 20, 25, 57).
+for i in $(seq 1 15); do
+  ready=$(curl -s -m 5 -o /dev/null -w "%{http_code}" "http://localhost:$PORT/health/ready" || echo 000)
+  [ "$ready" = "200" ] && break
+  sleep 2
+done
+echo "backend ready $ready"
 cd ~/workspace/secondboot/frontend
 node ../scripts/manual-crawl.mjs --start "$START" --end "$END" "$@"

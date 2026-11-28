@@ -3,11 +3,13 @@ import type { Request } from "express";
 import { requireAuth, requirePermission, requireWarehouseScope } from "../../middleware/auth";
 import { asyncHandler, pageMeta, pagination } from "../../lib/http";
 import {
+  approvePurchaseOrderSchema,
   createPurchaseOrderSchema,
   createSupplierPaymentSchema,
   createSupplierReturnSchema,
   createSupplierSchema,
   receivePurchaseOrderSchema,
+  updatePurchaseOrderSchema,
   updateSupplierSchema,
 } from "./schemas";
 import * as procurement from "./service";
@@ -93,6 +95,20 @@ procurementRouter.get(
   }),
 );
 
+procurementRouter.patch(
+  "/admin/purchase-orders/:id",
+  requireAuth,
+  requirePermission("purchasing.update"),
+  asyncHandler(async (req, res) => {
+    const input = updatePurchaseOrderSchema.parse(req.body);
+    const headerVersion = Number(req.header("if-match"));
+    const expectedVersion = Number.isInteger(headerVersion) && headerVersion > 0 ? headerVersion : undefined;
+    res.json({
+      data: await procurement.updatePurchaseOrder(param(req, "id"), input, req.userId ?? null, req.requestId, expectedVersion),
+    });
+  }),
+);
+
 procurementRouter.post(
   "/admin/purchase-orders/:id/submit",
   requireAuth,
@@ -107,7 +123,13 @@ procurementRouter.post(
   requireAuth,
   requirePermission("purchasing.approve"),
   asyncHandler(async (req, res) => {
-    res.json({ data: await procurement.approvePurchaseOrder(param(req, "id"), req.userId ?? null, req.requestId) });
+    // The detail action sends { reason, version } via its confirm modal;
+    // the reason is recorded on the PurchaseApproval row. An absent body
+    // still approves (direct API callers may send nothing).
+    const input = approvePurchaseOrderSchema.parse(req.body ?? {});
+    res.json({
+      data: await procurement.approvePurchaseOrder(param(req, "id"), req.userId ?? null, req.requestId, input),
+    });
   }),
 );
 

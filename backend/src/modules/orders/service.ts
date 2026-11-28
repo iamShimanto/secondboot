@@ -250,31 +250,73 @@ export async function confirmOrder(req: Request, orderId: string) {
   return serializeOrder(updated);
 }
 
+/** Shared cancellation core: release reservations, void unpaid payments,
+ * record the request, move the order to CANCELLED with a history row.
+ * Admin and customer cancel differ only in who may call and the default
+ * reason — the state change is identical. */
+async function applyCancellation(
+  tx: Tx,
+  order: { id: string; status: string },
+  reason: string,
+  actorId: string | null | undefined,
+) {
+  await releaseReservations(tx, order.id);
+  await tx.payment.updateMany({
+    where: { orderId: order.id, status: { in: ["UNPAID", "PENDING"] } },
+    data: { status: "CANCELLED" },
+  });
+  await tx.cancellationRequest.create({
+    data: { orderId: order.id, reason, status: "REQUESTED" },
+  });
+  const next = await tx.order.update({
+    where: { id: order.id },
+    data: { status: "CANCELLED" },
+    include: orderInclude,
+  });
+  await tx.orderStatusHistory.create({
+    data: { orderId: order.id, fromStatus: order.status, toStatus: "CANCELLED", actorId: actorId ?? null, note: reason },
+  });
+  return next;
+}
+
 export async function cancelOrder(req: Request, orderId: string, input: CancelOrderInput) {
   const order = await prisma.order.findUnique({ where: { id: orderId } });
   if (!order) throw notFound("Order not found");
   if (!CANCELLABLE.includes(order.status)) {
     throw conflict(`Cannot cancel an order in ${order.status}`);
   }
-  const updated = await prisma.$transaction(async (tx) => {
-    await releaseReservations(tx, order.id);
-    await tx.payment.updateMany({
-      where: { orderId: order.id, status: { in: ["UNPAID", "PENDING"] } },
-      data: { status: "CANCELLED" },
-    });
-    await tx.cancellationRequest.create({
-      data: { orderId: order.id, reason: input.reason ?? "Cancelled by admin", status: "REQUESTED" },
-    });
-    const next = await tx.order.update({
-      where: { id: order.id },
-      data: { status: "CANCELLED" },
-      include: orderInclude,
-    });
-    await tx.orderStatusHistory.create({
-      data: { orderId: order.id, fromStatus: order.status, toStatus: "CANCELLED", actorId: req.userId ?? null, note: input.reason ?? "Cancelled" },
-    });
-    return next;
-  });
+  const reason = input.reason ?? "Cancelled by admin";
+  const updated = await prisma.$transaction(async (tx) => applyCancellation(tx, order, reason, req.userId));
+  await auditLog({ actorId: req.userId, action: "orders.cancel", entityType: "Order", entityId: order.id, diff: { from: order.status, to: "CANCELLED" }, requestId: req.requestId });
+  return serializeOrder(updated);
+}
+
+/** Find an order by UUID or public SB- number. Anything else 404s without
+ * reaching Prisma (same guard as the admin/detail loaders). */
+async function findOrderByIdOrNumber(orderIdOrNumber: string) {
+  if (isUuid(orderIdOrNumber)) {
+    return prisma.order.findUnique({ where: { id: orderIdOrNumber } });
+  }
+  if (orderIdOrNumber.startsWith("SB-")) {
+    return prisma.order.findUnique({ where: { number: orderIdOrNumber } });
+  }
+  return null;
+}
+
+/** Customer cancel (POST /account/orders/cancel + /account/orders/:id/cancel).
+ * Owner-only: a stranger's order — or a missing one — is the same 404, so
+ * no order existence can be enumerated. Guest tracking tokens never
+ * authorize a cancel; only the signed-in owner may. Same cancellable
+ * states and reservation release as the admin cancel. */
+export async function cancelOwnOrder(req: Request, orderIdOrNumber: string, input: CancelOrderInput) {
+  if (!req.userId) throw notFound("Order not found");
+  const order = await findOrderByIdOrNumber(orderIdOrNumber);
+  if (!order || order.customerId !== req.userId) throw notFound("Order not found");
+  if (!CANCELLABLE.includes(order.status)) {
+    throw conflict(`Cannot cancel an order in ${order.status}`);
+  }
+  const reason = input.reason ?? "Cancelled by customer";
+  const updated = await prisma.$transaction(async (tx) => applyCancellation(tx, order, reason, req.userId));
   await auditLog({ actorId: req.userId, action: "orders.cancel", entityType: "Order", entityId: order.id, diff: { from: order.status, to: "CANCELLED" }, requestId: req.requestId });
   return serializeOrder(updated);
 }

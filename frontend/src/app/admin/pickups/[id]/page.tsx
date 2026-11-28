@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { LoadingSkeleton } from "@/components/ui";
-import { AdminListPage } from "@/components/templates";
+import { AdminDetailPage } from "@/components/templates";
 
-export const metadata: Metadata = { title: "Pickups" };
+export const metadata: Metadata = { title: "Pickup" };
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   return (
     <Suspense fallback={<div className="container" style={{ paddingTop: 24 }}><LoadingSkeleton rows={5} /></div>}>
-      <AdminListPage title="Pickups" endpoint="/admin/returns" permission="pickups.read" columns={[{ key: "orderId", label: "Order" }, { key: "status", label: "Status" }, { key: "reason", label: "Reason" }, { key: "createdAt", label: "Date" }]} />
-    </Suspense>
-  );
+      <AdminDetailPage title={"Pickup"} endpoint={`/admin/returns/${id}`} permission={"aftersales.read"} actions={[{ label: "Record pickup", path: "/admin/returns/{id}/pickup", method: "POST", confirm: "Record that the return was picked up?" }, { label: "Record receipt", path: "/admin/returns/{id}/receive", method: "POST", confirm: "Record that the returned item was received?" }]} />
+    </Suspense>  );
 }

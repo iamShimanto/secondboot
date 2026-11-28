@@ -4,118 +4,118 @@
     "ok": true,
     "detail": "url=http://localhost:3210/verify-email consoleErrors=1",
     "shot": null,
-    "at": "2026-11-28T13:18:52.259Z"
+    "at": "2026-11-28T20:28:53.661Z"
   },
   {
     "name": "customer-verify-email",
     "ok": true,
     "detail": "skipped — token is hashed server-side and mail is local-adapter only; login works unverified",
     "shot": null,
-    "at": "2026-11-28T13:18:52.392Z"
+    "at": "2026-11-28T20:28:54.060Z"
   },
   {
     "name": "customer-login",
     "ok": true,
     "detail": "url=http://localhost:3210/account",
     "shot": null,
-    "at": "2026-11-28T13:18:55.274Z"
+    "at": "2026-11-28T20:28:57.758Z"
   },
   {
     "name": "catalog-first-product-link",
     "ok": true,
     "detail": "href=/products/lg-ultragear-27gp850-like-new-001",
     "shot": null,
-    "at": "2026-11-28T13:18:56.935Z"
+    "at": "2026-11-28T20:29:00.445Z"
   },
   {
     "name": "product-detail-open",
     "ok": true,
     "detail": "url=http://localhost:3210/products/dell-latitude-5420-like-new-001",
     "shot": null,
-    "at": "2026-11-28T13:19:00.067Z"
+    "at": "2026-11-28T20:29:02.758Z"
   },
   {
     "name": "add-to-cart",
-    "ok": true,
-    "detail": "dell=true cable=true",
+    "ok": false,
+    "detail": "dell=false cable=true",
     "shot": null,
-    "at": "2026-11-28T13:19:03.236Z"
+    "at": "2026-11-28T20:29:06.827Z"
   },
   {
     "name": "cart-shows-item",
     "ok": true,
-    "detail": "Home / | Cart | Your cart | Dell Latitude 5420 — Like New |  | Like New · BDT 85,000 each |  | Qty | Remove | USB-C Cable — 1m |  | New · BDT ",
+    "detail": "Home / | Cart | Your cart | USB-C Cable — 1m |  | New · BDT 450 each |  | Qty | Remove | Summary |  | Server cart total: BDT 450 |  | Shipping, di",
     "shot": null,
-    "at": "2026-11-28T13:19:04.806Z"
+    "at": "2026-11-28T20:29:08.951Z"
   },
   {
     "name": "checkout-open",
     "ok": true,
     "detail": "url=http://localhost:3210/checkout/address",
     "shot": null,
-    "at": "2026-11-28T13:19:06.917Z"
+    "at": "2026-11-28T20:29:12.333Z"
   },
   {
     "name": "checkout-address",
     "ok": true,
     "detail": "url=http://localhost:3210/checkout/delivery",
     "shot": null,
-    "at": "2026-11-28T13:19:08.532Z"
+    "at": "2026-11-28T20:29:14.333Z"
   },
   {
     "name": "checkout-payment-cod",
     "ok": true,
     "detail": "url=http://localhost:3210/checkout/payment",
     "shot": null,
-    "at": "2026-11-28T13:19:10.073Z"
+    "at": "2026-11-28T20:29:16.261Z"
   },
   {
     "name": "checkout-to-review",
     "ok": true,
     "detail": "url=http://localhost:3210/checkout/review",
     "shot": null,
-    "at": "2026-11-28T13:19:12.132Z"
+    "at": "2026-11-28T20:29:18.838Z"
   },
   {
     "name": "checkout-place-order",
     "ok": true,
-    "detail": "url=http://localhost:3210/checkout/success?order=SB-20261128-000004 :: Order placed |  | Thank you. Your order has been confirmed and a confirmation has been sent to your contact details. |  | Order: SB-20261128-000004 |  | Order status: PLACE",
+    "detail": "url=http://localhost:3210/checkout/success?order=SB-20261128-000007 :: Order placed |  | Thank you. Your order has been confirmed and a confirmation has been sent to your contact details. |  | Order: SB-20261128-000007 |  | Order status: PLACE",
     "shot": null,
-    "at": "2026-11-28T13:19:15.785Z"
+    "at": "2026-11-28T20:29:23.152Z"
   },
   {
     "name": "order-created-in-db",
     "ok": true,
-    "detail": "order=SB-20261128-000004 status=PLACED",
+    "detail": "order=SB-20261128-000007 status=PLACED",
     "shot": null,
-    "at": "2026-11-28T13:19:15.933Z"
+    "at": "2026-11-28T20:29:24.364Z"
   },
   {
     "name": "customer-ticket-create",
     "ok": true,
     "detail": "url=http://localhost:3210/account/tickets/new",
     "shot": null,
-    "at": "2026-11-28T13:19:20.102Z"
+    "at": "2026-11-28T20:29:29.651Z"
   },
   {
     "name": "owner-login",
     "ok": true,
     "detail": "url=http://localhost:3210/mfa :: Two-factor authentication |  | Enter the 6-digit code from your authenticator app, or a recovery code. |  | ",
     "shot": null,
-    "at": "2026-11-28T13:19:23.281Z"
+    "at": "2026-11-28T20:29:35.741Z"
   },
   {
-    "name": "owner-mfa-enrol-shows-secret",
-    "ok": false,
-    "detail": "setupLen=0 (already enrolled? see next step)",
+    "name": "owner-mfa-challenge",
+    "ok": true,
+    "detail": "url=http://localhost:3210/account",
     "shot": null,
-    "at": "2026-11-28T13:19:56.497Z"
+    "at": "2026-11-28T20:29:41.334Z"
   },
   {
     "name": "admin-dashboard",
-    "ok": false,
-    "detail": "url=http://localhost:3210/admin realKpis=false :: SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Att",
+    "ok": true,
+    "detail": "url=http://localhost:3210/admin realKpis=true :: SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Att",
     "shot": null,
-    "at": "2026-11-28T13:19:59.078Z"
+    "at": "2026-11-28T20:29:42.448Z"
   }
 ]

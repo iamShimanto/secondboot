@@ -1,0 +1,52 @@
+{
+  "run": "mutation-audit-2026-11-28",
+  "slice": [
+    0,
+    99999
+  ],
+  "at": "2026-11-28T17:59:28.860Z",
+  "results": [
+    {
+      "name": "shipments/new (orderId + warehouseId + items)",
+      "ok": false,
+      "detail": "SKIP — no CONFIRMED/PROCESSING order with items in seed data",
+      "at": "2026-11-28T17:59:19.784Z"
+    },
+    {
+      "name": "repairs/[id]/parts stock seed",
+      "ok": true,
+      "detail": "stock 200",
+      "at": "2026-11-28T17:59:19.935Z"
+    },
+    {
+      "name": "finance/invoices/[id] Issue",
+      "ok": true,
+      "detail": "SKIP — seed invoice status=ISSUED (not DRAFT)",
+      "at": "2026-11-28T17:59:19.972Z"
+    },
+    {
+      "name": "tickets/[id] Reopen",
+      "ok": true,
+      "detail": "SKIP — seed ticket status=IN_PROGRESS (not CLOSED)",
+      "at": "2026-11-28T17:59:20.155Z"
+    },
+    {
+      "name": "cod/collections/[id] Collect COD",
+      "ok": true,
+      "detail": "SKIP — seed collection status=COLLECTED",
+      "at": "2026-11-28T17:59:20.170Z"
+    },
+    {
+      "name": "cod/settlements/new (period window)",
+      "ok": true,
+      "detail": "id=f7bf8810-ee9d-4ac7-a9c5-a6384161c624",
+      "at": "2026-11-28T17:59:24.410Z"
+    },
+    {
+      "name": "cod/settlements/[id] Reconcile",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T17:59:28.636Z"
+    }
+  ]
+}

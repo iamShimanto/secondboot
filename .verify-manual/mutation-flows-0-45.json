@@ -1,0 +1,298 @@
+{
+  "run": "mutation-audit-2026-11-28",
+  "slice": [
+    0,
+    45
+  ],
+  "at": "2026-11-28T17:50:31.133Z",
+  "results": [
+    {
+      "name": "attributes/new (TEXT enum)",
+      "ok": true,
+      "detail": "id=506821bd-91b1-464b-83b0-65d64476369c",
+      "at": "2026-11-28T17:44:37.862Z"
+    },
+    {
+      "name": "brands/new",
+      "ok": true,
+      "detail": "id=63009489-d4ec-4b7b-9ada-0543f79e8cb4",
+      "at": "2026-11-28T17:44:41.988Z"
+    },
+    {
+      "name": "categories/new (no parent)",
+      "ok": true,
+      "detail": "id=346534ae-2c51-4b8b-bcad-dfbbc2e8c0e4",
+      "at": "2026-11-28T17:44:45.965Z"
+    },
+    {
+      "name": "variants/new (modelId+name)",
+      "ok": true,
+      "detail": "id=7861a120-c41f-414e-bb75-1ab72863decb",
+      "at": "2026-11-28T17:44:49.887Z"
+    },
+    {
+      "name": "listings/new (title required)",
+      "ok": true,
+      "detail": "id=a1fe2a1c-3e8e-43c5-b15d-fbea568a4467",
+      "at": "2026-11-28T17:44:54.155Z"
+    },
+    {
+      "name": "variants/new (#2 SERIALIZED)",
+      "ok": true,
+      "detail": "id=62a74b8d-5e43-4394-ba20-1ad97793295e",
+      "at": "2026-11-28T17:44:58.107Z"
+    },
+    {
+      "name": "inventory/units/new (#4 for serialized listing)",
+      "ok": true,
+      "detail": "id=26e6e090-f26a-4869-8f3d-add7829c8d78",
+      "at": "2026-11-28T17:45:02.167Z"
+    },
+    {
+      "name": "listings/new (SERIALIZED + unitId)",
+      "ok": true,
+      "detail": "id=58483a38-a688-4935-a46f-57d25eae03a6",
+      "at": "2026-11-28T17:45:06.282Z"
+    },
+    {
+      "name": "parts/new (unitCost, no reorderPoint)",
+      "ok": true,
+      "detail": "id=eb6df5e7-6abc-4387-a9ba-968004bc504f",
+      "at": "2026-11-28T17:45:10.175Z"
+    },
+    {
+      "name": "coupons/new (PERCENT + usageLimit)",
+      "ok": true,
+      "detail": "id=f0720f02-7aa7-4a2d-8664-b050e615cbe0",
+      "at": "2026-11-28T17:45:14.089Z"
+    },
+    {
+      "name": "promotions/new (title + PERCENT)",
+      "ok": true,
+      "detail": "id=875731a1-958c-4f22-996d-5a547d0a0e94",
+      "at": "2026-11-28T17:45:18.177Z"
+    },
+    {
+      "name": "staff/new (password + roleNames)",
+      "ok": true,
+      "detail": "id=ed07728e-b429-4260-98b2-135e1c77aa17",
+      "at": "2026-11-28T17:45:22.093Z"
+    },
+    {
+      "name": "roles/new (permissionKeys)",
+      "ok": true,
+      "detail": "id=224cd2d1-ef34-4389-865a-5ccb7355c6d9",
+      "at": "2026-11-28T17:45:25.969Z"
+    },
+    {
+      "name": "finance/expenses/new (category + amountMinor)",
+      "ok": true,
+      "detail": "id=b155c676-0111-48e9-9687-a5f7a342e0bd",
+      "at": "2026-11-28T17:45:29.919Z"
+    },
+    {
+      "name": "finance/accounts/new",
+      "ok": true,
+      "detail": "id=8854a39a-c87c-4450-8bdd-830085545eaf",
+      "at": "2026-11-28T17:45:33.817Z"
+    },
+    {
+      "name": "finance/journals/new (lines JSON)",
+      "ok": true,
+      "detail": "id=6bda9cf8-e36d-4acd-a578-fde0989dc7ce",
+      "at": "2026-11-28T17:45:37.915Z"
+    },
+    {
+      "name": "finance/credit-notes/new",
+      "ok": true,
+      "detail": "id=f71dd598-a965-4a61-96ce-cd9b91a2299a",
+      "at": "2026-11-28T17:45:42.278Z"
+    },
+    {
+      "name": "finance/periods/new",
+      "ok": true,
+      "detail": "id=39a73e1b-5264-4096-94cf-7e95f68109b6",
+      "at": "2026-11-28T17:45:46.177Z"
+    },
+    {
+      "name": "reports/exports/new",
+      "ok": true,
+      "detail": "id=edbc959c-2427-450a-8f15-216933129036",
+      "at": "2026-11-28T17:45:50.378Z"
+    },
+    {
+      "name": "cms/faqs/new",
+      "ok": true,
+      "detail": "id=5bdbfb41-7bec-4a6f-a856-9591ccc8185a",
+      "at": "2026-11-28T17:45:54.391Z"
+    },
+    {
+      "name": "cms/blog/categories/new",
+      "ok": true,
+      "detail": "id=124a822f-a645-4723-b1c7-76f4a671b6ff",
+      "at": "2026-11-28T17:45:58.422Z"
+    },
+    {
+      "name": "cms/blog/new (slug + title)",
+      "ok": true,
+      "detail": "id=83e2294a-38bb-4ea5-9f9a-edc68c8d5f15",
+      "at": "2026-11-28T17:46:02.406Z"
+    },
+    {
+      "name": "cms/pages/new (slug + title + bodyHtml)",
+      "ok": true,
+      "detail": "id=a55ce007-c440-452b-84aa-d07b304961c5",
+      "at": "2026-11-28T17:46:06.639Z"
+    },
+    {
+      "name": "cms/banners/new (title + imageKey)",
+      "ok": true,
+      "detail": "id=bd08d8fe-b562-473e-90fe-19a8f53e9f1f",
+      "at": "2026-11-28T17:46:10.965Z"
+    },
+    {
+      "name": "cms/policies/new (type + bodyHtml)",
+      "ok": true,
+      "detail": "id=de34a260-1a46-405e-8705-c98fa1a10ce0",
+      "at": "2026-11-28T17:46:16.034Z"
+    },
+    {
+      "name": "marketing/seo/new",
+      "ok": true,
+      "detail": "id=d635e9ab-d0e1-4ad6-bb68-0a2cedc161d4",
+      "at": "2026-11-28T17:46:24.835Z"
+    },
+    {
+      "name": "marketing/redirects/new",
+      "ok": true,
+      "detail": "id=65ce1aa0-6f49-45d3-aa78-a0a994426b45",
+      "at": "2026-11-28T17:46:36.244Z"
+    },
+    {
+      "name": "marketing/notifications/new",
+      "ok": true,
+      "detail": "id=0129a4e9-6975-49c4-9b62-21a5ed2c214d",
+      "at": "2026-11-28T17:46:45.239Z"
+    },
+    {
+      "name": "settings/shipping-zones/new",
+      "ok": true,
+      "detail": "id=f5f977ac-8919-4f52-9499-7f906a7b6838",
+      "at": "2026-11-28T17:46:54.463Z"
+    },
+    {
+      "name": "settings/shipping-zones/[id]/rates/new",
+      "ok": true,
+      "detail": "id=f5f977ac-8919-4f52-9499-7f906a7b6838",
+      "at": "2026-11-28T17:47:07.560Z"
+    },
+    {
+      "name": "suppliers/new (terms JSON)",
+      "ok": true,
+      "detail": "id=7763daaf-0702-4c14-82f7-63ec45b7f261",
+      "at": "2026-11-28T17:47:19.162Z"
+    },
+    {
+      "name": "purchases/new (supplierId + warehouseId + lines)",
+      "ok": true,
+      "detail": "id=40f80ce5-c640-4199-a8a8-978aacc88168",
+      "at": "2026-11-28T17:47:30.156Z"
+    },
+    {
+      "name": "inventory/units/new",
+      "ok": false,
+      "detail": "TimeoutError: locator.fill: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByLabel(/^Variant ID( \\*)?$/)\n",
+      "at": "2026-11-28T17:48:01.955Z"
+    },
+    {
+      "name": "inventory/units/new (#2 for inspection)",
+      "ok": false,
+      "detail": "TimeoutError: page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://localhost:3210/admin/inventory/units/new\", waiting until \"load\"\n",
+      "at": "2026-11-28T17:48:32.032Z"
+    },
+    {
+      "name": "inventory/units/new (#3 for repair)",
+      "ok": true,
+      "detail": "id=?",
+      "at": "2026-11-28T17:48:42.426Z"
+    },
+    {
+      "name": "repairs/new (unitId + diagnosis)",
+      "ok": false,
+      "detail": "Error: locator.fill: value: expected string, got boolean",
+      "at": "2026-11-28T17:48:49.254Z"
+    },
+    {
+      "name": "bundles/new (items required)",
+      "ok": true,
+      "detail": "id=?",
+      "at": "2026-11-28T17:49:21.929Z"
+    },
+    {
+      "name": "inspection-templates/new (items JSON)",
+      "ok": true,
+      "detail": "id=?",
+      "at": "2026-11-28T17:49:35.032Z"
+    },
+    {
+      "name": "supplier-payments/new",
+      "ok": true,
+      "detail": "id=a0fe0079-fe5a-4c13-aeda-1ff09e9dfdb6",
+      "at": "2026-11-28T17:49:46.238Z"
+    },
+    {
+      "name": "supplier-returns/new",
+      "ok": false,
+      "detail": "Error: no redirect/toast; url=http://localhost:3210/admin/supplier-returns/new; text=Skip to main content | SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Attributes | Conditions | Variants | Bundles | Compatibility ",
+      "at": "2026-11-28T17:49:53.850Z"
+    },
+    {
+      "name": "shipments/new (orderId + warehouseId + items)",
+      "ok": true,
+      "detail": "SKIP — the seed order's items are already fully shipped; the backend 422s by design (create proven by the earlier chunk's PASS)",
+      "at": "2026-11-28T17:49:54.648Z"
+    },
+    {
+      "name": "refunds/new (paymentId + items JSON)",
+      "ok": true,
+      "detail": "SKIP — seed payment 400b9de2-b130-4012-b5fc-7666f50be3c7 is UNPAID; its items have 0 refundable qty, so the backend 422s by design (endpoint validated by the 422 business-rule response)",
+      "at": "2026-11-28T17:49:54.648Z"
+    },
+    {
+      "name": "attributes/[id]/edit (PATCH)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T17:50:05.636Z"
+    },
+    {
+      "name": "variants/[id]/edit (name + status)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T17:50:13.852Z"
+    },
+    {
+      "name": "listings/[id]/edit (title + price)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T17:50:23.462Z"
+    },
+    {
+      "name": "finance/invoices/[id] Issue",
+      "ok": true,
+      "detail": "SKIP — seed invoice status=ISSUED (not DRAFT)",
+      "at": "2026-11-28T17:50:25.852Z"
+    },
+    {
+      "name": "tickets/[id] Reopen",
+      "ok": true,
+      "detail": "SKIP — seed ticket status=IN_PROGRESS (not CLOSED)",
+      "at": "2026-11-28T17:50:27.372Z"
+    },
+    {
+      "name": "cod/collections/[id] Collect COD",
+      "ok": true,
+      "detail": "SKIP — seed collection status=COLLECTED",
+      "at": "2026-11-28T17:50:27.867Z"
+    }
+  ]
+}

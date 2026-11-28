@@ -1,13 +1,15 @@
 # SecondBoot — API Contracts
 
 Base URL (same-origin): `/api/v1`. Health (unversioned): `/health/live`, `/health/ready`.
-Generated from the implemented routers (`backend/src/modules/*/routes.ts`) — 359
+Generated from the implemented routers (`backend/src/modules/*/routes.ts`) — 384
 endpoints at the time of writing (303 before the Bug H backend pass of
-2026-11-28, +45 then; +10 more in the coordinator remainder pass the same day:
-GET /admin/counts, /admin/counts/:id, /admin/adjustments, /admin/adjustments/:id,
-/admin/transfers, /admin/transfers/:id, /admin/parts/:id,
-/catalog/collections/:slug, /catalog/deals/:slug, /content/faqs/:slug;
-+1 in the re-crawl follow-up: GET /account/addresses/:id),
+2026-11-28; 359 after it; 377 after the mutation-audit Scope A + B passes the
+same day; +5 in the Phase C frontend pass, +1 repair start in the mutation audit:
+POST /auth/change-password, GET /admin/expenses/:id,
+GET /admin/cod-collections/:id, GET /admin/cod-settlements/:id,
+GET /admin/integrations/jobs/:id; +1 in the mutation-audit re-run:
+GET /admin/service-jobs/:id, needed because the service-jobs page's Diagnose /
+Complete actions address the job id while its detail view loaded the claim),
 plus 2 health endpoints (`/health/live`, `/health/ready`).
 Every route does real DB work; there are no stub endpoints.
 
@@ -240,24 +242,25 @@ Lapsed ACTIVE promotions/coupons past `endsAt` are flipped to EXPIRED by the
 `expirePromotionsAndCoupons` sweeper (hourly BullMQ `expire-promotions` job,
 also in the worker's in-process periodic run).
 
-## Full endpoint inventory
-Method, path, owning module. Auth routes live under `/api/v1/auth/*`, files under
-`/api/v1/files/*`; all other routers carry their full path under `/api/v1`.
-Regenerated from the routers with `scripts/gen-route-inventory.py` — 359
-endpoints + 2 health endpoints (`/health/live`, `/health/ready`).
+## Endpoint inventory
+
+Regenerated from the routers with `scripts/gen-route-inventory.py` — 384 (+2 health = 386) endpoints + 2 health endpoints (`/health/live`, `/health/ready`).
 
 | Method | Path | Module |
 |---|---|---|
 | `GET` | `/api/v1/account/addresses` | crm |
 | `POST` | `/api/v1/account/addresses` | crm |
+| `GET` | `/api/v1/account/addresses/:id` | crm |
 | `PATCH` | `/api/v1/account/addresses/:id` | crm |
 | `DELETE` | `/api/v1/account/addresses/:id` | crm |
 | `GET` | `/api/v1/account/notifications` | crm |
 | `POST` | `/api/v1/account/notifications/:id/read` | crm |
 | `GET` | `/api/v1/account/orders` | orders |
 | `GET` | `/api/v1/account/orders/:id` | orders |
+| `POST` | `/api/v1/account/orders/:id/cancel` | orders |
 | `GET` | `/api/v1/account/orders/:id/invoice` | orders |
 | `GET` | `/api/v1/account/orders/:id/tracking` | orders |
+| `POST` | `/api/v1/account/orders/cancel` | orders |
 | `GET` | `/api/v1/account/preferences` | crm |
 | `PATCH` | `/api/v1/account/preferences` | crm |
 | `GET` | `/api/v1/account/profile` | crm |
@@ -277,7 +280,9 @@ endpoints + 2 health endpoints (`/health/live`, `/health/ready`).
 | `GET` | `/api/v1/account/wishlist` | crm |
 | `POST` | `/api/v1/account/wishlist` | crm |
 | `DELETE` | `/api/v1/account/wishlist/:listingId` | crm |
+| `GET` | `/api/v1/admin/adjustments` | inventory |
 | `POST` | `/api/v1/admin/adjustments` | inventory |
+| `GET` | `/api/v1/admin/adjustments/:id` | inventory |
 | `POST` | `/api/v1/admin/adjustments/:id/approve` | inventory |
 | `POST` | `/api/v1/admin/adjustments/:id/reject` | inventory |
 | `GET` | `/api/v1/admin/attribute-groups` | catalog |
@@ -286,10 +291,12 @@ endpoints + 2 health endpoints (`/health/live`, `/health/ready`).
 | `GET` | `/api/v1/admin/attributes` | catalog |
 | `POST` | `/api/v1/admin/attributes` | catalog |
 | `GET` | `/api/v1/admin/attributes/:id` | catalog |
+| `PATCH` | `/api/v1/admin/attributes/:id` | catalog |
 | `GET` | `/api/v1/admin/audit-logs` | admin |
 | `GET` | `/api/v1/admin/balances` | inventory |
 | `GET` | `/api/v1/admin/banners` | cms |
 | `POST` | `/api/v1/admin/banners` | cms |
+| `GET` | `/api/v1/admin/banners/:id` | cms |
 | `PATCH` | `/api/v1/admin/banners/:id` | cms |
 | `POST` | `/api/v1/admin/banners/:id/publish` | cms |
 | `POST` | `/api/v1/admin/banners/:id/unpublish` | cms |
@@ -297,13 +304,16 @@ endpoints + 2 health endpoints (`/health/live`, `/health/ready`).
 | `POST` | `/api/v1/admin/batches` | inventory |
 | `GET` | `/api/v1/admin/blog-categories` | cms |
 | `POST` | `/api/v1/admin/blog-categories` | cms |
+| `GET` | `/api/v1/admin/blog-categories/:id` | cms |
 | `GET` | `/api/v1/admin/blogs` | cms |
 | `POST` | `/api/v1/admin/blogs` | cms |
+| `GET` | `/api/v1/admin/blogs/:id` | cms |
 | `PATCH` | `/api/v1/admin/blogs/:id` | cms |
 | `POST` | `/api/v1/admin/blogs/:id/publish` | cms |
 | `GET` | `/api/v1/admin/brands` | catalog |
 | `POST` | `/api/v1/admin/brands` | catalog |
 | `GET` | `/api/v1/admin/brands/:id` | catalog |
+| `PATCH` | `/api/v1/admin/brands/:id` | catalog |
 | `GET` | `/api/v1/admin/bundles` | catalog |
 | `POST` | `/api/v1/admin/bundles` | catalog |
 | `GET` | `/api/v1/admin/bundles/:id` | catalog |
@@ -316,16 +326,20 @@ endpoints + 2 health endpoints (`/health/live`, `/health/ready`).
 | `POST` | `/api/v1/admin/categories/:id/attributes` | catalog |
 | `GET` | `/api/v1/admin/categories/tree` | catalog |
 | `GET` | `/api/v1/admin/cod-collections` | fulfillment |
+| `GET` | `/api/v1/admin/cod-collections/:id` | fulfillment |
 | `POST` | `/api/v1/admin/cod-collections/:id/collect` | fulfillment |
 | `GET` | `/api/v1/admin/cod-settlements` | fulfillment |
 | `POST` | `/api/v1/admin/cod-settlements` | fulfillment |
+| `GET` | `/api/v1/admin/cod-settlements/:id` | fulfillment |
 | `POST` | `/api/v1/admin/cod-settlements/:id/reconcile` | fulfillment |
 | `GET` | `/api/v1/admin/compatibility` | catalog |
 | `POST` | `/api/v1/admin/compatibility` | catalog |
 | `GET` | `/api/v1/admin/conditions` | catalog |
 | `POST` | `/api/v1/admin/conditions` | catalog |
 | `GET` | `/api/v1/admin/conditions/:id` | catalog |
+| `GET` | `/api/v1/admin/counts` | inventory |
 | `POST` | `/api/v1/admin/counts` | inventory |
+| `GET` | `/api/v1/admin/counts/:id` | inventory |
 | `POST` | `/api/v1/admin/counts/:id/approve` | inventory |
 | `POST` | `/api/v1/admin/counts/:id/complete` | inventory |
 | `GET` | `/api/v1/admin/coupons` | pricing |
@@ -342,6 +356,7 @@ endpoints + 2 health endpoints (`/health/live`, `/health/ready`).
 | `POST` | `/api/v1/admin/customers/:id/notes` | crm |
 | `GET` | `/api/v1/admin/expenses` | finance |
 | `POST` | `/api/v1/admin/expenses` | finance |
+| `GET` | `/api/v1/admin/expenses/:id` | finance |
 | `POST` | `/api/v1/admin/expenses/:id/approve` | finance |
 | `POST` | `/api/v1/admin/expenses/:id/reject` | finance |
 | `GET` | `/api/v1/admin/export-jobs` | finance |
@@ -349,6 +364,7 @@ endpoints + 2 health endpoints (`/health/live`, `/health/ready`).
 | `GET` | `/api/v1/admin/export-jobs/:id/download` | finance |
 | `GET` | `/api/v1/admin/faqs` | cms |
 | `POST` | `/api/v1/admin/faqs` | cms |
+| `GET` | `/api/v1/admin/faqs/:id` | cms |
 | `PATCH` | `/api/v1/admin/faqs/:id` | cms |
 | `GET` | `/api/v1/admin/feature-flags` | admin |
 | `PATCH` | `/api/v1/admin/feature-flags/:key` | admin |
@@ -375,6 +391,7 @@ endpoints + 2 health endpoints (`/health/live`, `/health/ready`).
 | `GET` | `/api/v1/admin/integrations/events` | admin |
 | `GET` | `/api/v1/admin/integrations/health` | admin |
 | `GET` | `/api/v1/admin/integrations/jobs` | admin |
+| `GET` | `/api/v1/admin/integrations/jobs/:id` | admin |
 | `GET` | `/api/v1/admin/invoices` | finance |
 | `GET` | `/api/v1/admin/invoices/:id` | finance |
 | `POST` | `/api/v1/admin/invoices/:id/issue` | finance |
@@ -397,10 +414,12 @@ endpoints + 2 health endpoints (`/health/live`, `/health/ready`).
 | `GET` | `/api/v1/admin/models` | catalog |
 | `POST` | `/api/v1/admin/models` | catalog |
 | `GET` | `/api/v1/admin/models/:id` | catalog |
+| `PATCH` | `/api/v1/admin/models/:id` | catalog |
 | `POST` | `/api/v1/admin/models/:id/attributes` | catalog |
 | `GET` | `/api/v1/admin/movements` | inventory |
 | `GET` | `/api/v1/admin/notification-templates` | cms |
 | `POST` | `/api/v1/admin/notification-templates` | cms |
+| `GET` | `/api/v1/admin/notification-templates/:id` | cms |
 | `GET` | `/api/v1/admin/orders` | orders |
 | `GET` | `/api/v1/admin/orders/:id` | orders |
 | `POST` | `/api/v1/admin/orders/:id/cancel` | orders |
@@ -410,10 +429,13 @@ endpoints + 2 health endpoints (`/health/live`, `/health/ready`).
 | `GET` | `/api/v1/admin/orders/queue` | orders |
 | `GET` | `/api/v1/admin/pages` | cms |
 | `POST` | `/api/v1/admin/pages` | cms |
+| `GET` | `/api/v1/admin/pages/:id` | cms |
 | `PATCH` | `/api/v1/admin/pages/:id` | cms |
 | `POST` | `/api/v1/admin/pages/:id/publish` | cms |
 | `GET` | `/api/v1/admin/parts` | quality |
 | `POST` | `/api/v1/admin/parts` | quality |
+| `GET` | `/api/v1/admin/parts/:id` | quality |
+| `PATCH` | `/api/v1/admin/parts/:id` | quality |
 | `POST` | `/api/v1/admin/parts/:id/stock` | quality |
 | `GET` | `/api/v1/admin/payments` | payments |
 | `GET` | `/api/v1/admin/payments/:id` | payments |
@@ -421,6 +443,7 @@ endpoints + 2 health endpoints (`/health/live`, `/health/ready`).
 | `GET` | `/api/v1/admin/permissions` | admin |
 | `GET` | `/api/v1/admin/policy-versions` | cms |
 | `POST` | `/api/v1/admin/policy-versions` | cms |
+| `GET` | `/api/v1/admin/policy-versions/:id` | cms |
 | `GET` | `/api/v1/admin/price-history` | pricing |
 | `GET` | `/api/v1/admin/prices` | pricing |
 | `GET` | `/api/v1/admin/promotions` | pricing |
@@ -433,6 +456,7 @@ endpoints + 2 health endpoints (`/health/live`, `/health/ready`).
 | `GET` | `/api/v1/admin/purchase-orders` | procurement |
 | `POST` | `/api/v1/admin/purchase-orders` | procurement |
 | `GET` | `/api/v1/admin/purchase-orders/:id` | procurement |
+| `PATCH` | `/api/v1/admin/purchase-orders/:id` | procurement |
 | `POST` | `/api/v1/admin/purchase-orders/:id/approve` | procurement |
 | `POST` | `/api/v1/admin/purchase-orders/:id/cancel` | procurement |
 | `POST` | `/api/v1/admin/purchase-orders/:id/receive` | procurement |
@@ -441,6 +465,7 @@ endpoints + 2 health endpoints (`/health/live`, `/health/ready`).
 | `GET` | `/api/v1/admin/receipts/:id` | procurement |
 | `GET` | `/api/v1/admin/redirects` | cms |
 | `POST` | `/api/v1/admin/redirects` | cms |
+| `GET` | `/api/v1/admin/redirects/:id` | cms |
 | `GET` | `/api/v1/admin/refunds` | payments |
 | `POST` | `/api/v1/admin/refunds` | payments |
 | `GET` | `/api/v1/admin/refunds/:id` | payments |
@@ -454,6 +479,7 @@ endpoints + 2 health endpoints (`/health/live`, `/health/ready`).
 | `POST` | `/api/v1/admin/repairs/:id/complete` | quality |
 | `POST` | `/api/v1/admin/repairs/:id/diagnose` | quality |
 | `POST` | `/api/v1/admin/repairs/:id/parts` | quality |
+| `POST` | `/api/v1/admin/repairs/:id/start` | quality |
 | `GET` | `/api/v1/admin/reports/margins` | finance |
 | `GET` | `/api/v1/admin/reports/summary` | finance |
 | `GET` | `/api/v1/admin/reservations` | inventory |
@@ -474,6 +500,7 @@ endpoints + 2 health endpoints (`/health/live`, `/health/ready`).
 | `PATCH` | `/api/v1/admin/roles/:id/permissions` | admin |
 | `GET` | `/api/v1/admin/seo` | cms |
 | `POST` | `/api/v1/admin/seo` | cms |
+| `GET` | `/api/v1/admin/service-jobs/:id` | after-sales |
 | `POST` | `/api/v1/admin/service-jobs/:id/complete` | after-sales |
 | `POST` | `/api/v1/admin/service-jobs/:id/diagnose` | after-sales |
 | `GET` | `/api/v1/admin/settings` | admin |
@@ -493,6 +520,7 @@ endpoints + 2 health endpoints (`/health/live`, `/health/ready`).
 | `GET` | `/api/v1/admin/staff` | admin |
 | `POST` | `/api/v1/admin/staff` | admin |
 | `GET` | `/api/v1/admin/staff/:id` | admin |
+| `PATCH` | `/api/v1/admin/staff/:id` | admin |
 | `POST` | `/api/v1/admin/staff/:id/revoke-sessions` | admin |
 | `PATCH` | `/api/v1/admin/staff/:id/roles` | admin |
 | `GET` | `/api/v1/admin/supplier-payments` | procurement |
@@ -511,12 +539,15 @@ endpoints + 2 health endpoints (`/health/live`, `/health/ready`).
 | `POST` | `/api/v1/admin/tickets/:id/close` | crm |
 | `POST` | `/api/v1/admin/tickets/:id/reopen` | crm |
 | `POST` | `/api/v1/admin/tickets/:id/reply` | crm |
+| `GET` | `/api/v1/admin/transfers` | inventory |
 | `POST` | `/api/v1/admin/transfers` | inventory |
+| `GET` | `/api/v1/admin/transfers/:id` | inventory |
 | `POST` | `/api/v1/admin/transfers/:id/dispatch` | inventory |
 | `POST` | `/api/v1/admin/transfers/:id/receive` | inventory |
 | `GET` | `/api/v1/admin/units` | inventory |
 | `POST` | `/api/v1/admin/units` | inventory |
 | `GET` | `/api/v1/admin/units/:id` | inventory |
+| `PATCH` | `/api/v1/admin/units/:id` | inventory |
 | `POST` | `/api/v1/admin/units/:id/attributes` | catalog |
 | `POST` | `/api/v1/admin/units/:id/status` | inventory |
 | `GET` | `/api/v1/admin/variants` | catalog |
@@ -527,6 +558,7 @@ endpoints + 2 health endpoints (`/health/live`, `/health/ready`).
 | `GET` | `/api/v1/admin/warehouses` | inventory |
 | `POST` | `/api/v1/admin/warehouses` | inventory |
 | `GET` | `/api/v1/admin/warehouses/:id` | inventory |
+| `PATCH` | `/api/v1/admin/warehouses/:id` | inventory |
 | `GET` | `/api/v1/admin/warehouses/:id/bins` | inventory |
 | `POST` | `/api/v1/admin/warehouses/:id/bins` | inventory |
 | `GET` | `/api/v1/admin/warehouses/:id/stock` | inventory |
@@ -539,6 +571,7 @@ endpoints + 2 health endpoints (`/health/live`, `/health/ready`).
 | `GET` | `/api/v1/admin/warranty-policies` | after-sales |
 | `POST` | `/api/v1/admin/warranty-policies` | after-sales |
 | `POST` | `/api/v1/admin/warranty-policies/:id/versions` | after-sales |
+| `POST` | `/api/v1/auth/change-password` | auth |
 | `POST` | `/api/v1/auth/forgot-password` | auth |
 | `POST` | `/api/v1/auth/login` | auth |
 | `POST` | `/api/v1/auth/logout` | auth |
@@ -567,9 +600,11 @@ endpoints + 2 health endpoints (`/health/live`, `/health/ready`).
 | `GET` | `/api/v1/catalog/categories` | catalog |
 | `GET` | `/api/v1/catalog/categories/:slug` | catalog |
 | `GET` | `/api/v1/catalog/collections` | catalog |
+| `GET` | `/api/v1/catalog/collections/:slug` | catalog |
 | `GET` | `/api/v1/catalog/compatibility/:variantId` | catalog |
 | `GET` | `/api/v1/catalog/conditions` | catalog |
 | `GET` | `/api/v1/catalog/deals` | catalog |
+| `GET` | `/api/v1/catalog/deals/:slug` | catalog |
 | `GET` | `/api/v1/catalog/models` | catalog |
 | `GET` | `/api/v1/catalog/offers/:id` | catalog |
 | `GET` | `/api/v1/catalog/products` | catalog |
@@ -582,6 +617,7 @@ endpoints + 2 health endpoints (`/health/live`, `/health/ready`).
 | `GET` | `/api/v1/content/blogs` | cms |
 | `GET` | `/api/v1/content/blogs/:slug` | cms |
 | `GET` | `/api/v1/content/faqs` | cms |
+| `GET` | `/api/v1/content/faqs/:slug` | cms |
 | `GET` | `/api/v1/content/homepage` | cms |
 | `GET` | `/api/v1/content/navigation` | cms |
 | `GET` | `/api/v1/content/pages` | cms |

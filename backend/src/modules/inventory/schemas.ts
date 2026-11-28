@@ -75,6 +75,12 @@ export const updateUnitStatusSchema = z.object({
   reason: z.string().min(1).max(1000),
 });
 
+export const updateUnitSchema = z.object({
+  internalCode: z.string().min(1).max(100).optional(),
+  conditionId: uuidSchema.optional(),
+  binId: uuidSchema.nullable().optional(),
+});
+
 // ---------- Batches / balances / movements ----------
 export const createBatchSchema = z.object({
   variantId: uuidSchema,
@@ -148,15 +154,24 @@ export const createWarehouseSchema = z.object({
   status: z.string().max(50).optional(),
 });
 
+export const updateWarehouseSchema = z.object({
+  code: z.string().min(1).max(50).regex(/^[A-Z0-9_-]+$/i, "code must be alphanumeric").optional(),
+  name: z.string().min(1).max(200).optional(),
+  address: z.string().max(1000).nullable().optional(),
+  status: z.string().max(50).optional(),
+});
+
 export const createBinSchema = z.object({
   code: z.string().min(1).max(100),
 });
 
 export type CreateUnitInput = z.infer<typeof createUnitSchema>;
 export type UpdateUnitStatusInput = z.infer<typeof updateUnitStatusSchema>;
+export type UpdateUnitInput = z.infer<typeof updateUnitSchema>;
 export type CreateBatchInput = z.infer<typeof createBatchSchema>;
 export type CreateCountInput = z.infer<typeof createCountSchema>;
 export type CreateAdjustmentInput = z.infer<typeof createAdjustmentSchema>;
 export type CreateTransferInput = z.infer<typeof createTransferSchema>;
 export type CreateWarehouseInput = z.infer<typeof createWarehouseSchema>;
+export type UpdateWarehouseInput = z.infer<typeof updateWarehouseSchema>;
 export type CreateBinInput = z.infer<typeof createBinSchema>;

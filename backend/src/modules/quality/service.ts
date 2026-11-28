@@ -14,6 +14,7 @@ import type {
   CreateRepairInput,
   DiagnoseRepairInput,
   SubmitInspectionResultsInput,
+  UpdatePartInput,
 } from "./schemas";
 
 type Tx = Prisma.TransactionClient;
@@ -424,6 +425,18 @@ export async function approveRepair(id: string, input: ApproveRepairInput, actor
   return updated;
 }
 
+export async function startRepair(id: string, actorId: string | null, requestId?: string) {
+  const job = await prisma.repairJob.findUnique({ where: { id } });
+  if (!job) throw notFound("Repair job not found");
+  assertTransition(REPAIR_TRANSITIONS, job.status, "IN_PROGRESS", "RepairJob");
+  const updated = await prisma.repairJob.update({
+    where: { id },
+    data: { status: "IN_PROGRESS" },
+  });
+  await audit(actorId, "quality.repair.start", "RepairJob", id, { status: "IN_PROGRESS" }, requestId);
+  return updated;
+}
+
 export async function addRepairPart(id: string, input: AddRepairPartInput, actorId: string | null, requestId?: string) {
   const updated = await prisma.$transaction(async (tx) => {
     const job = await tx.repairJob.findUnique({
@@ -540,6 +553,26 @@ export async function createPart(input: CreatePartInput, actorId: string | null,
   });
   await audit(actorId, "quality.part.create", "Part", created.id, { sku: created.sku }, requestId);
   return created;
+}
+
+export async function updatePart(
+  id: string,
+  input: UpdatePartInput,
+  actorId: string | null,
+  requestId?: string,
+) {
+  const existing = await prisma.part.findUnique({ where: { id } });
+  if (!existing) throw notFound("Part not found");
+  const updated = await prisma.part.update({
+    where: { id },
+    data: {
+      ...(input.sku !== undefined ? { sku: input.sku } : {}),
+      ...(input.name !== undefined ? { name: input.name } : {}),
+      ...(input.unitCost !== undefined ? { unitCost: input.unitCost } : {}),
+    },
+  });
+  await audit(actorId, "quality.part.update", "Part", id, { sku: updated.sku }, requestId);
+  return updated;
 }
 
 export async function adjustPartStock(

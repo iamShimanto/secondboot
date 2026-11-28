@@ -226,33 +226,45 @@ try {
   const ownerText = await bodyText(op);
   rec("owner-login", /admin|account|mfa/.test(url), `url=${url} :: ${ownerText.slice(0, 100).replace(/\n/g, " | ")}`);
   // Staff must enrol MFA: /mfa is challenge-only, enrolment lives on /account/security.
+  // C2 rewrite: try the CHALLENGE first. The owner is normally already
+  // enrolled, and the old code went straight to /account/security and clicked
+  // "Enrol authenticator app" — that button exists even when verified, and the
+  // click + fixed 1500ms read returned an empty secret, so the script skipped
+  // the challenge entirely and saved the PENDING session to state-owner.json
+  // (every later crawl/mutation run then 401/403'd on admin endpoints).
+  // owner-totp.mjs throws when no verified factor exists; only then do we enrol.
   if (/mfa/.test(url) || ownerText.includes("Two-factor")) {
-    await op.goto(`${BASE}/account/security`, { waitUntil: "load" });
-    await op.waitForTimeout(1500);
-    const enrolBtn = op.getByRole("button", { name: /enrol authenticator/i }).first();
-    // A previous run may already have enrolled (unverified factor exists) — then
-    // the page shows the Setup: secret + confirm form without the Enrol button.
-    let secret = "";
-    if (await enrolBtn.count()) {
-      await enrolBtn.click();
-      await op.waitForTimeout(1500);
-      const setupText = await op.locator("text=Setup:").first().innerText().catch(() => "");
-      secret = setupText.replace(/^Setup:\s*/, "").trim();
-    } else {
-      const setupText = await op.locator("text=Setup:").first().innerText().catch(() => "");
-      secret = setupText.replace(/^Setup:\s*/, "").trim();
-      if (!secret) {
-        // MFA already verified for this owner — skip enrolment, go straight to challenge.
-        await op.goto(`${BASE}/login`, { waitUntil: "load" });
-        await op.getByLabel("Email").fill(OWNER_EMAIL);
-        await op.getByLabel("Password").fill(OWNER_PASSWORD);
-        await op.getByRole("button", { name: /^sign in$|^log ?in$/i }).first().click();
+    const { execSync } = await import("node:child_process");
+    let challenged = false;
+    try {
+      const code0 = execSync(`node ${ROOT}/scripts/owner-totp.mjs`, { encoding: "utf8" }).trim();
+      if (code0) {
+        await op.getByLabel("Authentication code").fill(code0);
+        await op.getByRole("button", { name: /^verify$/i }).first().click();
         await op.waitForTimeout(2000);
+        challenged = /account|admin/.test(op.url());
       }
-    }
-    rec("owner-mfa-enrol-shows-secret", !!secret, `setupLen=${secret.length}` + (secret ? "" : " (already enrolled? see next step)"));
-    if (secret) {
-        const { execSync } = await import("node:child_process");
+    } catch { /* no verified factor — enrol below */ }
+    rec("owner-mfa-challenge", challenged, `url=${op.url()}`);
+    if (!challenged) {
+      // No verified factor: enrol on /account/security (waits + base32 parse
+      // match scripts/owner-mfa-enroll.mjs — the old fixed sleeps missed the
+      // button/secret and the prefix-strip parse broke on multi-line text).
+      await op.goto(`${BASE}/account/security`, { waitUntil: "load" });
+      const enrolBtn = op.getByRole("button", { name: /enrol authenticator/i }).first();
+      await enrolBtn.waitFor({ state: "visible", timeout: 15000 }).catch(() => {});
+      let secret = "";
+      if (await enrolBtn.count()) {
+        await enrolBtn.click();
+        await op.locator("text=Setup:").first().waitFor({ state: "visible", timeout: 15000 });
+        const setupText = await op.locator("text=Setup:").first().innerText().catch(() => "");
+        secret = (setupText.match(/Setup:\s*([A-Z2-7]{16,})/)?.[1] ?? "").trim();
+      } else {
+        const setupText = await op.locator("text=Setup:").first().innerText().catch(() => "");
+        secret = (setupText.match(/Setup:\s*([A-Z2-7]{16,})/)?.[1] ?? "").trim();
+      }
+      rec("owner-mfa-enrol-shows-secret", !!secret, `setupLen=${secret.length}`);
+      if (secret) {
         const code = execSync(`node ${ROOT}/scripts/totp.mjs ${JSON.stringify(secret)}`, { encoding: "utf8" }).trim();
         await op.getByLabel("6-digit code").fill(code);
         await op.getByRole("button", { name: /confirm mfa/i }).first().click();
@@ -273,11 +285,20 @@ try {
         }
         rec("owner-login-after-mfa", /account|admin/.test(op.url()), `url=${op.url()}`);
       }
+    }
   }
   await op.goto(`${BASE}/admin`, { waitUntil: "load" });
-  await op.waitForTimeout(2500);
+  // C2: the KPI figures arrive via a client-side fetch — a fixed 2500ms wait
+  // was too short on this loaded VM and wrongly recorded realKpis=false even
+  // with a verified session. Wait for the marker text (up to 10s) instead.
+  await op.locator("text=Live figures from the admin API").first().waitFor({ state: "visible", timeout: 10000 }).catch(() => {});
+  // C2: bodyText() truncates <main> to 400 chars, and the admin sidebar nav
+  // alone is longer than that — the "Live figures" marker sits past the cut,
+  // so the check always failed even when the dashboard rendered. Read the
+  // full main text for the verdict; keep the truncated text for the preview.
+  const adminFull = await op.locator("main").innerText().catch(() => "");
   const adminText = await bodyText(op);
-  const adminReal = adminText.includes("Live figures from the admin API") && !adminText.includes("This area is for staff");
+  const adminReal = adminFull.includes("Live figures from the admin API") && !adminFull.includes("This area is for staff");
   rec("admin-dashboard", /admin/.test(op.url()) && adminReal, `url=${op.url()} realKpis=${adminReal} :: ${adminText.slice(0, 120).replace(/\n/g, " | ")}`);
   await shot(op, "flow-admin-dashboard");
   await own.storageState({ path: path.join(OUT, "state-owner.json") });

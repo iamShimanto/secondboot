@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { useAddCartItemMutation, useGetOneQuery } from "@/services/api";
+import { useAddCartItemMutation, useGetOneQuery, useMutateMutation } from "@/services/api";
 import { toggleCompare, pushRecent } from "@/store";
 import type { RootState } from "@/store";
 import { formatBDT, maskIdentifier } from "@/lib/format";
@@ -49,6 +49,7 @@ export default function ProductDetail({
   const rawProduct = serverProduct ?? live;
   const product = rawProduct ? normalizeProduct(rawProduct) : null;
   const [addToCart, addState] = useAddCartItemMutation();
+  const [mutateWishlist, wishlistState] = useMutateMutation();
   const inCompare = useSelector((s: RootState) => s.compare.some((c) => c.slug === realSlug));
 
   useEffect(() => {
@@ -194,6 +195,21 @@ export default function ProductDetail({
                   }}
                 >
                   Add to cart
+                </Button>
+                <Button
+                  size="lg"
+                  variant="secondary"
+                  disabled={wishlistState.isLoading}
+                  onClick={async () => {
+                    try {
+                      await mutateWishlist({ path: "/account/wishlist", method: "POST", body: { listingId: product.id } }).unwrap();
+                      toast("Saved to wishlist", "success");
+                    } catch {
+                      toast("Could not save to wishlist — sign in and try again.", "error");
+                    }
+                  }}
+                >
+                  Save to wishlist
                 </Button>
                 <Button
                   size="lg"

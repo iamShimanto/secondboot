@@ -58,6 +58,27 @@ export const createPurchaseOrderSchema = z.object({
     .min(1),
 });
 
+export const updatePurchaseOrderSchema = z.object({
+  supplierId: uuidSchema.optional(),
+  warehouseId: uuidSchema.optional(),
+  currency: z.string().length(3).optional(),
+  lines: z
+    .array(
+      z.object({
+        variantId: uuidSchema,
+        conditionId: uuidSchema.nullable().optional(),
+        orderedQty: z.number().int().min(1),
+        unitCost: nonNegativeMoneySchema,
+      }),
+    )
+    .min(1)
+    .optional(),
+});
+
+export const approvePurchaseOrderSchema = z.object({
+  reason: z.string().max(1000).optional(),
+});
+
 export const receivePurchaseOrderSchema = z.object({
   version: z.number().int(),
   warehouseId: uuidSchema,
@@ -114,6 +135,8 @@ export const createSupplierPaymentSchema = z.object({
 export type CreateSupplierInput = z.infer<typeof createSupplierSchema>;
 export type UpdateSupplierInput = z.infer<typeof updateSupplierSchema>;
 export type CreatePurchaseOrderInput = z.infer<typeof createPurchaseOrderSchema>;
+export type UpdatePurchaseOrderInput = z.infer<typeof updatePurchaseOrderSchema>;
+export type ApprovePurchaseOrderInput = z.infer<typeof approvePurchaseOrderSchema>;
 export type ReceivePurchaseOrderInput = z.infer<typeof receivePurchaseOrderSchema>;
 export type CreateSupplierReturnInput = z.infer<typeof createSupplierReturnSchema>;
 export type CreateSupplierPaymentInput = z.infer<typeof createSupplierPaymentSchema>;

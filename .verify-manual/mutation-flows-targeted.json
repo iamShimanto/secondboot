@@ -1,0 +1,130 @@
+{
+  "run": "mutation-audit-2026-11-28",
+  "slice": [
+    0,
+    99999
+  ],
+  "at": "2026-11-28T17:55:50.440Z",
+  "results": [
+    {
+      "name": "inventory/units/new (#4 for serialized listing)",
+      "ok": true,
+      "detail": "id=b7fd9791-0ebe-40c5-8909-5faca459fe91",
+      "at": "2026-11-28T17:54:05.565Z"
+    },
+    {
+      "name": "inventory/units/new",
+      "ok": true,
+      "detail": "id=21521ee6-7100-4be2-95fa-5b50860db90d",
+      "at": "2026-11-28T17:54:13.561Z"
+    },
+    {
+      "name": "inventory/units/new (#2 for inspection)",
+      "ok": true,
+      "detail": "id=c9e22b03-92db-48b7-a724-55f78b7c8aa8",
+      "at": "2026-11-28T17:54:21.136Z"
+    },
+    {
+      "name": "inventory/units/new (#3 for repair)",
+      "ok": true,
+      "detail": "id=96bf015d-a571-49b2-8c12-b09ba01155c2",
+      "at": "2026-11-28T17:54:28.492Z"
+    },
+    {
+      "name": "inventory/adjustments/new",
+      "ok": true,
+      "detail": "id=4d57df7b-ef35-493c-ae52-7fe3adc50edd",
+      "at": "2026-11-28T17:54:35.474Z"
+    },
+    {
+      "name": "inventory/counts/new",
+      "ok": true,
+      "detail": "id=44f74f47-8c63-4a12-bc45-a5effe98114a",
+      "at": "2026-11-28T17:54:41.739Z"
+    },
+    {
+      "name": "inspections/new (unitId + templateId)",
+      "ok": true,
+      "detail": "id=cdf87198-2cff-4e12-8c5f-2912f177dc15",
+      "at": "2026-11-28T17:54:47.448Z"
+    },
+    {
+      "name": "inspections/[id] Start inspection",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T17:54:59.260Z"
+    },
+    {
+      "name": "inspections/[id]/results (submit PASS)",
+      "ok": true,
+      "detail": "id=cdf87198-2cff-4e12-8c5f-2912f177dc15",
+      "at": "2026-11-28T17:55:05.753Z"
+    },
+    {
+      "name": "inspections/[id]/results verify",
+      "ok": true,
+      "detail": "status=PASS",
+      "at": "2026-11-28T17:55:06.243Z"
+    },
+    {
+      "name": "inspections/[id]/review Approve (grade A)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T17:55:13.556Z"
+    },
+    {
+      "name": "repairs/[id]/parts stock seed",
+      "ok": true,
+      "detail": "stock 200",
+      "at": "2026-11-28T17:55:13.756Z"
+    },
+    {
+      "name": "inventory/units/[id] Change status (RECEIVED->INSPECTION)",
+      "ok": false,
+      "detail": "Error: verify mismatch: {\"id\":\"b7fd9791-0ebe-40c5-8909-5faca459fe91\",\"variantId\":\"62a74b8d-5e43-4394-ba20-1ad97793295e\",\"internalCode\":\"AUDIT-U4-425846\",\"conditionId\":\"48713f0d-9281-4a0c-b510-571c58d4ffa6\",\"warehouseId\":\"c2657ab2-f4c0-4cbf-b1b6",
+      "at": "2026-11-28T17:55:21.231Z"
+    },
+    {
+      "name": "inventory/adjustments/[id] Approve",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T17:55:27.966Z"
+    },
+    {
+      "name": "inventory/counts/[id] Complete",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T17:55:35.028Z"
+    },
+    {
+      "name": "inventory/counts/[id] Approve",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T17:55:40.961Z"
+    },
+    {
+      "name": "finance/invoices/[id] Issue",
+      "ok": true,
+      "detail": "SKIP — seed invoice status=ISSUED (not DRAFT)",
+      "at": "2026-11-28T17:55:41.067Z"
+    },
+    {
+      "name": "integrations/[provider] Test connection",
+      "ok": true,
+      "detail": "provider=courier; toast=completed; Skip to main content | SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Attributes | Conditions | ",
+      "at": "2026-11-28T17:55:48.246Z"
+    },
+    {
+      "name": "tickets/[id] Reopen",
+      "ok": true,
+      "detail": "SKIP — seed ticket status=IN_PROGRESS (not CLOSED)",
+      "at": "2026-11-28T17:55:48.745Z"
+    },
+    {
+      "name": "cod/collections/[id] Collect COD",
+      "ok": true,
+      "detail": "SKIP — seed collection status=COLLECTED",
+      "at": "2026-11-28T17:55:49.077Z"
+    }
+  ]
+}

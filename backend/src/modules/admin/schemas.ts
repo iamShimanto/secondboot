@@ -9,6 +9,18 @@ export const staffCreateSchema = z.object({
   warehouseIds: z.array(z.string().uuid()).optional(),
 });
 
+/** Staff edit form (PATCH /admin/staff/:id): name/email only. Role changes
+ * stay on PATCH /admin/staff/:id/roles (permission "admin.roles"), so a
+ * staff edit can never escalate privileges through this route. */
+export const staffPatchSchema = z
+  .object({
+    fullName: z.string().trim().min(1).max(200).optional(),
+    email: z.string().email().max(254).optional(),
+  })
+  .refine((v) => v.fullName !== undefined || v.email !== undefined, {
+    message: "Provide fullName or email to update",
+  });
+
 export const staffRolesSchema = z.object({
   roleNames: z.array(z.string().trim().min(1)).min(1),
 });
@@ -65,6 +77,7 @@ export const featureFlagSchema = z.object({
 });
 
 export type StaffCreateInput = z.infer<typeof staffCreateSchema>;
+export type StaffPatchInput = z.infer<typeof staffPatchSchema>;
 export type StaffRolesInput = z.infer<typeof staffRolesSchema>;
 export type RoleCreateInput = z.infer<typeof roleCreateSchema>;
 export type RolePermissionsInput = z.infer<typeof rolePermissionsSchema>;

@@ -1,0 +1,64 @@
+{
+  "run": "mutation-audit-2026-11-28",
+  "slice": [
+    0,
+    99999
+  ],
+  "at": "2026-11-28T19:36:44.158Z",
+  "results": [
+    {
+      "name": "shipments/new (orderId + warehouseId + items)",
+      "ok": true,
+      "detail": "id=bd4584e6-8614-4fc1-86c1-56a1751977fc",
+      "at": "2026-11-28T19:36:27.683Z"
+    },
+    {
+      "name": "repairs/[id]/parts stock seed",
+      "ok": true,
+      "detail": "stock 200",
+      "at": "2026-11-28T19:36:27.800Z"
+    },
+    {
+      "name": "picking/[id] Pick shipment",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:36:32.053Z"
+    },
+    {
+      "name": "packing/[id] Pack shipment (weight + dimensions)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:36:35.927Z"
+    },
+    {
+      "name": "shipments/[id] Dispatch shipment",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:36:39.996Z"
+    },
+    {
+      "name": "shipments/[id] Mark delivered",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:36:43.831Z"
+    },
+    {
+      "name": "finance/invoices/[id] Issue",
+      "ok": true,
+      "detail": "SKIP — seed invoice status=ISSUED (not DRAFT)",
+      "at": "2026-11-28T19:36:43.852Z"
+    },
+    {
+      "name": "tickets/[id] Reopen",
+      "ok": true,
+      "detail": "SKIP — seed ticket status=IN_PROGRESS (not CLOSED)",
+      "at": "2026-11-28T19:36:43.962Z"
+    },
+    {
+      "name": "cod/collections/[id] Collect COD",
+      "ok": true,
+      "detail": "SKIP — seed collection status=COLLECTED",
+      "at": "2026-11-28T19:36:43.981Z"
+    }
+  ]
+}

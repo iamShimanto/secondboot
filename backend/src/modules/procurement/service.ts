@@ -6,11 +6,13 @@ import { sha256 } from "../../lib/http";
 import { PO_TRANSITIONS, UNIT_TRANSITIONS, assertTransition } from "../../lib/stateMachines";
 import { isValidImei, normalizeIdentifier } from "../../lib/imei";
 import type {
+  ApprovePurchaseOrderInput,
   CreatePurchaseOrderInput,
   CreateSupplierInput,
   CreateSupplierPaymentInput,
   CreateSupplierReturnInput,
   ReceivePurchaseOrderInput,
+  UpdatePurchaseOrderInput,
   UpdateSupplierInput,
 } from "./schemas";
 
@@ -201,6 +203,70 @@ export async function getPurchaseOrder(id: string) {
   return po;
 }
 
+export async function updatePurchaseOrder(
+  id: string,
+  input: UpdatePurchaseOrderInput,
+  actorId: string | null,
+  requestId?: string,
+  expectedVersion?: number,
+) {
+  const updated = await prisma.$transaction(async (tx) => {
+    const po = await tx.purchaseOrder.findUnique({ where: { id }, include: { lines: true } });
+    if (!po) throw notFound("Purchase order not found");
+    // Only a DRAFT can be edited: once submitted, the approval/receipt trail
+    // owns the PO's supplier, warehouse and lines.
+    if (po.status !== "DRAFT") {
+      throw conflict(`Only DRAFT purchase orders can be edited (current: ${po.status})`);
+    }
+    if (expectedVersion !== undefined && po.version !== expectedVersion) {
+      throw conflict(`Purchase order version mismatch: expected ${po.version}`);
+    }
+    if (input.supplierId !== undefined) {
+      const supplier = await tx.supplier.findUnique({ where: { id: input.supplierId } });
+      if (!supplier) throw notFound("Supplier not found");
+    }
+    if (input.warehouseId !== undefined) {
+      const warehouse = await tx.warehouse.findUnique({ where: { id: input.warehouseId } });
+      if (!warehouse) throw notFound("Warehouse not found");
+    }
+    let subtotal: bigint | undefined;
+    if (input.lines !== undefined) {
+      const variantIds = [...new Set(input.lines.map((l) => l.variantId))];
+      const variants = await tx.productVariant.findMany({ where: { id: { in: variantIds } }, select: { id: true } });
+      if (variants.length !== variantIds.length) throw notFound("One or more variants not found");
+      const conditionIds = [...new Set(input.lines.map((l) => l.conditionId).filter((c): c is string => Boolean(c)))];
+      if (conditionIds.length > 0) {
+        const conditions = await tx.conditionDefinition.findMany({ where: { id: { in: conditionIds } }, select: { id: true } });
+        if (conditions.length !== conditionIds.length) throw notFound("One or more conditions not found");
+      }
+      subtotal = input.lines.reduce((a, l) => a + l.unitCost * BigInt(l.orderedQty), 0n);
+      await tx.purchaseOrderLine.deleteMany({ where: { poId: id } });
+      await tx.purchaseOrderLine.createMany({
+        data: input.lines.map((l) => ({
+          poId: id,
+          variantId: l.variantId,
+          conditionId: l.conditionId ?? null,
+          orderedQty: l.orderedQty,
+          unitCost: l.unitCost,
+        })),
+      });
+    }
+    return tx.purchaseOrder.update({
+      where: { id },
+      data: {
+        ...(input.supplierId !== undefined ? { supplierId: input.supplierId } : {}),
+        ...(input.warehouseId !== undefined ? { warehouseId: input.warehouseId } : {}),
+        ...(input.currency !== undefined ? { currency: input.currency } : {}),
+        ...(subtotal !== undefined ? { subtotalMinor: subtotal, totalMinor: subtotal } : {}),
+        version: { increment: 1 },
+      },
+      include: { lines: true, supplier: { select: { id: true, name: true } } },
+    });
+  });
+  await audit(actorId, "purchasing.po.update", "PurchaseOrder", id, { number: updated.number }, requestId);
+  return updated;
+}
+
 export async function submitPurchaseOrder(id: string, actorId: string | null, requestId?: string) {
   const po = await prisma.purchaseOrder.findUnique({ where: { id } });
   if (!po) throw notFound("Purchase order not found");
@@ -210,13 +276,23 @@ export async function submitPurchaseOrder(id: string, actorId: string | null, re
   return updated;
 }
 
-export async function approvePurchaseOrder(id: string, actorId: string | null, requestId?: string) {
+export async function approvePurchaseOrder(
+  id: string,
+  actorId: string | null,
+  requestId?: string,
+  input?: ApprovePurchaseOrderInput,
+) {
   const approved = await prisma.$transaction(async (tx) => {
     const po = await tx.purchaseOrder.findUnique({ where: { id } });
     if (!po) throw notFound("Purchase order not found");
     assertTransition(PO_TRANSITIONS, po.status, "APPROVED", "PurchaseOrder");
     await tx.purchaseApproval.create({
-      data: { poId: id, approverId: actorId ?? "00000000-0000-0000-0000-000000000000", decision: "APPROVED" },
+      data: {
+        poId: id,
+        approverId: actorId ?? "00000000-0000-0000-0000-000000000000",
+        decision: "APPROVED",
+        reason: input?.reason ?? null,
+      },
     });
     return tx.purchaseOrder.update({ where: { id }, data: { status: "APPROVED" } });
   });

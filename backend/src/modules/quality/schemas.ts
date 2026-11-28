@@ -102,6 +102,12 @@ export const createPartSchema = z.object({
   unitCost: nonNegativeMoneySchema.optional(),
 });
 
+export const updatePartSchema = z.object({
+  sku: z.string().min(1).max(100).optional(),
+  name: z.string().min(1).max(200).optional(),
+  unitCost: nonNegativeMoneySchema.optional(),
+});
+
 export const adjustPartStockSchema = z.object({
   warehouseId: uuidSchema,
   quantityDelta: z.number().int().refine((v) => v !== 0, { message: "quantityDelta must not be 0" }),
@@ -117,4 +123,5 @@ export type DiagnoseRepairInput = z.infer<typeof diagnoseRepairSchema>;
 export type ApproveRepairInput = z.infer<typeof approveRepairSchema>;
 export type AddRepairPartInput = z.infer<typeof addRepairPartSchema>;
 export type CreatePartInput = z.infer<typeof createPartSchema>;
+export type UpdatePartInput = z.infer<typeof updatePartSchema>;
 export type AdjustPartStockInput = z.infer<typeof adjustPartStockSchema>;

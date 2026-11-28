@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { LoadingSkeleton } from "@/components/ui";
-import { AdminListPage } from "@/components/templates";
+import { AdminDetailPage } from "@/components/templates";
 
-export const metadata: Metadata = { title: "Pages" };
+export const metadata: Metadata = { title: "Page" };
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   return (
     <Suspense fallback={<div className="container" style={{ paddingTop: 24 }}><LoadingSkeleton rows={5} /></div>}>
-      <AdminListPage title="Pages" endpoint="/admin/pages" permission="cms.read" columns={[{ key: "slug", label: "Slug" }, { key: "title", label: "Title" }, { key: "status", label: "Status" }, { key: "updatedAt", label: "Updated" }]} />
-    </Suspense>
-  );
+      <AdminDetailPage title={"Page"} endpoint={`/admin/pages/${id}`} permission={"content.read"} actions={[{ label: "Publish page", path: "/admin/pages/{id}/publish", method: "POST", confirm: "Publish this page?" }]} editHref={`/admin/cms/pages/${id}/edit`} />
+    </Suspense>  );
 }

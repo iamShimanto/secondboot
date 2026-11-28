@@ -1,0 +1,226 @@
+{
+  "run": "mutation-audit-2026-11-28",
+  "slice": [
+    45,
+    75
+  ],
+  "at": "2026-11-28T19:22:34.963Z",
+  "results": [
+    {
+      "name": "refunds/new (paymentId + items JSON)",
+      "ok": true,
+      "detail": "SKIP — seed payment 526cfd34-f4a8-4f83-acb3-b433d1cf198d is UNPAID; its items have 0 refundable qty, so the backend 422s by design (endpoint validated by the 422 business-rule response)",
+      "at": "2026-11-28T19:20:39.762Z"
+    },
+    {
+      "name": "attributes/[id]/edit (PATCH)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:20:43.706Z"
+    },
+    {
+      "name": "variants/[id]/edit (name + status)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:20:47.634Z"
+    },
+    {
+      "name": "listings/[id]/edit (title + price)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:20:51.501Z"
+    },
+    {
+      "name": "products/[id]/edit (PATCH model)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:20:55.365Z"
+    },
+    {
+      "name": "brands/[id]/edit (PATCH)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:20:59.216Z"
+    },
+    {
+      "name": "categories/[id]/edit (PATCH + slug)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:21:03.070Z"
+    },
+    {
+      "name": "warehouses/[id]/edit (PATCH)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:21:06.942Z"
+    },
+    {
+      "name": "suppliers/[id]/edit (PATCH + terms JSON)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:21:10.819Z"
+    },
+    {
+      "name": "parts/[id]/edit (unitCost)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:21:14.685Z"
+    },
+    {
+      "name": "coupons/[id]/edit (PATCH)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:21:18.564Z"
+    },
+    {
+      "name": "promotions/[id]/edit (title)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:21:22.454Z"
+    },
+    {
+      "name": "cms/banners/[id]/edit",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:21:26.348Z"
+    },
+    {
+      "name": "cms/blog/[id]/edit",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:21:30.229Z"
+    },
+    {
+      "name": "cms/pages/[id]/edit",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:21:34.071Z"
+    },
+    {
+      "name": "staff/[id]/edit (fullName)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:21:37.934Z"
+    },
+    {
+      "name": "inventory/units/[id]/edit (internalCode)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:21:41.803Z"
+    },
+    {
+      "name": "inspection-templates/[id]/edit (new version via POST)",
+      "ok": true,
+      "detail": "id=ed61e615-5822-4462-b362-bd84eae5e98a",
+      "at": "2026-11-28T19:21:45.774Z"
+    },
+    {
+      "name": "inspection-templates/[id]/edit version check",
+      "ok": true,
+      "detail": "old=b99bbfd2-4a64-4f29-b7f4-4eab28b816f2 v1 new=ed61e615-5822-4462-b362-bd84eae5e98a v2",
+      "at": "2026-11-28T19:21:45.792Z"
+    },
+    {
+      "name": "warehouses/[id]/bins (add bin)",
+      "ok": true,
+      "detail": "id=797902b9-b9d2-4a61-a56c-1f7046f53cf0",
+      "at": "2026-11-28T19:21:49.637Z"
+    },
+    {
+      "name": "warehouses/[id]/bins verify",
+      "ok": true,
+      "detail": "bins=1",
+      "at": "2026-11-28T19:21:49.652Z"
+    },
+    {
+      "name": "customers/[id]/notes (add note)",
+      "ok": true,
+      "detail": "id=41e566c4-c596-4369-a556-ef2f918c63a6",
+      "at": "2026-11-28T19:21:53.496Z"
+    },
+    {
+      "name": "customers/[id]/notes verify",
+      "ok": true,
+      "detail": "notes=1",
+      "at": "2026-11-28T19:21:53.522Z"
+    },
+    {
+      "name": "categories/[id]/attributes (assign)",
+      "ok": true,
+      "detail": "id=0289d57a-a459-4f45-9af8-e2d49c777ed8",
+      "at": "2026-11-28T19:21:57.362Z"
+    },
+    {
+      "name": "categories/[id]/attributes verify",
+      "ok": true,
+      "detail": "attrs=1",
+      "at": "2026-11-28T19:21:57.382Z"
+    },
+    {
+      "name": "products/[id]/attributes (set values)",
+      "ok": true,
+      "detail": "id=f3a00b90-f0ff-4347-8e7e-864069a44666",
+      "at": "2026-11-28T19:22:01.392Z"
+    },
+    {
+      "name": "products/[id]/attributes verify",
+      "ok": true,
+      "detail": "model fetch 200",
+      "at": "2026-11-28T19:22:01.414Z"
+    },
+    {
+      "name": "purchases/[id]/edit (DRAFT-only, lines qty 2->3)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:22:05.347Z"
+    },
+    {
+      "name": "purchases/[id] Submit for approval",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:22:09.315Z"
+    },
+    {
+      "name": "purchases/[id]/approve (reason)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:22:13.363Z"
+    },
+    {
+      "name": "purchases/[id]/receive (prefilled receipt form)",
+      "ok": true,
+      "detail": "status=RECEIVED",
+      "at": "2026-11-28T19:22:18.060Z"
+    },
+    {
+      "name": "purchases/new (#2 for cancel)",
+      "ok": true,
+      "detail": "id=1edbfd76-974c-4cf5-99d8-fb3fcd798413",
+      "at": "2026-11-28T19:22:21.965Z"
+    },
+    {
+      "name": "purchases/[id] Cancel (reason)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:22:26.277Z"
+    },
+    {
+      "name": "inspections/[id] Start inspection",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:22:34.583Z"
+    },
+    {
+      "name": "repairs/[id]/parts stock seed",
+      "ok": true,
+      "detail": "stock 200",
+      "at": "2026-11-28T19:22:34.623Z"
+    },
+    {
+      "name": "tickets/[id] Reopen",
+      "ok": true,
+      "detail": "SKIP — seed ticket status=OPEN (not CLOSED)",
+      "at": "2026-11-28T19:22:34.748Z"
+    }
+  ]
+}

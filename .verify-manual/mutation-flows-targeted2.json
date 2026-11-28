@@ -1,0 +1,46 @@
+{
+  "run": "mutation-audit-2026-11-28",
+  "slice": [
+    0,
+    99999
+  ],
+  "at": "2026-11-28T17:57:38.940Z",
+  "results": [
+    {
+      "name": "inventory/units/new (#4 for serialized listing)",
+      "ok": true,
+      "detail": "id=617adc84-7d2d-4329-8995-7213b82e67bf",
+      "at": "2026-11-28T17:57:26.940Z"
+    },
+    {
+      "name": "repairs/[id]/parts stock seed",
+      "ok": true,
+      "detail": "stock 200",
+      "at": "2026-11-28T17:57:28.450Z"
+    },
+    {
+      "name": "inventory/units/[id] Change status (RECEIVED->INSPECTION)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T17:57:36.064Z"
+    },
+    {
+      "name": "finance/invoices/[id] Issue",
+      "ok": true,
+      "detail": "SKIP — seed invoice status=ISSUED (not DRAFT)",
+      "at": "2026-11-28T17:57:36.257Z"
+    },
+    {
+      "name": "tickets/[id] Reopen",
+      "ok": true,
+      "detail": "SKIP — seed ticket status=IN_PROGRESS (not CLOSED)",
+      "at": "2026-11-28T17:57:37.443Z"
+    },
+    {
+      "name": "cod/collections/[id] Collect COD",
+      "ok": true,
+      "detail": "SKIP — seed collection status=COLLECTED",
+      "at": "2026-11-28T17:57:37.638Z"
+    }
+  ]
+}

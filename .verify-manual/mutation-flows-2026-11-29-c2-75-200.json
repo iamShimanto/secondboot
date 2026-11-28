@@ -1,0 +1,316 @@
+{
+  "run": "mutation-audit-2026-11-28",
+  "slice": [
+    75,
+    200
+  ],
+  "at": "2026-11-28T19:25:51.420Z",
+  "results": [
+    {
+      "name": "inspections/[id]/results (submit PASS)",
+      "ok": true,
+      "detail": "id=1cb6ac6b-0208-43d4-ac6c-5b1bc522a702",
+      "at": "2026-11-28T19:23:01.750Z"
+    },
+    {
+      "name": "inspections/[id]/results verify",
+      "ok": true,
+      "detail": "status=PASS",
+      "at": "2026-11-28T19:23:01.777Z"
+    },
+    {
+      "name": "inspections/[id]/review Approve (grade A)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:23:05.705Z"
+    },
+    {
+      "name": "repairs/[id]/diagnosis",
+      "ok": true,
+      "detail": "id=65dfd669-751b-445b-81df-378660f9c670",
+      "at": "2026-11-28T19:23:09.559Z"
+    },
+    {
+      "name": "repairs/[id]/diagnosis verify",
+      "ok": true,
+      "detail": "status=DIAGNOSED",
+      "at": "2026-11-28T19:23:09.578Z"
+    },
+    {
+      "name": "repairs/[id]/review Approve (estimateMinor)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:23:13.484Z"
+    },
+    {
+      "name": "repairs/[id]/review Start",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:23:17.425Z"
+    },
+    {
+      "name": "repairs/[id]/parts stock seed",
+      "ok": true,
+      "detail": "stock 200",
+      "at": "2026-11-28T19:23:17.465Z"
+    },
+    {
+      "name": "repairs/[id]/parts (add part)",
+      "ok": true,
+      "detail": "id=65dfd669-751b-445b-81df-378660f9c670",
+      "at": "2026-11-28T19:23:21.439Z"
+    },
+    {
+      "name": "repairs/[id]/parts verify",
+      "ok": true,
+      "detail": "partUsages=1",
+      "at": "2026-11-28T19:23:21.457Z"
+    },
+    {
+      "name": "inventory/units/[id] Change status (repair unit RECEIVED->INSPECTION)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:23:25.449Z"
+    },
+    {
+      "name": "repairs/[id]/review Complete",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:23:29.423Z"
+    },
+    {
+      "name": "repairs/[id]/review Close",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:23:33.319Z"
+    },
+    {
+      "name": "delivery-exceptions/[id] Report exception",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:23:37.402Z"
+    },
+    {
+      "name": "inventory/units/[id] Change status (RECEIVED->INSPECTION)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:23:41.362Z"
+    },
+    {
+      "name": "inventory/adjustments/[id] Approve",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:23:45.322Z"
+    },
+    {
+      "name": "inventory/counts/[id] Complete",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:23:49.120Z"
+    },
+    {
+      "name": "inventory/counts/[id] Approve",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:23:53.081Z"
+    },
+    {
+      "name": "inventory/transfers/[id] Dispatch",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:23:56.934Z"
+    },
+    {
+      "name": "inventory/transfers/[id] Receive",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:24:00.722Z"
+    },
+    {
+      "name": "coupons/[id] Deactivate (reason)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:24:04.540Z"
+    },
+    {
+      "name": "promotions/[id] Schedule (dates)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:24:08.735Z"
+    },
+    {
+      "name": "promotions/[id] Activate",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:24:12.603Z"
+    },
+    {
+      "name": "promotions/[id] Deactivate",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:24:16.433Z"
+    },
+    {
+      "name": "cms/banners/[id] Publish",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:24:20.323Z"
+    },
+    {
+      "name": "cms/banners/[id] Unpublish",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:24:24.135Z"
+    },
+    {
+      "name": "cms/blog/[id] Publish",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:24:28.100Z"
+    },
+    {
+      "name": "cms/pages/[id] Publish",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:24:32.201Z"
+    },
+    {
+      "name": "finance/expenses/[id] Approve",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:24:36.218Z"
+    },
+    {
+      "name": "finance/expenses/new (#2 for reject)",
+      "ok": true,
+      "detail": "id=f2ae5c0d-97d4-4b91-923b-2fbcf2a37461",
+      "at": "2026-11-28T19:24:40.122Z"
+    },
+    {
+      "name": "finance/expenses/[id] Reject",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:24:43.850Z"
+    },
+    {
+      "name": "finance/invoices/[id] Issue",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:24:47.937Z"
+    },
+    {
+      "name": "finance/payments/[id] Reconcile",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:24:51.820Z"
+    },
+    {
+      "name": "roles/[id] Edit permissions",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:24:55.858Z"
+    },
+    {
+      "name": "staff/[id] Change role",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:24:59.871Z"
+    },
+    {
+      "name": "integrations/[provider] Save settings",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:25:03.831Z"
+    },
+    {
+      "name": "integrations/[provider] Test connection",
+      "ok": true,
+      "detail": "provider=courier; toast=completed; Skip to main content | SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Attributes | Conditions | ",
+      "at": "2026-11-28T19:25:08.180Z"
+    },
+    {
+      "name": "settings save (PATCH /admin/settings store_name)",
+      "ok": true,
+      "detail": "value=\"SecondBoot (audit)\"",
+      "at": "2026-11-28T19:25:12.107Z"
+    },
+    {
+      "name": "settings restore (store_name)",
+      "ok": true,
+      "detail": "value=\"SecondBoot\"",
+      "at": "2026-11-28T19:25:14.186Z"
+    },
+    {
+      "name": "integrations/jobs/[id] Retry job",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:25:18.141Z"
+    },
+    {
+      "name": "tickets/[id] Reply",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:25:22.066Z"
+    },
+    {
+      "name": "tickets/[id] Assign",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:25:25.836Z"
+    },
+    {
+      "name": "tickets/[id] Reopen",
+      "ok": true,
+      "detail": "SKIP — seed ticket status=IN_PROGRESS (not CLOSED)",
+      "at": "2026-11-28T19:25:25.855Z"
+    },
+    {
+      "name": "cod/collections/[id] Collect COD",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:25:29.695Z"
+    },
+    {
+      "name": "cod/settlements/new (period window)",
+      "ok": true,
+      "detail": "SKIP — no UNSETTLED COLLECTED COD collections exist; the only one is claimed by the seed settlement, so the backend 422s by design (a fresh COD order chain is needed for the happy path)",
+      "at": "2026-11-28T19:25:29.708Z"
+    },
+    {
+      "name": "refunds/[id] Reject (reason)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:25:33.531Z"
+    },
+    {
+      "name": "returns/[id]/review Start review",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:25:37.398Z"
+    },
+    {
+      "name": "pickups/[id] renders return record",
+      "ok": true,
+      "detail": "pickup actions visible",
+      "at": "2026-11-28T19:25:38.976Z"
+    },
+    {
+      "name": "warranty/claims/[id]/review Start review",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:25:42.911Z"
+    },
+    {
+      "name": "service-jobs/[id] Diagnose job",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:25:46.846Z"
+    },
+    {
+      "name": "service-jobs/[id] Complete job",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:25:50.842Z"
+    }
+  ]
+}

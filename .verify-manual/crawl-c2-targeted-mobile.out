@@ -1,0 +1,7 @@
+home 200
+backend ready 200
+crawling 3 routes [0..0) viewport=mobile
+pass 306 /brands/[slug] 200 
+pass 311 /categories/[...slug] 200 
+pass 344 /products/[slug] 200 
+done

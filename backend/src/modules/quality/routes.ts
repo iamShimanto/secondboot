@@ -13,6 +13,7 @@ import {
   createRepairSchema,
   diagnoseRepairSchema,
   submitInspectionResultsSchema,
+  updatePartSchema,
 } from "./schemas";
 import { parseSort } from "../../lib/admin-read";
 import * as quality from "./service";
@@ -202,6 +203,15 @@ qualityRouter.post(
 );
 
 qualityRouter.post(
+  "/admin/repairs/:id/start",
+  requireAuth,
+  requirePermission("quality.repair"),
+  asyncHandler(async (req, res) => {
+    res.json({ data: await quality.startRepair(param(req, "id"), req.userId ?? null, req.requestId) });
+  }),
+);
+
+qualityRouter.post(
   "/admin/repairs/:id/parts",
   requireAuth,
   requirePermission("quality.repair"),
@@ -256,6 +266,16 @@ qualityRouter.post(
     const input = createPartSchema.parse(req.body);
     const row = await quality.createPart(input, req.userId ?? null, req.requestId);
     res.status(201).json({ data: row });
+  }),
+);
+
+qualityRouter.patch(
+  "/admin/parts/:id",
+  requireAuth,
+  requirePermission("quality.update"),
+  asyncHandler(async (req, res) => {
+    const input = updatePartSchema.parse(req.body);
+    res.json({ data: await quality.updatePart(param(req, "id"), input, req.userId ?? null, req.requestId) });
   }),
 );
 

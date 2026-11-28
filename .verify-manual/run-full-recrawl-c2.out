@@ -1,0 +1,448 @@
+results.jsonl lines before: 779
+=== desktop batch 0-59 2026-11-28T19:38:35Z ===
+stopped
+backend pid 33192 port 4001 frontend pid 33193
+home 200
+{"status":"ready","checks":{"db":"ok","redis":"ok"}}
+crawling 59 routes [0..59) viewport=desktop
+pass 000 / 200 
+pass 001 /about 200 
+pass 002 /accessibility 200 
+pass 003 /account 200 
+pass 004 /account/addresses 200 
+FAIL 005 /account/addresses/[id]/edit 200 1 console error(s); 1 failed API request(s)
+pass 006 /account/addresses/new 200 
+pass 007 /account/notifications 200 
+pass 008 /account/orders 200 
+pass 009 /account/orders/[id] 200 
+pass 010 /account/orders/[id]/cancel 200 
+FAIL 011 /account/orders/[id]/invoice 200 1 console error(s); 1 failed API request(s); error-state text on page
+pass 012 /account/orders/[id]/tracking 200 
+pass 013 /account/preferences 200 
+pass 014 /account/privacy 200 
+pass 015 /account/profile 200 
+pass 016 /account/recently-viewed 200 
+pass 017 /account/refunds 200 
+FAIL 018 /account/refunds/[id] 200 1 console error(s); 1 failed API request(s)
+pass 019 /account/returns 200 
+FAIL 020 /account/returns/[id] 200 1 console error(s); 1 failed API request(s)
+pass 021 /account/returns/new 200 
+pass 022 /account/security 200 
+pass 023 /account/sessions 200 
+pass 024 /account/tickets 200 
+FAIL 025 /account/tickets/[id] 200 1 console error(s); 1 failed API request(s)
+pass 026 /account/tickets/new 200 empty-state text on page
+pass 027 /account/warranty 200 
+pass 028 /account/warranty/[id] 200 
+pass 029 /account/warranty/new 200 
+pass 030 /account/wishlist 200 empty-state text on page
+pass 031 /admin 200 
+pass 032 /admin/activity 200 
+pass 033 /admin/alerts 200 
+pass 034 /admin/attribute-groups 200 
+pass 035 /admin/attribute-groups/[id] 200 
+pass 036 /admin/attributes 200 
+pass 037 /admin/attributes/[id] 200 
+pass 038 /admin/attributes/[id]/edit 200 
+pass 039 /admin/attributes/new 200 
+pass 040 /admin/audit 200 
+SKIP 041 /admin/audit/[id] - no seed record for the dynamic segment
+pass 042 /admin/barcodes 200 
+pass 043 /admin/brands 200 
+pass 044 /admin/brands/[id] 200 
+pass 045 /admin/brands/[id]/edit 200 
+pass 046 /admin/brands/new 200 
+pass 047 /admin/bundles 200 
+pass 048 /admin/bundles/[id] 200 
+pass 049 /admin/bundles/new 200 
+pass 050 /admin/categories 200 
+pass 051 /admin/categories/[id] 200 
+pass 052 /admin/categories/[id]/attributes 200 
+pass 053 /admin/categories/[id]/edit 200 empty-state text on page
+pass 054 /admin/categories/new 200 empty-state text on page
+pass 055 /admin/categories/tree 200 
+pass 056 /admin/cms 200 
+FAIL 057 /admin/cms/banners 200 1 console error(s); 1 failed API request(s)
+pass 058 /admin/cms/banners/[id] 200 
+done
+=== desktop batch 60-119 2026-11-28T19:43:43Z ===
+stopped
+backend pid 35703 port 4001 frontend pid 35704
+home 200
+{"status":"ready","checks":{"db":"ok","redis":"ok"}}
+crawling 59 routes [60..119) viewport=desktop
+pass 060 /admin/cms/blog 200 
+pass 061 /admin/cms/blog/[id] 200 
+pass 062 /admin/cms/blog/categories 200 
+pass 063 /admin/cms/blog/new 200 
+pass 064 /admin/cms/faqs 200 
+pass 065 /admin/cms/footer 200 
+pass 066 /admin/cms/homepage 200 
+pass 067 /admin/cms/navigation 200 empty-state text on page
+pass 068 /admin/cms/pages 200 
+pass 069 /admin/cms/pages/[id] 200 
+pass 070 /admin/cms/pages/[id]/preview 200 
+pass 071 /admin/cms/pages/new 200 
+pass 072 /admin/cms/policies 200 
+pass 073 /admin/cms/policies/[id] 200 
+pass 074 /admin/cod/collections 200 
+pass 075 /admin/cod/settlements 200 
+pass 076 /admin/cod/settlements/[id] 200 
+pass 077 /admin/compatibility 200 empty-state text on page
+pass 078 /admin/conditions 200 
+pass 079 /admin/conditions/[id] 200 
+pass 080 /admin/coupons 200 
+pass 081 /admin/coupons/[id] 200 
+pass 082 /admin/coupons/[id]/redemptions 200 empty-state text on page
+pass 083 /admin/coupons/new 200 
+pass 084 /admin/customers 200 
+pass 085 /admin/customers/[id] 200 
+pass 086 /admin/customers/[id]/claims 200 
+pass 087 /admin/customers/[id]/notes 200 
+pass 088 /admin/customers/[id]/orders 200 
+pass 089 /admin/delivery-exceptions 200 
+pass 090 /admin/delivery-exceptions/[id] 200 
+pass 091 /admin/finance 200 
+pass 092 /admin/finance/accounts 200 
+pass 093 /admin/finance/cod 200 
+pass 094 /admin/finance/credit-notes 200 
+pass 095 /admin/finance/credit-notes/[id] 200 
+pass 096 /admin/finance/expenses 200 
+pass 097 /admin/finance/expenses/[id] 200 
+pass 098 /admin/finance/expenses/new 200 
+pass 099 /admin/finance/invoices 200 
+pass 100 /admin/finance/invoices/[id] 200 
+pass 101 /admin/finance/journals 200 
+SKIP 102 /admin/finance/journals/[id] - no seed record for the dynamic segment
+pass 103 /admin/finance/margins 200 
+pass 104 /admin/finance/payments 200 
+pass 105 /admin/finance/payments/[id] 200 
+pass 106 /admin/finance/periods 200 
+pass 107 /admin/finance/reconciliation 200 
+pass 108 /admin/finance/reconciliation/[id] 200 
+pass 109 /admin/finance/supplier-balances 200 
+pass 110 /admin/grading-rules 200 
+pass 111 /admin/identifiers 200 
+pass 112 /admin/inspection-templates 200 
+pass 113 /admin/inspection-templates/[id] 200 
+pass 114 /admin/inspection-templates/[id]/edit 200 
+pass 115 /admin/inspection-templates/new 200 
+pass 116 /admin/inspections 200 
+pass 117 /admin/inspections/[id] 200 
+pass 118 /admin/inspections/[id]/results 200 
+done
+=== desktop batch 120-179 2026-11-28T19:49:26Z ===
+stopped
+backend pid 39917 port 4001 frontend pid 39918
+home 200
+{"status":"ready","checks":{"db":"ok","redis":"ok"}}
+crawling 59 routes [120..179) viewport=desktop
+pass 120 /admin/inspections/new 200 
+pass 121 /admin/integrations 200 
+pass 122 /admin/integrations/[provider] 200 
+pass 123 /admin/integrations/events 200 
+pass 124 /admin/integrations/events/[id] 200 
+pass 125 /admin/integrations/health 200 
+pass 126 /admin/integrations/jobs 200 
+pass 127 /admin/integrations/jobs/[id] 200 
+pass 128 /admin/inventory 200 
+pass 129 /admin/inventory/adjustments 200 
+pass 130 /admin/inventory/adjustments/[id] 200 
+pass 131 /admin/inventory/adjustments/new 200 
+pass 132 /admin/inventory/balances 200 
+pass 133 /admin/inventory/batches 200 
+pass 134 /admin/inventory/batches/[id] 200 
+pass 135 /admin/inventory/counts 200 
+pass 136 /admin/inventory/counts/[id] 200 
+pass 137 /admin/inventory/counts/new 200 
+pass 138 /admin/inventory/damaged 200 empty-state text on page
+pass 139 /admin/inventory/movements 200 
+pass 140 /admin/inventory/quarantine 200 empty-state text on page
+pass 141 /admin/inventory/reservations 200 
+SKIP 142 /admin/inventory/reservations/[id] - no seed record for the dynamic segment
+pass 143 /admin/inventory/transfers 200 
+pass 144 /admin/inventory/transfers/[id] 200 
+pass 145 /admin/inventory/transfers/[id]/receive 200 
+pass 146 /admin/inventory/transfers/new 200 
+pass 147 /admin/inventory/units 200 
+pass 148 /admin/inventory/units/[id] 200 
+pass 149 /admin/inventory/units/[id]/costs 200 
+pass 150 /admin/inventory/units/[id]/edit 200 
+pass 151 /admin/inventory/units/[id]/history 200 empty-state text on page
+pass 152 /admin/inventory/units/[id]/identifiers 200 
+pass 153 /admin/inventory/units/new 200 
+pass 154 /admin/listings 200 
+pass 155 /admin/listings/[id] 200 
+pass 156 /admin/listings/[id]/edit 200 
+pass 157 /admin/listings/new 200 empty-state text on page
+pass 158 /admin/listings/scheduled 200 
+pass 159 /admin/marketing 200 
+pass 160 /admin/marketing/notifications 200 
+pass 161 /admin/marketing/notifications/[id] 200 
+pass 162 /admin/marketing/redirects 200 
+pass 163 /admin/marketing/seo 200 
+pass 164 /admin/orders 200 
+pass 165 /admin/orders/[id] 200 
+pass 166 /admin/orders/[id]/fulfillment 200 
+pass 167 /admin/orders/[id]/history 200 
+pass 168 /admin/orders/[id]/payment 200 empty-state text on page
+pass 169 /admin/orders/cancellations 200 
+pass 170 /admin/orders/cancellations/[id] 200 
+pass 171 /admin/orders/queue 200 
+pass 172 /admin/packing 200 
+FAIL 173 /admin/packing/[id] 200 1 console error(s); 1 failed API request(s); error-state text on page
+pass 174 /admin/parts 200 
+pass 175 /admin/parts/[id] 200 
+pass 176 /admin/parts/[id]/edit 200 empty-state text on page
+pass 177 /admin/parts/movements 200 
+pass 178 /admin/parts/new 200 empty-state text on page
+done
+=== desktop batch 180-239 2026-11-28T19:54:00Z ===
+stopped
+backend pid 41973 port 4001 frontend pid 41974
+home 200
+{"status":"ready","checks":{"db":"ok","redis":"ok"}}
+crawling 59 routes [180..239) viewport=desktop
+pass 180 /admin/permissions 200 
+pass 181 /admin/picking 200 
+FAIL 182 /admin/picking/[id] 200 1 console error(s); 1 failed API request(s); error-state text on page
+pass 183 /admin/pickups 200 
+pass 184 /admin/pickups/[id] 200 
+pass 185 /admin/pricing 200 empty-state text on page
+pass 186 /admin/pricing/bulk 200 empty-state text on page
+pass 187 /admin/pricing/history 200 empty-state text on page
+pass 188 /admin/products 200 
+pass 189 /admin/products/[id] 200 
+pass 190 /admin/products/[id]/attributes 200 
+pass 191 /admin/products/[id]/edit 200 
+pass 192 /admin/products/[id]/history 200 
+pass 193 /admin/products/[id]/media 200 
+pass 194 /admin/products/[id]/variants 200 
+pass 195 /admin/products/export 200 
+pass 196 /admin/products/import 200 
+SKIP 197 /admin/products/import/[id] - no seed record for the dynamic segment
+pass 198 /admin/products/new 200 
+pass 199 /admin/promotions 200 
+pass 200 /admin/promotions/[id] 200 
+pass 201 /admin/promotions/[id]/edit 200 
+pass 202 /admin/promotions/new 200 
+pass 203 /admin/purchases 200 
+pass 204 /admin/purchases/[id] 200 
+pass 205 /admin/purchases/[id]/approve 200 
+pass 206 /admin/purchases/[id]/edit 200 
+pass 207 /admin/purchases/[id]/receive 200 
+pass 208 /admin/purchases/new 200 
+pass 209 /admin/quality-control 200 
+pass 210 /admin/quality-control/reinspection 200 empty-state text on page
+pass 211 /admin/receipts 200 
+pass 212 /admin/receipts/[id] 200 
+pass 213 /admin/refunds 200 
+pass 214 /admin/refunds/[id] 200 
+pass 215 /admin/repairs 200 
+pass 216 /admin/repairs/[id] 200 
+pass 217 /admin/repairs/[id]/costs 200 
+pass 218 /admin/repairs/[id]/diagnosis 200 
+pass 219 /admin/repairs/[id]/parts 200 
+pass 220 /admin/repairs/[id]/review 200 
+pass 221 /admin/repairs/new 200 
+pass 222 /admin/replacements 200 
+pass 223 /admin/replacements/[id] 200 
+pass 224 /admin/reports 200 
+pass 225 /admin/reports/customers 200 
+pass 226 /admin/reports/exports 200 
+pass 227 /admin/reports/exports/[id] 200 
+pass 228 /admin/reports/inventory 200 
+pass 229 /admin/reports/profit 200 
+pass 230 /admin/reports/purchasing 200 
+pass 231 /admin/reports/returns 200 
+pass 232 /admin/reports/sales 200 
+pass 233 /admin/reports/warranty 200 
+pass 234 /admin/returns 200 
+pass 235 /admin/returns/[id] 200 
+pass 236 /admin/returns/[id]/inspection 200 
+pass 237 /admin/returns/[id]/intake 200 
+pass 238 /admin/returns/[id]/resolution 200 
+done
+=== desktop batch 240-299 2026-11-28T19:59:15Z ===
+stopped
+backend pid 45162 port 4001 frontend pid 45163
+home 200
+{"status":"ready","checks":{"db":"ok","redis":"ok"}}
+crawling 59 routes [240..299) viewport=desktop
+pass 240 /admin/roles 200 
+pass 241 /admin/roles/[id] 200 
+pass 242 /admin/roles/new 200 
+pass 243 /admin/search 200 
+pass 244 /admin/service-jobs 200 
+pass 245 /admin/service-jobs/[id] 200 
+pass 246 /admin/settings 200 
+pass 247 /admin/settings/business 200 
+pass 248 /admin/settings/checkout 200 
+pass 249 /admin/settings/notifications 200 
+pass 250 /admin/settings/security 200 
+pass 251 /admin/settings/shipping-rates 200 
+pass 252 /admin/settings/shipping-rates/[id] 200 
+pass 253 /admin/settings/shipping-zones 200 
+pass 254 /admin/settings/shipping-zones/[id] 200 
+pass 255 /admin/settings/tax 200 
+pass 256 /admin/settings/warranty 200 
+pass 257 /admin/shipments 200 
+pass 258 /admin/shipments/[id] 200 
+pass 259 /admin/shipments/[id]/dispatch 200 
+pass 260 /admin/shipments/[id]/tracking 200 
+pass 261 /admin/shipments/new 200 
+pass 262 /admin/staff 200 
+pass 263 /admin/staff/[id] 200 
+pass 264 /admin/staff/[id]/edit 200 
+pass 265 /admin/staff/new 200 
+pass 266 /admin/supplier-payments 200 
+pass 267 /admin/supplier-payments/[id] 200 
+pass 268 /admin/supplier-payments/new 200 
+pass 269 /admin/supplier-returns 200 
+pass 270 /admin/supplier-returns/[id] 200 
+pass 271 /admin/supplier-returns/new 200 
+pass 272 /admin/suppliers 200 
+pass 273 /admin/suppliers/[id] 200 
+pass 274 /admin/suppliers/[id]/balance 200 
+pass 275 /admin/suppliers/[id]/edit 200 empty-state text on page
+pass 276 /admin/suppliers/[id]/payments 200 
+pass 277 /admin/suppliers/[id]/purchases 200 
+pass 278 /admin/suppliers/new 200 empty-state text on page
+pass 279 /admin/tasks 200 
+pass 280 /admin/tickets 200 
+pass 281 /admin/tickets/[id] 200 
+pass 282 /admin/tickets/assigned 200 
+pass 283 /admin/tickets/unassigned 200 
+pass 284 /admin/variants 200 
+pass 285 /admin/variants/[id] 200 
+pass 286 /admin/variants/[id]/edit 200 
+pass 287 /admin/variants/new 200 
+pass 288 /admin/warehouses 200 
+pass 289 /admin/warehouses/[id] 200 
+pass 290 /admin/warehouses/[id]/bins 200 
+pass 291 /admin/warehouses/[id]/edit 200 
+pass 292 /admin/warehouses/[id]/stock 200 
+pass 293 /admin/warehouses/new 200 
+pass 294 /admin/warranty/claims 200 
+pass 295 /admin/warranty/claims/[id] 200 
+pass 296 /admin/warranty/claims/[id]/resolution 200 
+pass 297 /admin/warranty/claims/[id]/review 200 
+pass 298 /admin/warranty/policies 200 
+done
+=== desktop batch 300-355 2026-11-28T20:04:55Z ===
+stopped
+backend pid 48327 port 4001 frontend pid 48328
+home 200
+{"status":"ready","checks":{"db":"ok","redis":"ok"}}
+crawling 55 routes [300..355) viewport=desktop
+pass 300 /admin/warranty/policies/new 200 
+pass 301 /auth/recovery 200 
+pass 302 /blog 200 
+pass 303 /blog/[slug] 200 
+pass 304 /blog/category/[slug] 200 
+pass 305 /brands 200 
+SKIP 306 /brands/[slug] - no seed record for the dynamic segment
+pass 307 /bundles 200 
+pass 308 /bundles/[slug] 200 
+pass 309 /cart 200 empty-state text on page
+pass 310 /categories 200 
+SKIP 311 /categories/[...slug] - no seed record for the dynamic segment
+pass 312 /checkout 200 
+pass 313 /checkout/address 200 
+pass 314 /checkout/cancelled 200 
+pass 315 /checkout/delivery 200 
+pass 316 /checkout/failed 200 
+pass 317 /checkout/payment 200 
+pass 318 /checkout/pending 200 
+pass 319 /checkout/retry 200 
+pass 320 /checkout/review 200 
+pass 321 /checkout/success 200 
+pass 322 /collections 200 
+SKIP 323 /collections/[slug] - no seed record for the dynamic segment
+pass 324 /compare 200 
+pass 325 /compatibility 200 
+pass 326 /condition-guide 200 
+pass 327 /contact 200 
+pass 328 /deals 200 
+pass 329 /deals/[slug] 200 
+pass 330 /faq 200 
+pass 331 /forgot-password 200 
+pass 332 /guides 200 
+pass 333 /guides/[slug] 200 
+pass 334 /help 200 
+pass 335 /help/[slug] 200 
+pass 336 /inspection-guide 200 
+pass 337 /login 200 
+pass 338 /mfa 200 
+pass 339 /new-arrivals 200 
+pass 340 /open-box 200 
+pass 341 /pre-owned 200 
+pass 342 /privacy-policy 200 
+pass 343 /products 200 
+SKIP 344 /products/[slug] - no seed record for the dynamic segment
+pass 345 /refurbished 200 
+pass 346 /register 200 
+pass 347 /reset-password 200 
+pass 348 /return-policy 200 
+pass 349 /search 200 
+pass 350 /shipping-policy 200 
+pass 351 /terms 200 
+pass 352 /track-order 200 
+pass 353 /verify-email 200 
+pass 354 /warranty-lookup 200 
+done
+=== mobile 28 rich pages 2026-11-28T20:07:54Z ===
+home 200
+{"status":"ready","checks":{"db":"ok","redis":"ok"}}
+crawling 28 routes [0..0) viewport=mobile
+pass 000 / 200 
+pass 001 /about 200 
+pass 003 /account 200 
+pass 008 /account/orders 200 horizontal overflow
+pass 009 /account/orders/[id] 200 
+pass 030 /account/wishlist 200 empty-state text on page
+pass 302 /blog 200 
+pass 305 /brands 200 
+SKIP 306 /brands/[slug] - no seed record for the dynamic segment
+pass 309 /cart 200 empty-state text on page
+pass 310 /categories 200 
+SKIP 311 /categories/[...slug] - no seed record for the dynamic segment
+pass 312 /checkout 200 
+pass 313 /checkout/address 200 
+pass 315 /checkout/delivery 200 
+pass 317 /checkout/payment 200 
+pass 320 /checkout/review 200 
+pass 321 /checkout/success 200 
+pass 324 /compare 200 
+pass 327 /contact 200 
+pass 328 /deals 200 
+pass 334 /help 200 
+pass 337 /login 200 
+pass 343 /products 200 
+SKIP 344 /products/[slug] - no seed record for the dynamic segment
+pass 346 /register 200 
+pass 349 /search 200 
+pass 352 /track-order 200 
+done
+=== key flows 2026-11-28T20:09:10Z ===
+results.jsonl lines after: 1157
+{
+  "desktop:fail": 8,
+  "desktop:pass": 313,
+  "desktop:pass-empty": 21,
+  "desktop:unresolvable-id": 8,
+  "mobile:pass": 23,
+  "mobile:pass-empty": 2,
+  "mobile:unresolvable-id": 3
+}
+FAILS: 8
+FAIL desktop /account/addresses/[id]/edit ['401 /api/v1/auth/me'] ['1 console error(s)', '1 failed API request(s)']
+FAIL desktop /account/orders/[id]/invoice ['404 /api/v1/account/orders/d961548b-a0a0-406a-bb18-afd3b0046681/invoice'] ['1 console error(s)', '1 failed API request(s)', 'error-state text on page']
+FAIL desktop /account/refunds/[id] ['401 /api/v1/auth/me'] ['1 console error(s)', '1 failed API request(s)']
+FAIL desktop /account/returns/[id] ['401 /api/v1/auth/me'] ['1 console error(s)', '1 failed API request(s)']
+FAIL desktop /account/tickets/[id] ['401 /api/v1/auth/me'] ['1 console error(s)', '1 failed API request(s)']
+FAIL desktop /admin/cms/banners ['500 /api/v1/catalog/categories?limit=12'] ['1 console error(s)', '1 failed API request(s)']
+FAIL desktop /admin/packing/[id] ['404 /api/v1/admin/shipments/d3d0d2d0-15dd-4533-b390-8773620f455f'] ['1 console error(s)', '1 failed API request(s)', 'error-state text on page']
+FAIL desktop /admin/picking/[id] ['404 /api/v1/admin/shipments/d2f70b16-696a-48b7-87a5-adc9cf587495'] ['1 console error(s)', '1 failed API request(s)', 'error-state text on page']
+UNRESOLVABLE: 11
+done

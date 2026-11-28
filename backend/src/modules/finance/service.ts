@@ -100,6 +100,14 @@ export async function listExpenses(limit: number, offset: number) {
   return { rows, total };
 }
 
+// Phase C: no single-GET existed, so the expenses [id] page could only show
+// the list — approve/reject had nowhere to live. Detail read for the page.
+export async function getExpense(id: string) {
+  const expense = await prisma.expense.findUnique({ where: { id } });
+  if (!expense) throw notFound("Expense not found");
+  return expense;
+}
+
 export async function createExpense(input: ExpenseInput, actorId: string, requestId: string) {
   if (input.amountMinor <= 0n) throw unprocessable("Expense amount must be greater than zero");
   const created = await prisma.expense.create({ data: { category: input.category, description: input.description, amountMinor: input.amountMinor } });

@@ -4,6 +4,7 @@ import { authenticate, requireAuth, requireAuthAllowMfaPending, requireStaff, se
 import { auditLog } from "../../lib/audit";
 import {
   challengeMfa,
+  changePassword,
   clearSessionCookie,
   confirmMfa,
   enrollMfa,
@@ -23,6 +24,7 @@ import {
   verifyEmailToken,
 } from "./service";
 import {
+  changePasswordSchema,
   forgotPasswordSchema,
   loginSchema,
   mfaChallengeSchema,
@@ -88,6 +90,16 @@ authRouter.get(
   asyncHandler(async (req, res) => {
     const user = await getPublicUser(req.userId as string);
     res.status(200).json({ data: { user } });
+  }),
+);
+
+authRouter.post(
+  "/change-password",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const input = changePasswordSchema.parse(req.body);
+    await changePassword(req.userId as string, req.sessionId, input, req.requestId);
+    res.status(200).json({ data: { changed: true, message: "Password changed. Other sessions were revoked." } });
   }),
 );
 

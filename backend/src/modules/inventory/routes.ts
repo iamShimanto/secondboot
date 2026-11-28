@@ -11,7 +11,9 @@ import {
   createUnitSchema,
   createWarehouseSchema,
   rejectAdjustmentSchema,
+  updateUnitSchema,
   updateUnitStatusSchema,
+  updateWarehouseSchema,
 } from "./schemas";
 import * as inventory from "./service";
 
@@ -72,6 +74,20 @@ inventoryRouter.get(
   ...read,
   asyncHandler(async (req, res) => {
     res.json({ data: await inventory.getUnitDetail(param(req, "id")) });
+  }),
+);
+
+inventoryRouter.patch(
+  "/admin/units/:id",
+  requireAuth,
+  requirePermission("inventory.update"),
+  asyncHandler(async (req, res) => {
+    const input = updateUnitSchema.parse(req.body);
+    const headerVersion = Number(req.header("if-match"));
+    const expectedVersion = Number.isInteger(headerVersion) && headerVersion > 0 ? headerVersion : undefined;
+    res.json({
+      data: await inventory.updateUnit(param(req, "id"), input, req.userId ?? null, req.requestId, expectedVersion),
+    });
   }),
 );
 
@@ -338,6 +354,17 @@ inventoryRouter.get(
   requireWarehouseScopeById,
   asyncHandler(async (req, res) => {
     res.json({ data: await inventory.getWarehouse(param(req, "id")) });
+  }),
+);
+
+inventoryRouter.patch(
+  "/admin/warehouses/:id",
+  requireAuth,
+  requirePermission("inventory.update"),
+  requireWarehouseScopeById,
+  asyncHandler(async (req, res) => {
+    const input = updateWarehouseSchema.parse(req.body);
+    res.json({ data: await inventory.updateWarehouse(param(req, "id"), input, req.userId ?? null, req.requestId) });
   }),
 );
 

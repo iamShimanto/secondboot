@@ -173,6 +173,7 @@ export const api = createApi({
 export const {
   useGetListQuery,
   useGetOneQuery,
+  useLazyGetOneQuery,
   useGetMeQuery,
   useLoginMutation,
   useRegisterMutation,

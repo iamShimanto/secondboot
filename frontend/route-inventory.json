@@ -2108,8 +2108,8 @@
   {
     "route": "/track-order",
     "file": "src/app/track-order/page.tsx",
-    "kind": "track-order",
-    "api": "GET /orders/guest/track?number=\u2026&token=\u2026"
+    "kind": "hand-written",
+    "api": "\u2014"
   },
   {
     "route": "/verify-email",
@@ -2126,6 +2126,126 @@
   {
     "route": "/warranty-policy",
     "file": "src/app/warranty-policy/page.tsx",
+    "kind": "hand-written",
+    "api": "\u2014"
+  },
+  {
+    "route": "/admin/cms/banners/[id]/edit",
+    "file": "src/app/admin/cms/banners/[id]/edit/page.tsx",
+    "kind": "hand-written",
+    "api": "\u2014"
+  },
+  {
+    "route": "/admin/cms/blog/[id]/edit",
+    "file": "src/app/admin/cms/blog/[id]/edit/page.tsx",
+    "kind": "hand-written",
+    "api": "\u2014"
+  },
+  {
+    "route": "/admin/cms/blog/categories/new",
+    "file": "src/app/admin/cms/blog/categories/new/page.tsx",
+    "kind": "hand-written",
+    "api": "\u2014"
+  },
+  {
+    "route": "/admin/cms/faqs/new",
+    "file": "src/app/admin/cms/faqs/new/page.tsx",
+    "kind": "hand-written",
+    "api": "\u2014"
+  },
+  {
+    "route": "/admin/cms/pages/[id]/edit",
+    "file": "src/app/admin/cms/pages/[id]/edit/page.tsx",
+    "kind": "hand-written",
+    "api": "\u2014"
+  },
+  {
+    "route": "/admin/cms/policies/new",
+    "file": "src/app/admin/cms/policies/new/page.tsx",
+    "kind": "hand-written",
+    "api": "\u2014"
+  },
+  {
+    "route": "/admin/cod/collections/[id]",
+    "file": "src/app/admin/cod/collections/[id]/page.tsx",
+    "kind": "hand-written",
+    "api": "\u2014"
+  },
+  {
+    "route": "/admin/cod/settlements/new",
+    "file": "src/app/admin/cod/settlements/new/page.tsx",
+    "kind": "hand-written",
+    "api": "\u2014"
+  },
+  {
+    "route": "/admin/coupons/[id]/edit",
+    "file": "src/app/admin/coupons/[id]/edit/page.tsx",
+    "kind": "hand-written",
+    "api": "\u2014"
+  },
+  {
+    "route": "/admin/finance/accounts/new",
+    "file": "src/app/admin/finance/accounts/new/page.tsx",
+    "kind": "hand-written",
+    "api": "\u2014"
+  },
+  {
+    "route": "/admin/finance/credit-notes/new",
+    "file": "src/app/admin/finance/credit-notes/new/page.tsx",
+    "kind": "hand-written",
+    "api": "\u2014"
+  },
+  {
+    "route": "/admin/finance/journals/new",
+    "file": "src/app/admin/finance/journals/new/page.tsx",
+    "kind": "hand-written",
+    "api": "\u2014"
+  },
+  {
+    "route": "/admin/finance/periods/new",
+    "file": "src/app/admin/finance/periods/new/page.tsx",
+    "kind": "hand-written",
+    "api": "\u2014"
+  },
+  {
+    "route": "/admin/marketing/notifications/new",
+    "file": "src/app/admin/marketing/notifications/new/page.tsx",
+    "kind": "hand-written",
+    "api": "\u2014"
+  },
+  {
+    "route": "/admin/marketing/redirects/new",
+    "file": "src/app/admin/marketing/redirects/new/page.tsx",
+    "kind": "hand-written",
+    "api": "\u2014"
+  },
+  {
+    "route": "/admin/marketing/seo/new",
+    "file": "src/app/admin/marketing/seo/new/page.tsx",
+    "kind": "hand-written",
+    "api": "\u2014"
+  },
+  {
+    "route": "/admin/refunds/new",
+    "file": "src/app/admin/refunds/new/page.tsx",
+    "kind": "hand-written",
+    "api": "\u2014"
+  },
+  {
+    "route": "/admin/reports/exports/new",
+    "file": "src/app/admin/reports/exports/new/page.tsx",
+    "kind": "hand-written",
+    "api": "\u2014"
+  },
+  {
+    "route": "/admin/settings/shipping-zones/[id]/rates/new",
+    "file": "src/app/admin/settings/shipping-zones/[id]/rates/new/page.tsx",
+    "kind": "hand-written",
+    "api": "\u2014"
+  },
+  {
+    "route": "/admin/settings/shipping-zones/new",
+    "file": "src/app/admin/settings/shipping-zones/new/page.tsx",
     "kind": "hand-written",
     "api": "\u2014"
   }

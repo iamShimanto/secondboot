@@ -1,0 +1,46 @@
+{
+  "run": "mutation-audit-2026-11-28",
+  "slice": [
+    0,
+    99999
+  ],
+  "at": "2026-11-28T19:37:14.595Z",
+  "results": [
+    {
+      "name": "repairs/[id]/parts stock seed",
+      "ok": true,
+      "detail": "stock 200",
+      "at": "2026-11-28T19:37:06.499Z"
+    },
+    {
+      "name": "finance/invoices/[id] Issue",
+      "ok": true,
+      "detail": "SKIP — seed invoice status=ISSUED (not DRAFT)",
+      "at": "2026-11-28T19:37:06.531Z"
+    },
+    {
+      "name": "tickets/[id] Reopen",
+      "ok": true,
+      "detail": "SKIP — seed ticket status=IN_PROGRESS (not CLOSED)",
+      "at": "2026-11-28T19:37:06.588Z"
+    },
+    {
+      "name": "cod/collections/[id] Collect COD",
+      "ok": true,
+      "detail": "SKIP — seed collection status=COLLECTED",
+      "at": "2026-11-28T19:37:06.599Z"
+    },
+    {
+      "name": "cod/settlements/new (period window)",
+      "ok": true,
+      "detail": "id=0d4532e3-c211-4beb-ac87-f687d05c9a62",
+      "at": "2026-11-28T19:37:10.575Z"
+    },
+    {
+      "name": "cod/settlements/[id] Reconcile",
+      "ok": true,
+      "detail": "",
+      "at": "2026-11-28T19:37:14.473Z"
+    }
+  ]
+}

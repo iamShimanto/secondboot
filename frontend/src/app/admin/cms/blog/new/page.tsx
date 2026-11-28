@@ -8,6 +8,6 @@ export const metadata: Metadata = { title: "New New" };
 export default function Page() {
   return (
     <Suspense fallback={<div className="container" style={{ paddingTop: 24 }}><LoadingSkeleton rows={5} /></div>}>
-      <AdminFormPage title="New New" endpoint="/admin/blogs" permission="cms.read" backHref="/admin/cms/blog" fields={[{ name: "name", label: "Name", required: true }, { name: "description", label: "Description", type: "textarea" }]} />
+      <AdminFormPage title="New New" endpoint="/admin/blogs" permission="cms.read" backHref="/admin/cms/blog" fields={[{ name: "slug", label: "Slug", required: true }, { name: "title", label: "Title", required: true }, { name: "bodyHtml", label: "Body (HTML)", type: "textarea" }, { name: "categoryId", label: "Category ID" }]} />
     </Suspense>  );
 }

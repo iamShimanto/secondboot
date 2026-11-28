@@ -42,6 +42,7 @@ export const createCategorySchema = z.object({
 });
 
 export const updateCategorySchema = z.object({
+  slug: slugSchema.optional(),
   title: z.string().min(1).max(200).optional(),
   description: z.string().max(5000).nullable().optional(),
   imageKey: z.string().max(500).nullable().optional(),
@@ -60,6 +61,13 @@ export const createBrandSchema = z.object({
   logoKey: z.string().max(500).optional(),
 });
 
+export const updateBrandSchema = z.object({
+  slug: slugSchema.optional(),
+  name: z.string().min(1).max(200).optional(),
+  description: z.string().max(5000).nullable().optional(),
+  logoKey: z.string().max(500).nullable().optional(),
+});
+
 // ---------- Models / Variants ----------
 export const createModelSchema = z.object({
   brandId: uuidSchema,
@@ -67,6 +75,15 @@ export const createModelSchema = z.object({
   slug: slugSchema,
   name: z.string().min(1).max(200),
   description: z.string().max(5000).optional(),
+  status: variantStatusSchema.optional(),
+});
+
+export const updateModelSchema = z.object({
+  brandId: uuidSchema.optional(),
+  categoryId: uuidSchema.optional(),
+  slug: slugSchema.optional(),
+  name: z.string().min(1).max(200).optional(),
+  description: z.string().max(5000).nullable().optional(),
   status: variantStatusSchema.optional(),
 });
 
@@ -79,6 +96,7 @@ export const createVariantSchema = z.object({
 });
 
 export const updateVariantSchema = z.object({
+  sku: z.string().min(1).max(100).optional(),
   name: z.string().min(1).max(200).optional(),
   trackingMode: trackingModeSchema.optional(),
   status: variantStatusSchema.optional(),
@@ -105,6 +123,19 @@ export const createAttributeSchema = z.object({
 export const createAttributeGroupSchema = z.object({
   name: z.string().min(1).max(200),
   sortOrder: z.number().int().optional(),
+});
+
+export const updateAttributeSchema = z.object({
+  key: z.string().min(1).max(100).regex(/^[a-z0-9_]+$/, "key must be lowercase snake_case").optional(),
+  label: z.string().min(1).max(200).optional(),
+  type: attributeTypeSchema.optional(),
+  unit: z.string().max(50).nullable().optional(),
+  required: z.boolean().optional(),
+  filterable: z.boolean().optional(),
+  searchable: z.boolean().optional(),
+  comparable: z.boolean().optional(),
+  sortOrder: z.number().int().optional(),
+  groupId: uuidSchema.nullable().optional(),
 });
 
 export const assignCategoryAttributesSchema = z.object({
@@ -196,10 +227,13 @@ export const searchQuerySchema = z.object({
 export type CreateCategoryInput = z.infer<typeof createCategorySchema>;
 export type UpdateCategoryInput = z.infer<typeof updateCategorySchema>;
 export type CreateBrandInput = z.infer<typeof createBrandSchema>;
+export type UpdateBrandInput = z.infer<typeof updateBrandSchema>;
 export type CreateModelInput = z.infer<typeof createModelSchema>;
+export type UpdateModelInput = z.infer<typeof updateModelSchema>;
 export type CreateVariantInput = z.infer<typeof createVariantSchema>;
 export type UpdateVariantInput = z.infer<typeof updateVariantSchema>;
 export type CreateAttributeInput = z.infer<typeof createAttributeSchema>;
+export type UpdateAttributeInput = z.infer<typeof updateAttributeSchema>;
 export type CreateAttributeGroupInput = z.infer<typeof createAttributeGroupSchema>;
 export type AssignCategoryAttributesInput = z.infer<typeof assignCategoryAttributesSchema>;
 export type CreateConditionInput = z.infer<typeof createConditionSchema>;
