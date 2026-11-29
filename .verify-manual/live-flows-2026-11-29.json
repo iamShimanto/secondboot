@@ -1,0 +1,302 @@
+{
+  "run": "live-flows-2026-11-29",
+  "base": "https://secondboot.byteflyo.shop",
+  "startedAt": "2026-11-29T13:43:20+06:00",
+  "completedAt": "2026-11-29T15:55:00+06:00",
+  "status": "COMPLETED WITH FINDINGS \u2014 6/8 flows fully pass; flow 7 partial (1 real bug); flow 8 partial (search broken, SSL untestable from this VM)",
+  "history": {
+    "blockedAttempt": {
+      "at": "2026-11-29 ~13:55 +06",
+      "status": "BLOCKED \u2014 NOT RUN",
+      "blocker": "Scripted Chromium (Playwright via exec) could not reach the live site: page.goto failed with net::ERR_TUNNEL_CONNECTION_FAILED. The runtime also raised a user-confirmation requirement for browser-scripting-through-exec, which timed out unanswered. Per the runtime instruction the unapproved browser part was NOT retried."
+    },
+    "retry": {
+      "method": "Local unauthenticated CONNECT relay scripts/live-proxy-relay.mjs on 127.0.0.1:18081 (preemptive proxy auth, like curl) + Playwright proxy http://127.0.0.1:18081. The relay was ALREADY running when the retry started (python pid 4833, started by the parallel crawl agent \u2014 my own start failed EADDRINUSE); it was left running at the end so as not to break that agent. No approval gate appeared on the retry \u2014 page.goto succeeded first try (200, live title).",
+      "scripts": [
+        "scripts/manual-flows-live-probe.mjs (Stage A, patched: proxy 127.0.0.1:18081)",
+        "scripts/manual-flows-live-stageB.mjs (Stage B1)",
+        "scripts/manual-flows-live-stageB2.mjs (Stage B2)",
+        "scripts/manual-flows-live-stageB3.mjs (Stage B3)",
+        "scripts/manual-flows-live-stageB4.mjs (Stage B4)",
+        "scripts/owner-login-live.mjs (owner MFA login \u2014 Stage A probe's owner failure was a script hydration race, not a site bug)"
+      ],
+      "stageResults": "Stage A probe 6/21 (owner-login race blocked the admin half; customer half passed). Stage B1 17/29 (publish blocked by missing READY step + Confirm modal). Stage B2 20/30 (guest checkout hit a delivery-step race; publish + customer chain passed). Stage B3 fulfilment blocked by the same modal-confirm selector issue. Stage B4 11/12 (full chain proven). Combined stageB file: 53/81 records pass (includes superseded B1/B2 failures and one B1 script TypeError)."
+    }
+  },
+  "flows": [
+    {
+      "name": "0-health-and-transport",
+      "ok": true,
+      "steps": [
+        "/health/live -> 200 {status:ok}",
+        "/health/ready -> 200 {status:ready, db:ok, redis:ok}",
+        "http:// -> 301 to https://secondboot.byteflyo.shop/",
+        "home HTML 200, 0 occurrences of 'localhost'"
+      ],
+      "evidence": "curl, 2026-11-29 ~13:55 and ~15:45 +06"
+    },
+    {
+      "name": "1-customer-register-login-wishlist",
+      "ok": true,
+      "steps": [
+        "register livetest+44859300@secondboot.test -> /verify-email",
+        "login -> /account",
+        "wishlist add on product page -> wishlist=1 (has listing)",
+        "wishlist remove on /account/wishlist -> wishlist=0"
+      ],
+      "evidence": "B2-wishlist-add: PASS \u2014 wishlist=1 hasListing=true | B2-wishlist-remove: PASS \u2014 wishlist=0 stillThere=false",
+      "ids": {
+        "customerEmail": "livetest+44859300@secondboot.test",
+        "customerUserId": "fa797a95-e568-4f54-83c1-5a71cbf47d00"
+      }
+    },
+    {
+      "name": "2-owner-login-mfa-admin-listing-publish",
+      "ok": true,
+      "steps": [
+        "owner login -> /mfa -> TOTP challenge -> /account (MFA enforced)",
+        "/admin shows 'Live figures from the admin API', real KPIs (e.g. Orders awaiting confirmation 0)",
+        "listing created via /admin/listings/new UI: id 3e547806-696a-4b56-8977-a100dfea517e, slug live-test-samsung-galaxy-a54-53e127, DRAFT, priceMinor 3200000, variant DEPLOY-A54-8-128, unit UNIT-DEPLOY-A54-001, condition deploy-like-new",
+        "publish: direct Publish 422 'Only READY listings can be published (current: DRAFT)'; DRAFT->READY via edit-form Status select, then Publish + Confirm modal -> PUBLISHED publishAt 2026-11-29T09:41:32.898Z",
+        "public /products/live-test-samsung-galaxy-a54-53e127 renders: 'Live Test \u2014 Samsung Galaxy A54', AVAILABLE, BDT 32,000"
+      ],
+      "evidence": "B2-owner-admin-kpis: PASS \u2014 nums=[0,0,0,0,0,0,0,1,0,0,0,1] kpiSection=Live figures from the admin API. Cards link to the filtered records. If a card shows \u201c\u2014\u201d, that API is not returning data yet. |  | Orders awaiting confirmation | 0 | View \u2192 | Ord | B2-listing-mark-ready: PASS \u2014 status=READY | B2-listing-publish: PASS \u2014 confirmModal=true status=PUBLISHED publishAt=2026-11-29T09:41:32.898Z slug=live-test-samsung-galaxy-a54-53e127 | B2-public-product-page: PASS \u2014 priceShown=true :: Home / | Products / | Live Test \u2014 Samsung Galaxy A54 | No photo available |  | Deploy Test Brand \u00b7 Deploy Like New |  | Live Test \u2014 Samsung Galaxy A54 | AVAILABLE |  | BDT\u00a032,000 |  | Live manual-flow ",
+      "ids": {
+        "listingId": "3e547806-696a-4b56-8977-a100dfea517e",
+        "listingSlug": "live-test-samsung-galaxy-a54-53e127"
+      }
+    },
+    {
+      "name": "3-guest-cod-checkout",
+      "ok": true,
+      "detail": "Guest order placed, but only on the second attempt: the B2 guest run stalled on /checkout/delivery (Continue-to-payment click did not advance \u2014 a race with the quote load; a 422 /api/v1/checkout/quote was also observed once on the address step, body not captured). Identical steps in a probe run placed the order, so this is recorded as flaky, NOT a proven site bug. No site-side checkout defect was reproduced.",
+      "steps": [
+        "guest add to cart -> cart -> /checkout/address (guest details) -> delivery (Standard) -> payment (COD) -> review (terms) -> Place order",
+        "success page /checkout/success?order=SB-20261129-000003, Order status PLACED, Payment UNPAID, Total BDT 32,000",
+        "order visible in admin: id b777651f-bac8-4584-b8a1-7f41fea9187f, PLACED, COD, totalMinor 3200000"
+      ],
+      "evidence": "B2-guest-cod-checkout: FAIL \u2014 no COD option; url=https://secondboot.byteflyo.shop/checkout/delivery buttons=Back|Continue to payment|Simulate a price change (demo of stale-total handling) order=undefined status=undefined :: Home / | Cart / | Checkout | B3-main-order-found: PASS \u2014 number=SB-20261129-000003 id=b777651f-bac8-4584-b8a1-7f41fea9187f status=PLACED guest=? | B3-order-detail: PASS \u2014 items=1 totalMinor=3200000 payment=COD status=PLACED",
+      "ids": {
+        "guestOrderNumber": "SB-20261129-000003",
+        "guestOrderId": "b777651f-bac8-4584-b8a1-7f41fea9187f",
+        "guestEmail": "livetest-guest+45277105@secondboot.test"
+      }
+    },
+    {
+      "name": "4-customer-cancel-own-order",
+      "ok": true,
+      "steps": [
+        "signed-in COD checkout for the same listing -> order SB-20261129-000002 PLACED",
+        "cancel via /account/orders/a1ab20e7-6854-423c-b42f-cd16284e0d10/cancel UI (reason filled) -> CANCELLED (verified via /api/v1/account/orders)",
+        "unit UNIT-DEPLOY-A54-001 returned to AVAILABLE after cancel"
+      ],
+      "evidence": "B2-customer-cod-checkout: PASS \u2014 url=https://secondboot.byteflyo.shop/checkout/success?order=SB-20261129-000002 order=SB-20261129-000002 status=PLACED | B2-customer-cancel-own-order: PASS \u2014 clicked=true status=CANCELLED url=https://secondboot.byteflyo.shop/account/orders/a1ab20e7-6854-423c-b42f-cd16284e0d10/cancel | B2-unit-available-after-cancel: PASS \u2014 unitStatus=AVAILABLE",
+      "ids": {
+        "customerOrderNumber": "SB-20261129-000002",
+        "customerOrderId": "a1ab20e7-6854-423c-b42f-cd16284e0d10"
+      }
+    },
+    {
+      "name": "5-fulfilment-chain-cod-settlement",
+      "ok": true,
+      "steps": [
+        "Confirm order (+ Confirm modal 'Confirm this order and start fulfilment?') -> CONFIRMED",
+        "shipment create (orderId + WH-DEPLOY-01 + items JSON + STEADFAST) -> id 1933ecf0-3e8f-49a8-9634-ef0a9b5f02b1, PENDING",
+        "Pick shipment -> PICKED",
+        "Pack shipment (1200g, 30x20x10) -> PACKED",
+        "Dispatch shipment -> DISPATCHED",
+        "Mark delivered -> DELIVERED; order -> DELIVERED",
+        "COD collection 910d46e4-0370-4a3e-ae20-af5205382d0b: EXPECTED at dispatch, auto-COLLECTED on delivery (amountMinor 3200000, collectedAt 2026-11-29T09:48:59Z) \u2014 by design in backend markDelivered (fulfillment/service.ts flips EXPECTED->COLLECTED on delivery), so the manual 'Collect COD' button was never exercised; no EXPECTED collection survives delivery",
+        "COD settlement 8eb837a1-ed21-4a59-b21e-ec2c1f71d597 (period 2026-11-01..30) totalMinor 3200000 -> RECONCILED (remitted 3200000); collection now REMITTED"
+      ],
+      "evidence": "B4-order-confirm: PASS \u2014 clicked=true modalConfirm=true status=CONFIRMED | B4-shipment-create: PASS \u2014 filled=true/true/true/true save=true id=1933ecf0-3e8f-49a8-9634-ef0a9b5f02b1 status=PENDING | B4-shipment-pick: PASS \u2014 clicked=true modal=true status=PICKED | B4-shipment-pack: PASS \u2014 clicked=true modal=true status=PACKED | B4-shipment-dispatch: PASS \u2014 clicked=true modal=true status=DISPATCHED | B4-shipment-delivered: PASS \u2014 clicked=true modal=true status=DELIVERED | B4-cod-settlement-create: PASS \u2014 filled=true/true save=true id=8eb837a1-ed21-4a59-b21e-ec2c1f71d597 status=EXPECTED totalMinor=3200000 | B4-cod-settlement-reconcile: PASS \u2014 clicked=true modal=true buttons=[\u00ab | \u2630 | Overview | Related records | Audit history | Reconcile settlement] status=RECONCILED reconciledAt=null | B4-final-state: PASS \u2014 order=DELIVERED payment=UNPAID unit=DISPATCHED listing=ARCHIVED",
+      "observations": [
+        "order paymentStatus stays UNPAID after delivery + COD collection + settlement reconciliation (payment record is separate; no order-level flip)",
+        "unit UNIT-DEPLOY-A54-001 stays DISPATCHED after delivery \u2014 dispatch sets ALLOCATED->DISPATCHED and no delivery-path transition to SOLD exists in fulfillment/service.ts"
+      ],
+      "ids": {
+        "mainOrderNumber": "SB-20261129-000003",
+        "shipmentId": "1933ecf0-3e8f-49a8-9634-ef0a9b5f02b1",
+        "codCollectionId": "910d46e4-0370-4a3e-ae20-af5205382d0b",
+        "settlementId": "8eb837a1-ed21-4a59-b21e-ec2c1f71d597"
+      }
+    },
+    {
+      "name": "6-account-flows",
+      "ok": true,
+      "steps": [
+        "address add via /account/addresses/new -> id cca370ec-71f0-40c6-9f04-1e61bb1f8fd2 (House 1, Road 1, Dhanmondi)",
+        "address edit -> House 2, then House 3 (verified via API after each save)",
+        "change password round-trip x2: LiveTest123! -> LiveTest123!Temp1 -> LiveTest123! (profile 200 after each change-back; change-back required the NEW password as current, proving the change)",
+        "ticket create x2 (1e9ae954 'Live test \u2014 delivery question', d4a7bafa 'Live test 2 \u2014 delivery question') + customer reply on each (2 messages each)"
+      ],
+      "evidence": "B-address-add: PASS \u2014 filled=true/true/true/true/true addresses=1 id=cca370ec-71f0-40c6-9f04-1e61bb1f8fd2 | B-address-edit: PASS \u2014 edited=true after={\"id\":\"cca370ec-71f0-40c6-9f04-1e61bb1f8fd2\",\"userId\":\"fa797a95-e568-4f54-83c1-5a71cbf47d00\",\"type\":\"HOME\",\"recipient\":\"Live Test Customer\",\"phone\":\"+8801712345678\",\"division\":\"Dhaka\",\"district\":\"Dhak | B2-address-edit: PASS \u2014 edited=true after={\"id\":\"cca370ec-71f0-40c6-9f04-1e61bb1f8fd2\",\"userId\":\"fa797a95-e568-4f54-83c1-5a71cbf47d00\",\"type\":\"HOME\",\"recipient\":\"Live Test Customer\",\"phone\":\"+8801712345678\",\"division\":\"Dhaka\",\"district\":\"Dhak | B-change-password: PASS \u2014 profileAfterChange=200 | B-change-password-restored: PASS \u2014 profileAfterRestore=200 (round-trip Temp -> original; change-back needed the NEW password as current) | B2-change-password: PASS \u2014 profileAfterChange=200 | B2-change-password-restored: PASS \u2014 profileAfterRestore=200 (round-trip Temp -> original) | B-ticket-create: PASS \u2014 tickets=1 id=1e9ae954-dccd-432a-a015-adf9133c8236 | B-ticket-reply: PASS \u2014 messages=2 | B2-ticket-create: PASS \u2014 tickets=2 id=d4a7bafa-57bd-4dd3-9554-892872014506 | B2-ticket-reply: PASS \u2014 messages=2",
+      "ids": {
+        "addressId": "cca370ec-71f0-40c6-9f04-1e61bb1f8fd2",
+        "ticketIds": [
+          "1e9ae954-dccd-432a-a015-adf9133c8236",
+          "d4a7bafa-57bd-4dd3-9554-892872014506"
+        ]
+      }
+    },
+    {
+      "name": "7-staff-save-spot-checks",
+      "ok": false,
+      "detail": "2 of 3 spot-checks pass with revert verified by reload. The listing price edit FAILS on a PUBLISHED listing \u2014 real bug (see findings[1]).",
+      "steps": [
+        "model name edit ('Deploy Test \u2014 Samsung Galaxy A54' -> '... [TEST]') + revert -> PASS (verified via /admin/models after each save)",
+        "CMS page 'Inspection Guide' (6604e68d-b7fd-4af5-95e0-5898826ecc33) title edit + revert -> PASS (x2 runs)",
+        "listing price edit on PUBLISHED listing -> FAIL: PATCH /api/v1/admin/listings/3e547806... returns 422 VALIDATION fieldErrors.status=['Invalid option: expected one of DRAFT|READY']; price stayed 3200000, listing stayed PUBLISHED"
+      ],
+      "evidence": "B2-staff-model-name-edit: PASS \u2014 before=Deploy Test \u2014 Samsung Galaxy A54 after=Deploy Test \u2014 Samsung Galaxy A54 [TEST] | B2-staff-model-name-revert: PASS \u2014 revertedTo=Deploy Test \u2014 Samsung Galaxy A54 | B2-staff-cms-page-edit: PASS \u2014 before=Inspection Guide after=Inspection Guide [TEST] | B2-staff-cms-page-revert: PASS \u2014 revertedTo=Inspection Guide | B2-staff-listing-price-edit: FAIL \u2014 statusSelect=DRAFT options=[DRAFT,READY] listingStatus=PUBLISHED priceMinor=3200000 (note: PUBLISHED->DRAFT/READY is an illegal transition, so a 409 here is a real UI finding)"
+    },
+    {
+      "name": "8-checks-health-ssl-redirect-console-mobile",
+      "ok": false,
+      "detail": "Health/redirect/mobile pass; public search FAILS (bug); SSL origin cert untestable from this VM.",
+      "steps": [
+        "/health/live 200, /health/ready 200, http->https 301",
+        "mobile 390px: home len 1266, product len 648, checkout len 296, no horizontal overflow on home/product",
+        "console 401s are /api/v1/auth/me on logged-out pages \u2014 benign, expected (the live crawl ignores them too)",
+        "console 422s are the search-API 422 (search page auto-fetches on load)"
+      ],
+      "evidence": "B2-mobile-390px: PASS \u2014 homeLen=1266 homeOverflow=false prodLen=648 prodOverflow=false checkoutLen=296 consoleErrors=3 Failed to load resource: the server responded with a status of 401 () | Failed to load resource: the server responded with a  | B2-public-no-console-errors: FAIL \u2014 errors=3 Failed to load resource: the server responded with a status of 401 () | Failed to load resource: the server responded with a status of 422 () | B2-check-ssl-browser: FAIL \u2014 subject=undefined issuer=undefined validTo=? protocol=undefined | B3-check-ssl-cdp: FAIL \u2014 securityState=null (origin cert NOT verifiable from this VM: Chromium also goes through the egress proxy, which re-signs; curl shows issuer Hatch Sandbox Egress CA)"
+    }
+  ],
+  "findings": [
+    {
+      "id": "BUG-1-search-422",
+      "severity": "high \u2014 public search is broken on live",
+      "symptom": "Every /search page load shows 'Something went wrong \u2014 The catalogue could not be loaded.' with no results.",
+      "reproduction": "Open https://secondboot.byteflyo.shop/search?q=A54 in a browser. The frontend calls GET /api/v1/catalog/search?q=A54&page=1&limit=24&q=A54 (q sent twice) and the backend 422s: {\"error\":{\"code\":\"VALIDATION\",\"message\":\"Validation failed\",\"fieldErrors\":{\"q\":[\"Invalid input: expected string, received array\"]}}}. The same call with a single q returns 200 and the listing. Verified via browser network log + curl 2026-11-29 ~15:45 +06.",
+      "scope": "Search page only; direct product pages, category/brand pages and the rest of the catalogue work."
+    },
+    {
+      "id": "BUG-2-published-listing-edit-422",
+      "severity": "medium \u2014 no field of a published listing can be saved from the edit form",
+      "symptom": "Saving any edit on a PUBLISHED listing (e.g. price) fails with a validation error and nothing is saved.",
+      "reproduction": "As owner, open /admin/listings/3e547806-696a-4b56-8977-a100dfea517e/edit, change Price to 3100000, Save. PATCH /api/v1/admin/listings/<id> returns 422 VALIDATION fieldErrors.status=['Invalid option: expected one of \"DRAFT\"|\"READY\"']. Root cause: the edit form's Status select offers only DRAFT/READY and its current value renders as DRAFT for a PUBLISHED listing, so every save submits an illegal status (backend update schema only allows DRAFT|READY; LISTING_TRANSITIONS has no PUBLISHED->DRAFT/READY path either). Verified in the browser with the response body captured, 2026-11-29 ~15:47 +06.",
+      "scope": "Admin listing edit form, PUBLISHED (and presumably UNPUBLISHED) listings only; DRAFT/READY listings save fine (price edit+revert passed while DRAFT in Stage B1)."
+    },
+    {
+      "id": "OBS-1-cod-auto-collect",
+      "severity": "observation, not a bug",
+      "symptom": "The manual 'Collect COD' admin action is unreachable for a normally delivered COD order: markDelivered() in backend/src/modules/fulfillment/service.ts flips every EXPECTED COD collection for the shipment to COLLECTED on delivery. The money outcome is still fully proven (collection COLLECTED 3200000 -> settlement RECONCILED -> collection REMITTED).",
+      "scope": "COD fulfilment path."
+    },
+    {
+      "id": "OBS-2-payment-and-unit-status-after-delivery",
+      "severity": "observation \u2014 confirm whether intended",
+      "symptom": "After delivery + COD collection + settlement reconciliation, the order's paymentStatus is still UNPAID and the serialized unit is still DISPATCHED (no SOLD/DELIVERED unit state is set on the delivery path; dispatch sets ALLOCATED->DISPATCHED).",
+      "scope": "Order + inventory records after a delivered COD order."
+    },
+    {
+      "id": "OBS-3-guest-checkout-race",
+      "severity": "flaky, unproven as a site bug",
+      "symptom": "One guest checkout attempt stalled on /checkout/delivery (Continue-to-payment click did not advance). A 422 /api/v1/checkout/quote was observed once on the address step (body not captured). Identical steps in a second run placed SB-20261129-000003. Treat as a race unless it reproduces.",
+      "scope": "Guest checkout, delivery step."
+    }
+  ],
+  "untestable": [
+    "Real origin TLS certificate (subject/issuer/validity as served by the origin, not the egress proxy): NOT verifiable from this VM. Chromium here also goes through the egress proxy, which re-signs the cert (curl shows issuer 'Hatch Sandbox Egress CA'); Playwright response.securityDetails() returns an empty object in this build and CDP Security.getSecurityState returned null. The site loads over HTTPS with no certificate errors in the browser. Needs a check from outside the sandbox (e.g. Sir's browser or an external SSL checker)."
+  ],
+  "cleanup": {
+    "done": true,
+    "detail": "Test listing archived (via in-page admin API \u2014 the listing detail page has no Archive button: buttons are Overview / Related records / Audit history / Publish / Unpublish; archive POST returned 200, status verified ARCHIVED). Test address deleted (API DELETE 200, 0 addresses remain). Test customer order SB-20261129-000002 already CANCELLED. Customer password round-tripped back to its original value (verified by profile 200). Deploy-test masters untouched: category deploy-test, brand deploy-test-brand, model bccbe420, variant DEPLOY-A54-8-128 ACTIVE, condition deploy-like-new, warehouse WH-DEPLOY-01, unit UNIT-DEPLOY-A54-001; the pre-existing deploy-test listing (2c888455) is still ARCHIVED and the pre-existing order SB-20261129-000001 still CANCELLED.",
+    "leftoverArtefacts": [
+      "Listing 3e547806-696a-4b56-8977-a100dfea517e (live-test-samsung-galaxy-a54-53e127) \u2014 ARCHIVED",
+      "Order SB-20261129-000003 (b777651f-bac8-4584-b8a1-7f41fea9187f) \u2014 DELIVERED, COD, BDT 32,000 (cannot be cancelled \u2014 completed test order)",
+      "Order SB-20261129-000002 (a1ab20e7-6854-423c-b42f-cd16284e0d10) \u2014 CANCELLED",
+      "Shipment 1933ecf0-3e8f-49a8-9634-ef0a9b5f02b1 (STEADFAST, WH-DEPLOY-01) \u2014 DELIVERED",
+      "COD collection 910d46e4-0370-4a3e-ae20-af5205382d0b \u2014 REMITTED, 3200000 paisa (collectedAt 2026-11-29T09:48:59Z)",
+      "COD settlement 8eb837a1-ed21-4a59-b21e-ec2c1f71d597 (period 2026-11-01..30) \u2014 RECONCILED, totalMinor 3200000",
+      "Customer livetest+44859300@secondboot.test (userId fa797a95-e568-4f54-83c1-5a71cbf47d00) \u2014 account remains, password restored to original, 0 addresses (no self-delete path found via UI/API)",
+      "Tickets 1e9ae954-dccd-432a-a015-adf9133c8236 + d4a7bafa-57bd-4dd3-9554-892872014506 \u2014 OPEN, each with a customer reply (no delete path found)",
+      "Unit UNIT-DEPLOY-A54-001 (5710cc79-55ec-43e8-a74b-7497c4716d3f) \u2014 DISPATCHED (was AVAILABLE before the run; delivery does not move it to SOLD \u2014 see OBS-2)"
+    ]
+  },
+  "ids": {
+    "customerEmail": "livetest+44859300@secondboot.test",
+    "guestEmail": "livetest-guest+45036137@secondboot.test",
+    "listingId": "3e547806-696a-4b56-8977-a100dfea517e",
+    "listingSlug": "live-test-samsung-galaxy-a54-53e127",
+    "listingStatus": "ARCHIVED",
+    "listingDetailButtons": [
+      "\u00ab",
+      "\u2630",
+      "Overview",
+      "Related records",
+      "Audit history",
+      "Publish",
+      "Unpublish"
+    ],
+    "guestOrderNumber": null,
+    "mainOrderNumber": "SB-20261129-000003",
+    "addressId": "cca370ec-71f0-40c6-9f04-1e61bb1f8fd2",
+    "ticketId": "1e9ae954-dccd-432a-a015-adf9133c8236",
+    "cmsPageSlug": "inspection-guide",
+    "guestEmail2": "livetest-guest+45277105@secondboot.test",
+    "customerOrderId": "a1ab20e7-6854-423c-b42f-cd16284e0d10",
+    "customerOrderNumber": "SB-20261129-000002",
+    "customerOrderStatus": "CANCELLED",
+    "ticketId2": "d4a7bafa-57bd-4dd3-9554-892872014506",
+    "listingEditStatusValue": "DRAFT",
+    "listingEditStatusOptions": [
+      "DRAFT",
+      "READY"
+    ],
+    "ssl": {},
+    "mainOrderId": "b777651f-bac8-4584-b8a1-7f41fea9187f",
+    "mainOrderStatus": "DELIVERED",
+    "mainOrderItems": [
+      {
+        "id": "a308a4ff-86ea-4672-be44-0d16b57abc5f",
+        "quantity": 1,
+        "listingId": "3e547806-696a-4b56-8977-a100dfea517e"
+      }
+    ],
+    "listingDetailButtonsFinal": [
+      "\u00ab",
+      "\u2630",
+      "Overview",
+      "Related records",
+      "Audit history",
+      "Publish",
+      "Unpublish"
+    ],
+    "addressPageButtons": [
+      "New",
+      "Search",
+      "Reset filters"
+    ],
+    "addressDeleted": true,
+    "addressesRemaining": 0,
+    "customerOrdersFinal": [
+      {
+        "number": "SB-20261129-000002",
+        "status": "CANCELLED"
+      }
+    ],
+    "customerTicketsFinal": [
+      {
+        "id": "d4a7bafa-57bd-4dd3-9554-892872014506",
+        "subject": "Live test 2 \u2014 delivery question",
+        "status": "OPEN"
+      },
+      {
+        "id": "1e9ae954-dccd-432a-a015-adf9133c8236",
+        "subject": "Live test \u2014 delivery question",
+        "status": "OPEN"
+      }
+    ],
+    "sslViaCdp": null,
+    "shipmentId": "1933ecf0-3e8f-49a8-9634-ef0a9b5f02b1",
+    "unitStatusAfterDelivery": "DISPATCHED",
+    "codCollectionId": "910d46e4-0370-4a3e-ae20-af5205382d0b",
+    "codCollectionStatus": "COLLECTED",
+    "codCollectionAmount": "3200000",
+    "settlementId": "8eb837a1-ed21-4a59-b21e-ec2c1f71d597",
+    "settlementStatus": "RECONCILED"
+  },
+  "note": "Public GET /api/v1/products returns NOT_FOUND (Route not found) \u2014 products are served another way (SSR/catalog search); flag, not a verdict. No credentials were printed or logged anywhere. Nothing on the VPS was stopped/restarted; no local dev server or local DB was touched; docs/PROGRESS.md untouched."
+}

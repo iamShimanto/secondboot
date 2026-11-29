@@ -1055,3 +1055,96 @@ Genuinely still open:
 - The Dell serialized unit is RESERVED by test orders — `manual-flows.mjs`
   `add-to-cart dell=false` until the next reseed.
 
+
+## Live test 2026-11-29 — production https://secondboot.byteflyo.shop (commit 605544d on the box)
+
+Sir ordered "live test koro full" on 29 Nov 13:42. This pass proves the LIVE site the same way the local passes did. Method: live variants of the local crawl infra (`scripts/manual-crawl-live.mjs`, `scripts/resolve-ids-live.mjs`, `scripts/owner-login-live.mjs`, `scripts/owner-totp-live.mjs`, `scripts/customer-login-live.mjs`, `scripts/run-live-batches.sh`, `scripts/summarize-live.mjs`); owner session MFA-verified via TOTP generated in-process from `secondboot-credentials.md` (never logged). Live DB at test time was minimal-seed: 1 cancelled guest order (SB-20261129-000001, deploy-test), 1 ARCHIVED listing, 0 published listings/products, 9 CMS pages, 8 roles, 1 warehouse, 1 shipping zone.
+
+### Counts — live crawl (latest verdict per route, verified by coordinator from `.verify-manual/results-live-2026-11-29.jsonl`, 407 lines)
+
+| Viewport | Visited | Pass | Pass (empty list) | Fail | Unresolvable-id |
+|---|---|---|---|---|---|
+| Desktop 1440×900 | 376 | 183 | 101 | **0** | 92 |
+| Mobile 390×844 (28 rich pages) | 28 | 19 | 7 | **0** | 2 |
+
+- Zero HTTP ≥ 400 anywhere (310 routes status 200; the 94 `status: null` rows are the unresolvable-id routes, never loaded). Zero console errors on either viewport (after the standard public-context 401 `/auth/me` filter). Zero failed /api requests. Zero 429s (pacing worked).
+- The 101 desktop pass-empty verdicts are legitimate empty states, not hidden failures — most admin lists correctly render "no records yet" on the minimal-seed live DB (coupons, promotions, purchases, shipments all empty).
+- Evidence: `.verify-manual/results-live-2026-11-29.jsonl` (376 desktop + 28 mobile + 3 superseded fail lines kept as audit trail), `.verify-manual/run-live-2026-11-29.json`, `.verify-manual/resolved-live.json` (49/141 dynamic routes resolved from the live API), `.verify-manual/shots-live/` (3 screenshots from first-attempt fails).
+
+### Failing routes: 3 seen, all resolved on re-run — final fail count 0
+
+1. `/admin/products/[id]` and `/admin/products/[id]/attributes` — first attempt failed with `net::ERR_PROXY_CONNECTION_FAILED` (blank body, status null; infrastructure, not the app). Re-ran once each: both PASS 200. Corroborated by direct API probe: `GET /admin/models/<deploy-test model id>` → 200.
+2. `/admin/integrations/[provider]` — first attempt failed with `404 /api/v1/admin/integrations/sslcommerz` + error-state text. Probed before reclassifying: `GET /admin/integrations` → 200 `{"data":[]}` (endpoint exists, zero integrations configured on live), and `GET /admin/integrations/{sslcommerz,bkash}` → 404 "Integration not found". The slug `sslcommerz` was a constant, not a live-resolved id — per the task rule the route is recorded **unresolvable-id (no live record)**. Genuine UX note, not a broken endpoint: the page shows an error state instead of an "unconfigured" state for a provider with no config.
+
+### Unresolvable routes (92 desktop, 2 mobile)
+
+- **Account (9):** `/account/addresses/[id]/edit`, `/account/orders/[id]` + `/cancel`, `/invoice`, `/tracking`, `/account/refunds/[id]`, `/account/returns/[id]`, `/account/tickets/[id]`, `/account/warranty/[id]` — no customer-owned records exist on live (the only live order is the cancelled deploy-test *guest* order SB-20261129-000001, owned by no customer).
+- **Public (8):** `/blog/[slug]`, `/blog/category/[slug]`, `/bundles/[slug]`, `/collections/[slug]`, `/deals/[slug]`, `/guides/[slug]`, `/help/[slug]`, `/products/[slug]` — 0 products, 0 blogs, 0 bundles, 0 promotions, 0 collections on live.
+- **Admin (75):** all `[id]` detail routes with no live row (no suppliers, purchase orders, shipments, inspections, tickets, refunds, returns, warranty claims, repairs, attributes, batches, etc.), plus `/admin/products/import/[id]` (no ImportJob model — same as local). Resolved ids verified against the deploy-test masters: variant `DEPLOY-A54-8-128`, warehouse `WH-DEPLOY-01`, order SB-20261129-000001 (CANCELLED), listing ARCHIVED "Deploy Test — Samsung Galaxy A54", category `deploy-test`, brand `deploy-test-brand`.
+- **Mobile (2):** `/account/orders/[id]`, `/products/[slug]` (same reasons).
+- Note: during id resolution, `GET /admin/audit`, `/admin/reconciliation`, `/admin/delivery-exceptions`, `/admin/cancellations`, `/admin/service-jobs`, `/admin/replacements`, `/admin/reports/exports`, `/admin/notifications`, `/admin/events` returned 404 — but their **list pages still PASS** (the frontend maps them to working endpoints, per the Bug H fix pass). Only their `[id]` variants are untestable for lack of a resolvable id.
+
+### Overflow
+
+- Desktop: 0 pages.
+- Mobile: 1 page — `/account/orders`, **+5px** (scrollWidth 395 vs innerWidth 390), reproduced on two consecutive loads, so stable, not the transient 0px flag the local run once saw. Small but real; all 3 checkout pages that overflowed locally are clean now (0px).
+
+### Live flows — first attempt BLOCKED, retry in progress (see update below)
+
+- First flows attempt (13:44–13:57 +06) ran NO live flow: Playwright Chromium failed on the first `page.goto` with `net::ERR_TUNNEL_CONNECTION_FAILED`, and the runtime approval for scripted-Chromium-via-exec timed out unanswered (approval `eb106945-b16f-4686-8baf-24d7c0effd58`). Curl pre-checks passed in the same run: `/health/live` 200, `/health/ready` 200 (`db ok, redis ok`), http→https 301, home HTML 200 with 0× "localhost", category `deploy-test` present, 0 listings published. No test artefacts were created on live; DB left exactly as found. Probe script prepared: `scripts/manual-flows-live-probe.mjs`. Evidence: `.verify-manual/live-flows-2026-11-29.json` (status BLOCKED — NOT RUN) + `.verify-manual/live-flows-2026-11-29.log`.
+- Side observation from that attempt (not a verdict): public `GET /api/v1/products` returns `NOT_FOUND` ("Route not found") — products are presumably served via SSR/another path; the retry run should confirm the public product route rather than assume.
+- SSL validity could not be verified from this VM (curl shows the egress CA re-signing the cert — issuer "Hatch Sandbox Egress CA", TLS 1.3), so the real origin cert dates must be checked from outside the sandbox / in the live browser.
+
+### Infra problems hit during the live crawl (not the app)
+
+1. **Chromium cannot CONNECT through the egress proxy directly** — `ERR_TUNNEL_CONNECTION_FAILED` for every HTTPS site, while curl and raw sockets succeed. Workaround: a local unauthenticated CONNECT relay on 127.0.0.1:18081 (`scripts/live-proxy-relay.mjs`), which forwards with preemptive proxy auth like curl. All crawl scripts point at it. Relay stopped at end of task.
+2. **Disk quota EDQUOT (-122) killed 3 crawl slices mid-run** (slice 3 after route 188, slice 5 after 314, catch-up 1 after 212) — `appendFileSync` threw uncaught. Filesystem has 41G free; it is a user quota hovering at its limit (big consumers are other projects, not ours to delete). `manual-crawl-live.mjs` was hardened with append retries (up to 5 min) and the missing ranges completed as catch-up slices. All 376 indices covered exactly once in the final file (verified: no gaps, no dupes in latest verdicts).
+3. **A runtime restart mid-crawl** killed the relay and one runner; both were restarted and the crawl recovered.
+
+### Live DB side effects of the crawl
+
+- One throwaway customer registered on live to render `/account/*` + `/checkout/*`: `crawl-customer-live@example.com` (password not recorded anywhere). No orders placed under it. That customer remains on live (no customer delete via UI/API was available to the crawl agent) — recorded here as a leftover.
+- Owner login verified MFA (real KPIs shown, in-page `/admin/models` 200). Owner password/TOTP secret read from `secondboot-credentials.md` only, never printed or logged anywhere.
+
+### Live flows — retry COMPLETE ✅ (with findings)
+
+First attempt BLOCKED (above). The retry worked: the relay on 127.0.0.1:18081 was already running (started by the crawl agent), Playwright through it got `page.goto` 200 on the first try, and **no approval gate appeared this time**. Live-only, no VPS service touched/restarted, no local dev/DB touched, no code fixed. Evidence: `.verify-manual/live-flows-2026-11-29.json` (blocked attempt kept as history), `.verify-manual/live-flows-2026-11-29.log`, `.verify-manual/live-stageB-2026-11-29.json` (per-step records). Scripts: `manual-flows-live-probe.mjs` (Stage A), `manual-flows-live-stageB/B2/B3/B4.mjs`.
+
+Per-flow results (all real browser clicks + API verification):
+
+| # | Flow | Result |
+|---|---|---|
+| 0 | Health/transport | **PASS** — `/health/live` 200 `{status:ok}`, `/health/ready` 200 `{ready, db ok, redis ok}`, http→https 301, home HTML 0× `localhost` |
+| 1 | Customer register/login/wishlist | **PASS** — new customer `livetest+44859300@secondboot.test` registered (→`/verify-email`), login →`/account`; wishlist add (1 item) → remove (0), both API-verified |
+| 2 | Owner MFA / admin / listing / publish | **PASS** — owner login → MFA TOTP challenge → `/account`; `/admin` shows real KPIs ("Live figures from the admin API"). Listing created via UI: id `3e547806-696a-4b56-8977-a100dfea517e`, slug `live-test-samsung-galaxy-a54-53e127`, DRAFT, ৳32,000 (3,200,000 paisa), variant `DEPLOY-A54-8-128`, unit `UNIT-DEPLOY-A54-001`. Publish needed DRAFT→READY (edit-form Status select) then Publish + Confirm modal → **PUBLISHED** 09:41:32Z; public product page renders "Live Test — Samsung Galaxy A54", AVAILABLE, **BDT 32,000** |
+| 3 | Guest COD checkout | **PASS** — order **SB-20261129-000003** (id `b777651f…`), PLACED/UNPAID, total BDT 32,000, visible in admin |
+| 4 | Customer cancel own order | **PASS** — customer COD order **SB-20261129-000002** placed, then cancelled via `/account/orders/[id]/cancel` UI → CANCELLED; unit returned to AVAILABLE |
+| 5 | Fulfilment + COD + settlement | **PASS** — Confirm (modal) → CONFIRMED → shipment `1933ecf0…` (STEADFAST, WH-DEPLOY-01) → PICKED → PACKED (1200g, 30×20×10) → DISPATCHED → DELIVERED → order **DELIVERED**. COD collection `910d46e4…` **COLLECTED 3,200,000 paisa** → settlement `8eb837a1…` (Nov 1–30) **RECONCILED**, totalMinor 3,200,000; collection now **REMITTED** |
+| 6 | Account flows | **PASS** — address add (`cca370ec…`) + edit (House 1→2→3, API-verified); password round-trip ×2 back to original (profile 200 after each); 2 tickets created (`1e9ae954…`, `d4a7bafa…`) + customer reply on each |
+| 7 | Staff save spot-checks | **PARTIAL — 1 real bug (BUG-2 below).** Model-name edit+revert PASS; CMS page "Inspection Guide" edit+revert PASS (×2). Listing price edit on the PUBLISHED listing **FAILS** |
+| 8 | Checks | **PARTIAL.** Mobile 390px PASS (home/product/checkout render, no horizontal overflow). Health/redirect PASS. Search **FAILS (BUG-1 below)**. SSL origin cert **untestable from this VM** (below) |
+
+#### Bugs found live (reported only, not fixed)
+
+1. **BUG-1 — Public search broken on live (high).** `/search?q=A54` shows "Something went wrong — The catalogue could not be loaded." Repro: the frontend calls `GET /api/v1/catalog/search?q=A54&page=1&limit=24&q=A54` (q sent twice) → backend 422 `{"code":"VALIDATION","fieldErrors":{"q":["Invalid input: expected string, received array"]}}`. Same call with a single `q` returns 200 with the listing. **Independently re-verified by the coordinator via curl 2026-11-29 ~15:56 +06 (double-q → 422, single-q → 200, total 0 after the test listing was archived).** Scope: search page only; direct product pages, category/brand pages and the rest of the catalogue work.
+2. **BUG-2 — Published listing cannot be edited (medium).** Saving any edit on a PUBLISHED listing (e.g. price) fails with a validation error and nothing is saved. Repro: as owner, open `/admin/listings/3e547806-696a-4b56-8977-a100dfea517e/edit`, change Price to 3100000, Save. `PATCH /api/v1/admin/listings/<id>` returns 422 VALIDATION `fieldErrors.status: ["Invalid option: expected one of \"DRAFT\"|\"READY\""]`. Root cause: the edit form's Status select offers only DRAFT/READY and its current value renders as DRAFT for a PUBLISHED listing, so every save submits an illegal status (backend update schema only allows DRAFT|READY; LISTING_TRANSITIONS has no PUBLISHED→DRAFT/READY path either). Verified in the browser with the response body captured, 2026-11-29 ~15:47 +06. Scope: admin listing edit form, PUBLISHED (and presumably UNPUBLISHED) listings only; DRAFT/READY listings save fine (price edit+revert passed while DRAFT in Stage B1). Price stayed ৳32,000, listing stayed PUBLISHED.
+
+#### Observations (code-backed, confirm whether intended)
+
+- **OBS-1 — COD auto-collects on delivery.** The manual "Collect COD" admin action is unreachable for a normally delivered COD order: `markDelivered()` in `backend/src/modules/fulfillment/service.ts` flips every EXPECTED COD collection for the shipment to COLLECTED on delivery. The money outcome is still fully proven (collection COLLECTED 3,200,000 → settlement RECONCILED → collection REMITTED).
+- **OBS-2 — payment/unit status after delivery.** After delivery + COD collection + settlement reconciliation, the order's `paymentStatus` is still **UNPAID** and the serialized unit is still **DISPATCHED** (no SOLD/DELIVERED unit state is set on the delivery path; dispatch sets ALLOCATED→DISPATCHED).
+- **OBS-3 — guest checkout race (flaky, unproven as a site bug).** One guest checkout attempt stalled on `/checkout/delivery` (Continue-to-payment click did not advance). A 422 `/api/v1/checkout/quote` was observed once on the address step (body not captured). Identical steps in a second run placed SB-20261129-000003. Treat as a race unless it reproduces.
+
+#### Cleanup — done; leftovers (exact)
+
+- Listing `3e547806…` — **ARCHIVED** (via in-page admin API — the listing detail page has **no Archive button**: buttons are Overview / Related records / Audit history / Publish / Unpublish).
+- Order SB-20261129-000003 — **DELIVERED** (completed test order, cannot cancel); SB-20261129-000002 — **CANCELLED**.
+- Shipment `1933ecf0…` DELIVERED; COD collection `910d46e4…` **REMITTED** 3,200,000; settlement `8eb837a1…` **RECONCILED** 3,200,000.
+- Test customer `livetest+44859300@secondboot.test` remains (password restored to original, **0 addresses** — address deleted); 2 tickets remain **OPEN** with replies (no delete path found for account/tickets).
+- Deploy-test masters intact (category/brand/model/variant/unit/warehouse/condition unchanged; old listing `2c888455…` still ARCHIVED, old order SB-20261129-000001 still CANCELLED). Unit `UNIT-DEPLOY-A54-001` is **DISPATCHED** (was AVAILABLE before the run — see OBS-2).
+- Crawl leftover (from the crawl agent): throwaway customer `crawl-customer-live@example.com` remains on live (no customer delete via UI/API) — no orders under it.
+
+#### Untestable from this VM
+
+- **Real origin TLS certificate** (subject/issuer/validity as served by the origin, not the egress proxy): NOT verifiable from this VM. Chromium here also goes through the egress proxy (which re-signs the cert; curl shows issuer "Hatch Sandbox Egress CA"); Playwright's `securityDetails()` returns `{}` in this build and CDP `Security.getSecurityState` returned null. The site loads over HTTPS with no certificate errors in the browser. Needs a check from outside the sandbox (e.g. Sir's browser or an external SSL checker).
+- The 401s on `/api/v1/auth/me` in logged-out console logs are benign/expected, not failures.

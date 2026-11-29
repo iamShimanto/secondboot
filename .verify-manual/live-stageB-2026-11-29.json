@@ -1,0 +1,575 @@
+{
+  "run": "live-stageB-2026-11-29",
+  "at": "2026-11-29T09:49:25.483Z",
+  "ids": {
+    "customerEmail": "livetest+44859300@secondboot.test",
+    "guestEmail": "livetest-guest+45036137@secondboot.test",
+    "listingId": "3e547806-696a-4b56-8977-a100dfea517e",
+    "listingSlug": "live-test-samsung-galaxy-a54-53e127",
+    "listingStatus": "ARCHIVED",
+    "listingDetailButtons": [
+      "«",
+      "☰",
+      "Overview",
+      "Related records",
+      "Audit history",
+      "Publish",
+      "Unpublish"
+    ],
+    "guestOrderNumber": null,
+    "mainOrderNumber": "SB-20261129-000003",
+    "addressId": "cca370ec-71f0-40c6-9f04-1e61bb1f8fd2",
+    "ticketId": "1e9ae954-dccd-432a-a015-adf9133c8236",
+    "cmsPageSlug": "inspection-guide",
+    "guestEmail2": "livetest-guest+45277105@secondboot.test",
+    "customerOrderId": "a1ab20e7-6854-423c-b42f-cd16284e0d10",
+    "customerOrderNumber": "SB-20261129-000002",
+    "customerOrderStatus": "CANCELLED",
+    "ticketId2": "d4a7bafa-57bd-4dd3-9554-892872014506",
+    "listingEditStatusValue": "DRAFT",
+    "listingEditStatusOptions": [
+      "DRAFT",
+      "READY"
+    ],
+    "ssl": {},
+    "mainOrderId": "b777651f-bac8-4584-b8a1-7f41fea9187f",
+    "mainOrderStatus": "DELIVERED",
+    "mainOrderItems": [
+      {
+        "id": "a308a4ff-86ea-4672-be44-0d16b57abc5f",
+        "quantity": 1,
+        "listingId": "3e547806-696a-4b56-8977-a100dfea517e"
+      }
+    ],
+    "listingDetailButtonsFinal": [
+      "«",
+      "☰",
+      "Overview",
+      "Related records",
+      "Audit history",
+      "Publish",
+      "Unpublish"
+    ],
+    "addressPageButtons": [
+      "New",
+      "Search",
+      "Reset filters"
+    ],
+    "addressDeleted": true,
+    "addressesRemaining": 0,
+    "customerOrdersFinal": [
+      {
+        "number": "SB-20261129-000002",
+        "status": "CANCELLED"
+      }
+    ],
+    "customerTicketsFinal": [
+      {
+        "id": "d4a7bafa-57bd-4dd3-9554-892872014506",
+        "subject": "Live test 2 — delivery question",
+        "status": "OPEN"
+      },
+      {
+        "id": "1e9ae954-dccd-432a-a015-adf9133c8236",
+        "subject": "Live test — delivery question",
+        "status": "OPEN"
+      }
+    ],
+    "sslViaCdp": null,
+    "shipmentId": "1933ecf0-3e8f-49a8-9634-ef0a9b5f02b1",
+    "unitStatusAfterDelivery": "DISPATCHED",
+    "codCollectionId": "910d46e4-0370-4a3e-ae20-af5205382d0b",
+    "codCollectionStatus": "COLLECTED",
+    "codCollectionAmount": "3200000",
+    "settlementId": "8eb837a1-ed21-4a59-b21e-ec2c1f71d597",
+    "settlementStatus": "RECONCILED"
+  },
+  "results": [
+    {
+      "name": "B-owner-admin-kpis",
+      "ok": true,
+      "detail": "realKpis=true nums=[,]",
+      "at": "2026-11-29T09:37:19.922Z"
+    },
+    {
+      "name": "B-listing-form-fill",
+      "ok": true,
+      "detail": "variant=true condition=true unit=true title=true price=true desc=true",
+      "at": "2026-11-29T09:37:23.161Z"
+    },
+    {
+      "name": "B-listing-create",
+      "ok": true,
+      "detail": "url=https://secondboot.byteflyo.shop/admin/listings/3e547806-696a-4b56-8977-a100dfea517e id=3e547806-696a-4b56-8977-a100dfea517e slug=live-test-samsung-galaxy-a54-53e127 status=DRAFT priceMinor=3200000",
+      "at": "2026-11-29T09:37:26.567Z"
+    },
+    {
+      "name": "B-listing-publish",
+      "ok": false,
+      "detail": "clicked=true buttons=[« | ☰ | Overview | Related records | Audit history | Publish | Unpublish] status=DRAFT slug=live-test-samsung-galaxy-a54-53e127",
+      "at": "2026-11-29T09:37:32.505Z"
+    },
+    {
+      "name": "B-public-search-finds-listing",
+      "ok": false,
+      "detail": "slug=live-test-samsung-galaxy-a54-53e127 :: Home / | Results for “A54” | Results for “A54” | Search | Search | Sort | Relevance | Price: low to high | Price: high to low | Newest | Reset filters | Filters | Condition | A",
+      "at": "2026-11-29T09:37:38.275Z"
+    },
+    {
+      "name": "B-public-product-page",
+      "ok": false,
+      "detail": "url=https://secondboot.byteflyo.shop/products/live-test-samsung-galaxy-a54-53e127 priceShown=false :: Home / | Products / | live-test-samsung-galaxy-a54-53e127 |  | Something went wrong |  | The product service is unavailable right now. Please try again in a moment. |  | Try again",
+      "at": "2026-11-29T09:37:41.295Z"
+    },
+    {
+      "name": "B-public-no-console-errors",
+      "ok": false,
+      "detail": "errors=3 Failed to load resource: the server responded with a status of 401 () | Failed to load resource: the server responded with a status of 422 ()",
+      "at": "2026-11-29T09:37:41.295Z"
+    },
+    {
+      "name": "B-customer-session-alive",
+      "ok": true,
+      "detail": "url=https://secondboot.byteflyo.shop/account",
+      "at": "2026-11-29T09:37:46.102Z"
+    },
+    {
+      "name": "B-wishlist-add",
+      "ok": false,
+      "detail": "wishlist=0 hasListing=false",
+      "at": "2026-11-29T09:37:49.077Z"
+    },
+    {
+      "name": "B-wishlist-remove",
+      "ok": true,
+      "detail": "wishlist=0 stillThere=false",
+      "at": "2026-11-29T09:37:51.235Z"
+    },
+    {
+      "name": "B-customer-cod-checkout",
+      "ok": false,
+      "detail": "no Add to cart button on product page order=undefined status=undefined",
+      "at": "2026-11-29T09:37:54.267Z"
+    },
+    {
+      "name": "B-customer-cancel-own-order",
+      "ok": false,
+      "detail": "no customer order to cancel",
+      "at": "2026-11-29T09:37:54.591Z"
+    },
+    {
+      "name": "B-guest-cod-checkout",
+      "ok": false,
+      "detail": "no Add to cart button on product page order=undefined status=undefined :: Home / | Products / | live-test-samsung-galaxy-a54-53e127 |  | Something went wrong |  | The product service is unavailable right now. Please try again in a moment. |  | Try ag",
+      "at": "2026-11-29T09:38:00.151Z"
+    },
+    {
+      "name": "B-guest-no-console-errors",
+      "ok": false,
+      "detail": "errors=1 Failed to load resource: the server responded with a status of 401 ()",
+      "at": "2026-11-29T09:38:00.151Z"
+    },
+    {
+      "name": "B-order-visible-in-admin",
+      "ok": false,
+      "detail": "no main order — fulfilment chain skipped",
+      "at": "2026-11-29T09:38:00.218Z"
+    },
+    {
+      "name": "B-address-add",
+      "ok": true,
+      "detail": "filled=true/true/true/true/true addresses=1 id=cca370ec-71f0-40c6-9f04-1e61bb1f8fd2",
+      "at": "2026-11-29T09:38:05.014Z"
+    },
+    {
+      "name": "B-address-edit",
+      "ok": true,
+      "detail": "edited=true after={\"id\":\"cca370ec-71f0-40c6-9f04-1e61bb1f8fd2\",\"userId\":\"fa797a95-e568-4f54-83c1-5a71cbf47d00\",\"type\":\"HOME\",\"recipient\":\"Live Test Customer\",\"phone\":\"+8801712345678\",\"division\":\"Dhaka\",\"district\":\"Dhak",
+      "at": "2026-11-29T09:38:09.747Z"
+    },
+    {
+      "name": "B-change-password",
+      "ok": true,
+      "detail": "profileAfterChange=200",
+      "at": "2026-11-29T09:38:14.510Z"
+    },
+    {
+      "name": "B-change-password-restored",
+      "ok": true,
+      "detail": "profileAfterRestore=200 (round-trip Temp -> original; change-back needed the NEW password as current)",
+      "at": "2026-11-29T09:38:19.373Z"
+    },
+    {
+      "name": "B-ticket-create",
+      "ok": true,
+      "detail": "tickets=1 id=1e9ae954-dccd-432a-a015-adf9133c8236",
+      "at": "2026-11-29T09:38:24.600Z"
+    },
+    {
+      "name": "B-ticket-reply",
+      "ok": true,
+      "detail": "messages=2",
+      "at": "2026-11-29T09:38:29.860Z"
+    },
+    {
+      "name": "B-customer-no-console-errors",
+      "ok": true,
+      "detail": "errors=0 ",
+      "at": "2026-11-29T09:38:29.860Z"
+    },
+    {
+      "name": "B-staff-model-name-edit",
+      "ok": false,
+      "detail": "no Name field on /admin/products/bccbe420-bc02-4700-b8e9-023651986164/edit; buttons=[« | ☰ | Save | Cancel]",
+      "at": "2026-11-29T09:38:33.881Z"
+    },
+    {
+      "name": "B-staff-listing-price-edit",
+      "ok": true,
+      "detail": "priceMinor=3100000",
+      "at": "2026-11-29T09:38:39.376Z"
+    },
+    {
+      "name": "B-staff-listing-price-revert",
+      "ok": true,
+      "detail": "priceMinor=3200000",
+      "at": "2026-11-29T09:38:45.063Z"
+    },
+    {
+      "name": "B-staff-cms-page-edit",
+      "ok": true,
+      "detail": "slug=inspection-guide before=Inspection Guide after=Inspection Guide [TEST]",
+      "at": "2026-11-29T09:38:51.260Z"
+    },
+    {
+      "name": "B-staff-cms-page-revert",
+      "ok": true,
+      "detail": "revertedTo=Inspection Guide",
+      "at": "2026-11-29T09:38:57.289Z"
+    },
+    {
+      "name": "B-owner-no-console-errors",
+      "ok": true,
+      "detail": "errors=0 ",
+      "at": "2026-11-29T09:38:57.289Z"
+    },
+    {
+      "name": "stageB-fatal",
+      "ok": false,
+      "detail": "TypeError: sec.subjectName is not a function\n    at file:///home/hatch/workspace/secondboot/scripts/manual-flows-live-stageB.mjs:524:38",
+      "at": "2026-11-29T09:39:05.200Z"
+    },
+    {
+      "name": "B2-owner-admin-kpis",
+      "ok": true,
+      "detail": "nums=[0,0,0,0,0,0,0,1,0,0,0,1] kpiSection=Live figures from the admin API. Cards link to the filtered records. If a card shows “—”, that API is not returning data yet. |  | Orders awaiting confirmation | 0 | View → | Orders in processing | 0 | View → | Published listings | 0 | View → | Units in quarantine | 0 | View → | Inspections awaiting review | 0 | View → | Open returns | 0 | View → | Open warranty claims | 0 | View → | Open tickets | 1 | View → | Shipments in transit | 0 | View → | COD set",
+      "at": "2026-11-29T09:41:20.862Z"
+    },
+    {
+      "name": "B2-listing-mark-ready",
+      "ok": true,
+      "detail": "status=READY",
+      "at": "2026-11-29T09:41:27.421Z"
+    },
+    {
+      "name": "B2-listing-publish",
+      "ok": true,
+      "detail": "confirmModal=true status=PUBLISHED publishAt=2026-11-29T09:41:32.898Z slug=live-test-samsung-galaxy-a54-53e127",
+      "at": "2026-11-29T09:41:36.199Z"
+    },
+    {
+      "name": "B2-public-search-finds-listing",
+      "ok": false,
+      "detail": ":: Home / | Results for “A54” | Results for “A54” | Search | Search | Sort | Relevance | Price: low to high | Price: high to low | Newest | Reset filters | Filters | Condition | Any condition | New | Open-box | Like-new | Refurbished | Use",
+      "at": "2026-11-29T09:41:40.998Z"
+    },
+    {
+      "name": "B2-public-product-page",
+      "ok": true,
+      "detail": "priceShown=true :: Home / | Products / | Live Test — Samsung Galaxy A54 | No photo available |  | Deploy Test Brand · Deploy Like New |  | Live Test — Samsung Galaxy A54 | AVAILABLE |  | BDT 32,000 |  | Live manual-flow test listing — created ",
+      "at": "2026-11-29T09:41:43.804Z"
+    },
+    {
+      "name": "B2-public-no-console-errors",
+      "ok": false,
+      "detail": "errors=3 Failed to load resource: the server responded with a status of 401 () | Failed to load resource: the server responded with a status of 422 ()",
+      "at": "2026-11-29T09:41:43.804Z"
+    },
+    {
+      "name": "B2-customer-session-alive",
+      "ok": true,
+      "detail": "url=https://secondboot.byteflyo.shop/account",
+      "at": "2026-11-29T09:41:47.862Z"
+    },
+    {
+      "name": "B2-wishlist-add",
+      "ok": true,
+      "detail": "wishlist=1 hasListing=true",
+      "at": "2026-11-29T09:41:52.910Z"
+    },
+    {
+      "name": "B2-wishlist-remove",
+      "ok": true,
+      "detail": "wishlist=0 stillThere=false",
+      "at": "2026-11-29T09:41:57.367Z"
+    },
+    {
+      "name": "B2-customer-cod-checkout",
+      "ok": true,
+      "detail": "url=https://secondboot.byteflyo.shop/checkout/success?order=SB-20261129-000002 order=SB-20261129-000002 status=PLACED",
+      "at": "2026-11-29T09:42:14.839Z"
+    },
+    {
+      "name": "B2-customer-cancel-own-order",
+      "ok": true,
+      "detail": "clicked=true status=CANCELLED url=https://secondboot.byteflyo.shop/account/orders/a1ab20e7-6854-423c-b42f-cd16284e0d10/cancel",
+      "at": "2026-11-29T09:42:19.676Z"
+    },
+    {
+      "name": "B2-unit-available-after-cancel",
+      "ok": true,
+      "detail": "unitStatus=AVAILABLE",
+      "at": "2026-11-29T09:42:21.049Z"
+    },
+    {
+      "name": "B2-guest-cod-checkout",
+      "ok": false,
+      "detail": "no COD option; url=https://secondboot.byteflyo.shop/checkout/delivery buttons=Back|Continue to payment|Simulate a price change (demo of stale-total handling) order=undefined status=undefined :: Home / | Cart / | Checkout | Delivery options | 1. Address | 2. Delivery | 3. Payment | 4. Review | Delivery option | Standard delivery (2–4 working days) | Express delivery (1–2 w",
+      "at": "2026-11-29T09:42:33.892Z"
+    },
+    {
+      "name": "B2-guest-no-console-errors",
+      "ok": false,
+      "detail": "errors=4 Failed to load resource: the server responded with a status of 401 () | Failed to load resource: the server responded with a status of 401 ()",
+      "at": "2026-11-29T09:42:33.892Z"
+    },
+    {
+      "name": "B2-order-visible-in-admin",
+      "ok": false,
+      "detail": "no main order — fulfilment chain skipped",
+      "at": "2026-11-29T09:42:34.019Z"
+    },
+    {
+      "name": "B2-address-edit",
+      "ok": true,
+      "detail": "edited=true after={\"id\":\"cca370ec-71f0-40c6-9f04-1e61bb1f8fd2\",\"userId\":\"fa797a95-e568-4f54-83c1-5a71cbf47d00\",\"type\":\"HOME\",\"recipient\":\"Live Test Customer\",\"phone\":\"+8801712345678\",\"division\":\"Dhaka\",\"district\":\"Dhak",
+      "at": "2026-11-29T09:42:39.186Z"
+    },
+    {
+      "name": "B2-change-password",
+      "ok": true,
+      "detail": "profileAfterChange=200",
+      "at": "2026-11-29T09:42:43.980Z"
+    },
+    {
+      "name": "B2-change-password-restored",
+      "ok": true,
+      "detail": "profileAfterRestore=200 (round-trip Temp -> original)",
+      "at": "2026-11-29T09:42:49.007Z"
+    },
+    {
+      "name": "B2-ticket-create",
+      "ok": true,
+      "detail": "tickets=2 id=d4a7bafa-57bd-4dd3-9554-892872014506",
+      "at": "2026-11-29T09:42:53.731Z"
+    },
+    {
+      "name": "B2-ticket-reply",
+      "ok": true,
+      "detail": "messages=2",
+      "at": "2026-11-29T09:42:58.436Z"
+    },
+    {
+      "name": "B2-customer-no-console-errors",
+      "ok": false,
+      "detail": "errors=1 Failed to load resource: the server responded with a status of 422 ()",
+      "at": "2026-11-29T09:42:58.436Z"
+    },
+    {
+      "name": "B2-staff-model-name-edit",
+      "ok": true,
+      "detail": "before=Deploy Test — Samsung Galaxy A54 after=Deploy Test — Samsung Galaxy A54 [TEST]",
+      "at": "2026-11-29T09:43:04.026Z"
+    },
+    {
+      "name": "B2-staff-model-name-revert",
+      "ok": true,
+      "detail": "revertedTo=Deploy Test — Samsung Galaxy A54",
+      "at": "2026-11-29T09:43:09.328Z"
+    },
+    {
+      "name": "B2-staff-listing-price-edit",
+      "ok": false,
+      "detail": "statusSelect=DRAFT options=[DRAFT,READY] listingStatus=PUBLISHED priceMinor=3200000 (note: PUBLISHED->DRAFT/READY is an illegal transition, so a 409 here is a real UI finding)",
+      "at": "2026-11-29T09:43:15.136Z"
+    },
+    {
+      "name": "B2-staff-listing-price-revert",
+      "ok": false,
+      "detail": "price edit did not persist — revert not attempted (price still 3200000, nothing to revert)",
+      "at": "2026-11-29T09:43:15.136Z"
+    },
+    {
+      "name": "B2-staff-cms-page-edit",
+      "ok": true,
+      "detail": "before=Inspection Guide after=Inspection Guide [TEST]",
+      "at": "2026-11-29T09:43:21.261Z"
+    },
+    {
+      "name": "B2-staff-cms-page-revert",
+      "ok": true,
+      "detail": "revertedTo=Inspection Guide",
+      "at": "2026-11-29T09:43:27.455Z"
+    },
+    {
+      "name": "B2-owner-no-console-errors",
+      "ok": false,
+      "detail": "errors=1 Failed to load resource: the server responded with a status of 422 ()",
+      "at": "2026-11-29T09:43:27.455Z"
+    },
+    {
+      "name": "B2-check-ssl-browser",
+      "ok": false,
+      "detail": "subject=undefined issuer=undefined validTo=? protocol=undefined",
+      "at": "2026-11-29T09:43:34.571Z"
+    },
+    {
+      "name": "B2-mobile-390px",
+      "ok": true,
+      "detail": "homeLen=1266 homeOverflow=false prodLen=648 prodOverflow=false checkoutLen=296 consoleErrors=3 Failed to load resource: the server responded with a status of 401 () | Failed to load resource: the server responded with a status of 401 ()",
+      "at": "2026-11-29T09:43:47.255Z"
+    },
+    {
+      "name": "B3-main-order-found",
+      "ok": true,
+      "detail": "number=SB-20261129-000003 id=b777651f-bac8-4584-b8a1-7f41fea9187f status=PLACED guest=?",
+      "at": "2026-11-29T09:46:07.547Z"
+    },
+    {
+      "name": "B3-order-detail",
+      "ok": true,
+      "detail": "items=1 totalMinor=3200000 payment=COD status=PLACED",
+      "at": "2026-11-29T09:46:07.846Z"
+    },
+    {
+      "name": "B3-order-confirm",
+      "ok": false,
+      "detail": "clicked=true status=PLACED",
+      "at": "2026-11-29T09:46:14.082Z"
+    },
+    {
+      "name": "B3-shipment-create",
+      "ok": false,
+      "detail": "filled=true/true/true/true save=true id=undefined status=undefined",
+      "at": "2026-11-29T09:46:20.108Z"
+    },
+    {
+      "name": "B3-cod-collect",
+      "ok": false,
+      "detail": "no EXPECTED collection for order; found=0 col=none",
+      "at": "2026-11-29T09:46:20.458Z"
+    },
+    {
+      "name": "B3-cod-settlement-create",
+      "ok": false,
+      "detail": "no unsettled COLLECTED COD collections found",
+      "at": "2026-11-29T09:46:20.754Z"
+    },
+    {
+      "name": "B3-cleanup-archive-listing",
+      "ok": true,
+      "detail": "detailButtons=[« | ☰ | Overview | Related records | Audit history | Publish | Unpublish] archiveApi=200 status=ARCHIVED",
+      "at": "2026-11-29T09:46:24.168Z"
+    },
+    {
+      "name": "B3-masters-intact",
+      "ok": true,
+      "detail": "unit=RESERVED variant=DEPLOY-A54-8-128 ACTIVE",
+      "at": "2026-11-29T09:46:24.973Z"
+    },
+    {
+      "name": "B3-cleanup-delete-address-api",
+      "ok": true,
+      "detail": "deleteApi=200 remaining=0",
+      "at": "2026-11-29T09:46:33.256Z"
+    },
+    {
+      "name": "B3-check-ssl-cdp",
+      "ok": false,
+      "detail": "securityState=null (origin cert NOT verifiable from this VM: Chromium also goes through the egress proxy, which re-signs; curl shows issuer Hatch Sandbox Egress CA)",
+      "at": "2026-11-29T09:46:38.251Z"
+    },
+    {
+      "name": "B4-order-still-placed",
+      "ok": true,
+      "detail": "status=PLACED (B3 confirm never reached the server — modal left unconfirmed)",
+      "at": "2026-11-29T09:48:04.582Z"
+    },
+    {
+      "name": "B4-order-confirm",
+      "ok": true,
+      "detail": "clicked=true modalConfirm=true status=CONFIRMED",
+      "at": "2026-11-29T09:48:13.976Z"
+    },
+    {
+      "name": "B4-shipment-create",
+      "ok": true,
+      "detail": "filled=true/true/true/true save=true id=1933ecf0-3e8f-49a8-9634-ef0a9b5f02b1 status=PENDING",
+      "at": "2026-11-29T09:48:23.876Z"
+    },
+    {
+      "name": "B4-shipment-pick",
+      "ok": true,
+      "detail": "clicked=true modal=true status=PICKED",
+      "at": "2026-11-29T09:48:33.681Z"
+    },
+    {
+      "name": "B4-shipment-pack",
+      "ok": true,
+      "detail": "clicked=true modal=true status=PACKED",
+      "at": "2026-11-29T09:48:44.061Z"
+    },
+    {
+      "name": "B4-shipment-dispatch",
+      "ok": true,
+      "detail": "clicked=true modal=true status=DISPATCHED",
+      "at": "2026-11-29T09:48:52.971Z"
+    },
+    {
+      "name": "B4-shipment-delivered",
+      "ok": true,
+      "detail": "clicked=true modal=true status=DELIVERED",
+      "at": "2026-11-29T09:49:02.364Z"
+    },
+    {
+      "name": "B4-order-status-after-delivery",
+      "ok": true,
+      "detail": "orderStatus=DELIVERED unitStatus=DISPATCHED",
+      "at": "2026-11-29T09:49:03.176Z"
+    },
+    {
+      "name": "B4-cod-collect",
+      "ok": false,
+      "detail": "no EXPECTED collection for order; found=1 col=910d46e4-0370-4a3e-ae20-af5205382d0b COLLECTED",
+      "at": "2026-11-29T09:49:04.385Z"
+    },
+    {
+      "name": "B4-cod-settlement-create",
+      "ok": true,
+      "detail": "filled=true/true save=true id=8eb837a1-ed21-4a59-b21e-ec2c1f71d597 status=EXPECTED totalMinor=3200000",
+      "at": "2026-11-29T09:49:13.374Z"
+    },
+    {
+      "name": "B4-cod-settlement-reconcile",
+      "ok": true,
+      "detail": "clicked=true modal=true buttons=[« | ☰ | Overview | Related records | Audit history | Reconcile settlement] status=RECONCILED reconciledAt=null",
+      "at": "2026-11-29T09:49:22.379Z"
+    },
+    {
+      "name": "B4-final-state",
+      "ok": true,
+      "detail": "order=DELIVERED payment=UNPAID unit=DISPATCHED listing=ARCHIVED",
+      "at": "2026-11-29T09:49:23.782Z"
+    }
+  ]
+}

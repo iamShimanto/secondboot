@@ -1,0 +1,128 @@
+[
+  {
+    "name": "home-no-localhost",
+    "ok": true,
+    "detail": "localhostMatches=0",
+    "at": "2026-11-29T09:34:23.566Z"
+  },
+  {
+    "name": "home-no-console-errors",
+    "ok": false,
+    "detail": "errors=1 Failed to load resource: the server responded with a status of 401 ()",
+    "at": "2026-11-29T09:34:23.567Z"
+  },
+  {
+    "name": "home-renders",
+    "ok": true,
+    "detail": "url=https://secondboot.byteflyo.shop/",
+    "at": "2026-11-29T09:34:23.580Z"
+  },
+  {
+    "name": "live-customer-register",
+    "ok": true,
+    "detail": "url=https://secondboot.byteflyo.shop/verify-email errors=1",
+    "at": "2026-11-29T09:34:33.844Z"
+  },
+  {
+    "name": "live-customer-login",
+    "ok": true,
+    "detail": "url=https://secondboot.byteflyo.shop/account",
+    "at": "2026-11-29T09:34:38.298Z"
+  },
+  {
+    "name": "live-search-renders",
+    "ok": true,
+    "detail": "url=https://secondboot.byteflyo.shop/search?q=A54 :: Home / | Results for “A54” | Results for “A54” | Search | Search | Sort | Relevance | Price: low to high | Price: hi",
+    "at": "2026-11-29T09:34:40.587Z"
+  },
+  {
+    "name": "live-customer-no-console-errors",
+    "ok": false,
+    "detail": "errors=3 Failed to load resource: the server responded with a status of 401 () | Failed to load resource: the server responded with a status of 401 ()",
+    "at": "2026-11-29T09:34:40.587Z"
+  },
+  {
+    "name": "live-owner-password-login",
+    "ok": false,
+    "detail": "url=https://secondboot.byteflyo.shop/login",
+    "at": "2026-11-29T09:34:46.358Z"
+  },
+  {
+    "name": "live-owner-mfa-challenge",
+    "ok": false,
+    "detail": "no MFA challenge shown after password login — MFA may not be enforced on live",
+    "at": "2026-11-29T09:34:46.359Z"
+  },
+  {
+    "name": "live-admin-dashboard-kpis",
+    "ok": false,
+    "detail": "url=https://secondboot.byteflyo.shop/admin realKpis=false nums=[]",
+    "at": "2026-11-29T09:35:01.989Z"
+  },
+  {
+    "name": "live-admin-api-200",
+    "ok": false,
+    "detail": "GET /admin/models -> 401",
+    "at": "2026-11-29T09:35:02.356Z"
+  },
+  {
+    "name": "live-resolve-category-deploy-test",
+    "ok": false,
+    "detail": "status=401 item={\"status\":401,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"Unauthenticated\",\"requestId\":\"1a262adc-f00f-490d-9475-c3f1a5c484f3\"}}",
+    "at": "2026-11-29T09:35:02.678Z"
+  },
+  {
+    "name": "live-resolve-brands",
+    "ok": false,
+    "detail": "count=0 names=",
+    "at": "2026-11-29T09:35:03.064Z"
+  },
+  {
+    "name": "live-resolve-models",
+    "ok": false,
+    "detail": "count=0 names=",
+    "at": "2026-11-29T09:35:03.375Z"
+  },
+  {
+    "name": "live-resolve-variant-DEPLOY-A54-8-128",
+    "ok": false,
+    "detail": "status=401 found=0 skus=",
+    "at": "2026-11-29T09:35:03.753Z"
+  },
+  {
+    "name": "live-resolve-condition-deploy-like-new",
+    "ok": false,
+    "detail": "count=0 names=",
+    "at": "2026-11-29T09:35:04.057Z"
+  },
+  {
+    "name": "live-resolve-warehouse-WH-DEPLOY-01",
+    "ok": false,
+    "detail": "count=0 codes=",
+    "at": "2026-11-29T09:35:04.358Z"
+  },
+  {
+    "name": "live-resolve-unit-UNIT-DEPLOY-A54-001",
+    "ok": false,
+    "detail": "status=404 found=0 {\"status\":404,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"Route not found: GET /api/v1/admin/inventory/units\",\"requestId\":\"45f7e76b-f520-44b4-bb37-3fe10198fcec\"}}",
+    "at": "2026-11-29T09:35:04.655Z"
+  },
+  {
+    "name": "live-resolve-cms-pages",
+    "ok": false,
+    "detail": "count=0 slugs=",
+    "at": "2026-11-29T09:35:04.941Z"
+  },
+  {
+    "name": "live-owner-no-console-errors",
+    "ok": false,
+    "detail": "errors=13 Failed to load resource: the server responded with a status of 401 () | Failed to load resource: the server responded with a status of 403 ()",
+    "at": "2026-11-29T09:35:04.941Z"
+  },
+  {
+    "name": "live-listing-new-renders",
+    "ok": true,
+    "detail": "labels=[]",
+    "at": "2026-11-29T09:35:07.968Z"
+  }
+]
