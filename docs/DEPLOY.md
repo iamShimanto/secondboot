@@ -39,12 +39,15 @@ UA `node`): verify with `curl -A "node" https://secondboot.byteflyo.shop/health/
 ```bash
 cd /var/www/secondboot
 git pull origin main            # verify: git log --oneline -1 matches GitHub HEAD
-# pnpm is the corepack shim on this box; the repo pins pnpm@10.9.4 whose
-# tarball 404s from the VPS registry — the flag below must precede the subcommand:
-pnpm --pm-on-fail=ignore install --frozen-lockfile
-pnpm --filter @secondboot/backend db:migrate   # prisma migrate deploy, NEVER db push
-pnpm --filter @secondboot/backend build
-pnpm --filter @secondboot/frontend build
+# pnpm on this box: the `pnpm` shim is corepack and the repo pins
+# packageManager pnpm@10.9.4, which is NOT in the corepack cache and cannot
+# be fetched (registry 404) — bare `pnpm` fails trying to self-switch.
+# Use the globally installed pnpm directly (12.5.1 at deploy time):
+PNPM="node /usr/lib/node_modules/pnpm/bin/pnpm.mjs"
+npm_config_manage_package_manager_versions=false $PNPM --pm-on-fail=ignore install --frozen-lockfile
+$PNPM --filter @secondboot/backend db:migrate   # prisma migrate deploy, NEVER db push
+$PNPM --filter @secondboot/backend build
+$PNPM --filter @secondboot/frontend build
 # Before restart: the built bundle must not call localhost for the API.
 # rewrite dest must read http://127.0.0.1:4001/api/v1/:path* (check
 # frontend/.next/routes-manifest.json); prerendered home HTML must contain
