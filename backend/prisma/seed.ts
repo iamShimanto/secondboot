@@ -2,6 +2,10 @@
 // Standalone script: uses PrismaClient from @prisma/client directly (not src/lib).
 // Prisma 7 requires a driver adapter, so the pool/adapter are built inline here.
 // Run: npm run db:seed  (DATABASE_URL from env or backend/.env)
+// SEED_MODE=minimal seeds ONLY owner + CMS pages + operational config
+// (shipping/ledger/settings) — no demo catalogue, listings, orders or
+// customers. Use it for production. Default (unset) seeds the full local
+// demo dataset.
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { Prisma, PrismaClient } from "@prisma/client";
@@ -55,6 +59,78 @@ const ROLE_PERMISSIONS: Record<string, string[]> = {
 };
 
 async function main(): Promise<void> {
+  async function seedCmsPages(ownerId: string): Promise<void> {
+    // ---------- CMS pages (PUBLISHED, one revision each) ----------
+    const cmsPages: { slug: string; title: string; body: string }[] = [
+      { slug: "about", title: "About SecondBoot", body: "<h1>About SecondBoot</h1><p>SecondBoot sells quality-checked pre-owned devices in Bangladesh.</p>" },
+      // Slugs must match the public route slugs (/shipping-policy etc.) — the
+      // content page template fetches /content/pages/<route slug>.
+      { slug: "shipping-policy", title: "Shipping Policy", body: "<h1>Shipping Policy</h1><p>We deliver across Bangladesh. Dhaka delivery is ৳60 and free above ৳5,000.</p>" },
+      { slug: "return-policy", title: "Return Policy", body: "<h1>Return Policy</h1><p>Returns are accepted within the warranty window for eligible items.</p>" },
+      { slug: "warranty-policy", title: "Warranty Policy", body: "<h1>Warranty Policy</h1><p>Every device ships with our standard 30-day warranty.</p>" },
+      { slug: "privacy-policy", title: "Privacy Policy", body: "<h1>Privacy Policy</h1><p>We only use your data to fulfil your orders and support requests.</p>" },
+      { slug: "terms", title: "Terms of Service", body: "<h1>Terms of Service</h1><p>By ordering from SecondBoot you agree to these terms.</p>" },
+      { slug: "accessibility", title: "Accessibility", body: "<h1>Accessibility</h1><p>We aim to make SecondBoot usable for everyone. If you hit a barrier, contact us and we will help you complete your order.</p>" },
+      { slug: "condition-guide", title: "Condition Guide", body: "<h1>Condition Guide</h1><p>Every listing states its condition: New, Open-box, Like-new, Refurbished, Used (Grade A/B/C) or Parts-only. The grade is set by our inspection, not the seller.</p>" },
+      { slug: "inspection-guide", title: "Inspection Guide", body: "<h1>Inspection Guide</h1><p>Every device passes a multi-point inspection — battery health, screen, ports, cameras and warranty status — before it is listed.</p>" },
+    ];
+    for (const p of cmsPages) {
+      let page = await prisma.cMSPage.findUnique({ where: { slug: p.slug } });
+      if (!page) {
+        page = await prisma.cMSPage.create({
+          data: { slug: p.slug, title: p.title, status: "PUBLISHED", revisions: { create: { bodyHtml: p.body, version: 1, createdById: ownerId } } },
+        });
+      } else {
+        if (page.status !== "PUBLISHED") await prisma.cMSPage.update({ where: { id: page.id }, data: { status: "PUBLISHED" } });
+        const revision = await prisma.cMSRevision.findFirst({ where: { pageId: page.id } });
+        if (!revision) {
+          await prisma.cMSRevision.create({ data: { pageId: page.id, bodyHtml: p.body, version: 1, createdById: ownerId } });
+        }
+      }
+    }
+
+  }
+
+  async function seedShipping(): Promise<void> {
+    // ---------- Shipping zone + rate ----------
+    const zone = await prisma.shippingZone.upsert({
+      where: { name: "Dhaka" },
+      update: {},
+      create: { name: "Dhaka", divisions: ["Dhaka"] },
+    });
+    const existingRate = await prisma.shippingRate.findFirst({ where: { zoneId: zone.id, active: true } });
+    if (!existingRate) {
+      await prisma.shippingRate.create({ data: { zoneId: zone.id, version: 1, minOrderMinor: 0n, priceMinor: 6000n, freeAboveMinor: 500000n, active: true } });
+    }
+
+  }
+
+  async function seedLedgerAccounts(): Promise<void> {
+    // ---------- Ledger accounts ----------
+    for (const a of STANDARD_ACCOUNTS) {
+      await prisma.ledgerAccount.upsert({ where: { code: a.code }, update: {}, create: a });
+    }
+
+  }
+
+  async function seedAppSettings(): Promise<void> {
+    // ---------- App settings & feature flag ----------
+    const settings: [string, Prisma.InputJsonValue][] = [
+      ["tax_rate_percent", 0],
+      ["shipping_flat_paisa", 6000],
+      ["store_name", "SecondBoot"],
+      ["cod_enabled", true],
+    ];
+    for (const [key, value] of settings) {
+      await prisma.appSetting.upsert({ where: { key }, update: {}, create: { key, value } });
+    }
+    await prisma.featureFlag.upsert({
+      where: { key: "checkout_cod" },
+      update: {},
+      create: { key: "checkout_cod", enabled: true, description: "Cash on delivery at checkout" },
+    });
+
+  }
   // ---------- Permissions & roles ----------
   const permissionByKey = new Map<string, string>();
   for (const key of PERMISSIONS) {
@@ -111,6 +187,29 @@ async function main(): Promise<void> {
     });
   }
   console.log("NOTE: owner MFA is NOT enrolled in seed — enroll via the staff MFA flow before using the owner account in production.");
+
+  // ---------- Minimal production seed (SEED_MODE=minimal) ----------
+  // Seeds ONLY the owner account, CMS pages and the operational config a
+  // fresh shop needs (shipping, ledger, settings). No demo catalogue,
+  // listings, orders, customers or fixtures — those stay local-only.
+  if (process.env.SEED_MODE === "minimal") {
+    await seedCmsPages(owner.id);
+    await seedShipping();
+    await seedLedgerAccounts();
+    await seedAppSettings();
+    const minimalCounts = {
+      users: await prisma.user.count(),
+      roles: await prisma.role.count(),
+      permissions: await prisma.permission.count(),
+      cmsPages: await prisma.cMSPage.count(),
+      shippingZones: await prisma.shippingZone.count(),
+      ledgerAccounts: await prisma.ledgerAccount.count(),
+      appSettings: await prisma.appSetting.count(),
+      featureFlags: await prisma.featureFlag.count(),
+    };
+    console.log("Seed complete (minimal):", JSON.stringify(minimalCounts));
+    return;
+  }
 
   // ---------- Warehouse & bin ----------
   const warehouse = await prisma.warehouse.upsert({
@@ -447,67 +546,10 @@ async function main(): Promise<void> {
     create: { code: "WELCOME10", promotionId: promotion.id, status: "ACTIVE", discountType: "PERCENT", discountValue: 10n, minSpendMinor: 500000n, maxDiscountMinor: 500000n, perCustomerLimit: 1 },
   });
 
-  // ---------- CMS pages (PUBLISHED, one revision each) ----------
-  const cmsPages: { slug: string; title: string; body: string }[] = [
-    { slug: "about", title: "About SecondBoot", body: "<h1>About SecondBoot</h1><p>SecondBoot sells quality-checked pre-owned devices in Bangladesh.</p>" },
-    // Slugs must match the public route slugs (/shipping-policy etc.) — the
-    // content page template fetches /content/pages/<route slug>.
-    { slug: "shipping-policy", title: "Shipping Policy", body: "<h1>Shipping Policy</h1><p>We deliver across Bangladesh. Dhaka delivery is ৳60 and free above ৳5,000.</p>" },
-    { slug: "return-policy", title: "Return Policy", body: "<h1>Return Policy</h1><p>Returns are accepted within the warranty window for eligible items.</p>" },
-    { slug: "warranty-policy", title: "Warranty Policy", body: "<h1>Warranty Policy</h1><p>Every device ships with our standard 30-day warranty.</p>" },
-    { slug: "privacy-policy", title: "Privacy Policy", body: "<h1>Privacy Policy</h1><p>We only use your data to fulfil your orders and support requests.</p>" },
-    { slug: "terms", title: "Terms of Service", body: "<h1>Terms of Service</h1><p>By ordering from SecondBoot you agree to these terms.</p>" },
-    { slug: "accessibility", title: "Accessibility", body: "<h1>Accessibility</h1><p>We aim to make SecondBoot usable for everyone. If you hit a barrier, contact us and we will help you complete your order.</p>" },
-    { slug: "condition-guide", title: "Condition Guide", body: "<h1>Condition Guide</h1><p>Every listing states its condition: New, Open-box, Like-new, Refurbished, Used (Grade A/B/C) or Parts-only. The grade is set by our inspection, not the seller.</p>" },
-    { slug: "inspection-guide", title: "Inspection Guide", body: "<h1>Inspection Guide</h1><p>Every device passes a multi-point inspection — battery health, screen, ports, cameras and warranty status — before it is listed.</p>" },
-  ];
-  for (const p of cmsPages) {
-    let page = await prisma.cMSPage.findUnique({ where: { slug: p.slug } });
-    if (!page) {
-      page = await prisma.cMSPage.create({
-        data: { slug: p.slug, title: p.title, status: "PUBLISHED", revisions: { create: { bodyHtml: p.body, version: 1, createdById: owner.id } } },
-      });
-    } else {
-      if (page.status !== "PUBLISHED") await prisma.cMSPage.update({ where: { id: page.id }, data: { status: "PUBLISHED" } });
-      const revision = await prisma.cMSRevision.findFirst({ where: { pageId: page.id } });
-      if (!revision) {
-        await prisma.cMSRevision.create({ data: { pageId: page.id, bodyHtml: p.body, version: 1, createdById: owner.id } });
-      }
-    }
-  }
-
-  // ---------- Shipping zone + rate ----------
-  const zone = await prisma.shippingZone.upsert({
-    where: { name: "Dhaka" },
-    update: {},
-    create: { name: "Dhaka", divisions: ["Dhaka"] },
-  });
-  const existingRate = await prisma.shippingRate.findFirst({ where: { zoneId: zone.id, active: true } });
-  if (!existingRate) {
-    await prisma.shippingRate.create({ data: { zoneId: zone.id, version: 1, minOrderMinor: 0n, priceMinor: 6000n, freeAboveMinor: 500000n, active: true } });
-  }
-
-  // ---------- Ledger accounts ----------
-  for (const a of STANDARD_ACCOUNTS) {
-    await prisma.ledgerAccount.upsert({ where: { code: a.code }, update: {}, create: a });
-  }
-
-  // ---------- App settings & feature flag ----------
-  const settings: [string, Prisma.InputJsonValue][] = [
-    ["tax_rate_percent", 0],
-    ["shipping_flat_paisa", 6000],
-    ["store_name", "SecondBoot"],
-    ["cod_enabled", true],
-  ];
-  for (const [key, value] of settings) {
-    await prisma.appSetting.upsert({ where: { key }, update: {}, create: { key, value } });
-  }
-  await prisma.featureFlag.upsert({
-    where: { key: "checkout_cod" },
-    update: {},
-    create: { key: "checkout_cod", enabled: true, description: "Cash on delivery at checkout" },
-  });
-
+  await seedCmsPages(owner.id);
+  await seedShipping();
+  await seedLedgerAccounts();
+  await seedAppSettings();
   // ---------- Bug H fixtures (2026-11-28) ----------
   // Minimal REAL fictional records so the 54 "unresolvable-id" routes from
   // docs/MANUAL_TEST.md have ids to resolve. Everything is guarded by
