@@ -1,0 +1,96 @@
+{
+  "check": "BUG-3 mobile overflow /account/orders @390px",
+  "at": "2026-11-29T10:51:49.159Z",
+  "loginUrl": "https://secondboot.byteflyo.shop/account",
+  "authMe": {
+    "status": 200,
+    "body": "{\"data\":{\"user\":{\"id\":\"fa797a95-e568-4f54-83c1-5a71cbf47d00\",\"email\":\"livetest+44859300@secondboot.test\",\"phone\":\"+8801744859312\",\"status\":\"ACTIVE\",\"verifiedAt\":null,\"createdAt\":\"2026-11-29T09:34:31.8"
+  },
+  "orders390": {
+    "scrollWidth": 395,
+    "clientWidth": 390,
+    "innerWidth": 390,
+    "overflowPx": 5,
+    "searchButton": {
+      "right": 395,
+      "left": 300,
+      "width": 95
+    },
+    "orderRows": [
+      "SB-20261129-000002"
+    ],
+    "topOffenders": [
+      {
+        "tag": "BUTTON",
+        "cls": "_9hw0fa_button _9hw0fa_btn-secondary undefined ",
+        "left": 300,
+        "right": 395,
+        "text": "Search"
+      },
+      {
+        "tag": "TABLE",
+        "cls": "_9hw0fa_table",
+        "left": 33,
+        "right": 594,
+        "text": "OrderStatusPaymentTotalDateSB-20261129-0"
+      },
+      {
+        "tag": "THEAD",
+        "cls": "",
+        "left": 33,
+        "right": 594,
+        "text": "OrderStatusPaymentTotalDate"
+      },
+      {
+        "tag": "TR",
+        "cls": "",
+        "left": 33,
+        "right": 594,
+        "text": "OrderStatusPaymentTotalDate"
+      },
+      {
+        "tag": "TH",
+        "cls": "",
+        "left": 355,
+        "right": 448,
+        "text": "Total"
+      },
+      {
+        "tag": "TH",
+        "cls": "",
+        "left": 448,
+        "right": 594,
+        "text": "Date"
+      },
+      {
+        "tag": "TBODY",
+        "cls": "",
+        "left": 33,
+        "right": 594,
+        "text": "SB-20261129-000002CANCELLEDUNPAID3200000"
+      },
+      {
+        "tag": "TR",
+        "cls": "",
+        "left": 33,
+        "right": 594,
+        "text": "SB-20261129-000002CANCELLEDUNPAID3200000"
+      },
+      {
+        "tag": "TD",
+        "cls": "",
+        "left": 355,
+        "right": 448,
+        "text": "3200000"
+      },
+      {
+        "tag": "TD",
+        "cls": "",
+        "left": 448,
+        "right": 594,
+        "text": "2026-11-29T09:42:11.555Z"
+      }
+    ],
+    "offenderCount": 10
+  }
+}

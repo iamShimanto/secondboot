@@ -1,0 +1,97 @@
+{
+  "at": "2026-11-29T11:46:33.665Z",
+  "listings": {
+    "A": {
+      "internalCode": "UNIT-BUGFIX2-A54-001",
+      "unitCreate": {
+        "status": 201,
+        "id": "2b329266-0bea-4afa-8074-91f88a8f0899",
+        "err": null
+      },
+      "unitId": "2b329266-0bea-4afa-8074-91f88a8f0899",
+      "qcWalk": [
+        {
+          "to": "INSPECTION",
+          "status": 200,
+          "unitStatus": "INSPECTION",
+          "err": null
+        },
+        {
+          "to": "QC_APPROVED",
+          "status": 200,
+          "unitStatus": "QC_APPROVED",
+          "err": null
+        },
+        {
+          "to": "AVAILABLE",
+          "status": 200,
+          "unitStatus": "AVAILABLE",
+          "err": null
+        }
+      ],
+      "listingCreate": {
+        "status": 201,
+        "id": "c9107596-a20c-4850-b8d9-7d3f60f44e30",
+        "slug": "bugfix2-test-a-samsung-galaxy-a54-f3e393",
+        "listingStatus": "DRAFT"
+      },
+      "listingId": "c9107596-a20c-4850-b8d9-7d3f60f44e30",
+      "ready": {
+        "status": 200,
+        "listingStatus": "READY"
+      },
+      "publish": {
+        "status": 200,
+        "listingStatus": "PUBLISHED",
+        "slug": "bugfix2-test-a-samsung-galaxy-a54-f3e393"
+      },
+      "slug": "bugfix2-test-a-samsung-galaxy-a54-f3e393"
+    },
+    "B": {
+      "internalCode": "UNIT-BUGFIX2-A54-002",
+      "unitCreate": {
+        "status": 201,
+        "id": "5bff4310-c9cc-43f7-87aa-d7ae13a84ad7",
+        "err": null
+      },
+      "unitId": "5bff4310-c9cc-43f7-87aa-d7ae13a84ad7",
+      "qcWalk": [
+        {
+          "to": "INSPECTION",
+          "status": 200,
+          "unitStatus": "INSPECTION",
+          "err": null
+        },
+        {
+          "to": "QC_APPROVED",
+          "status": 200,
+          "unitStatus": "QC_APPROVED",
+          "err": null
+        },
+        {
+          "to": "AVAILABLE",
+          "status": 200,
+          "unitStatus": "AVAILABLE",
+          "err": null
+        }
+      ],
+      "listingCreate": {
+        "status": 201,
+        "id": "54026884-e150-481f-b817-caa1f647558e",
+        "slug": "bugfix2-test-b-samsung-galaxy-a54-6a3544",
+        "listingStatus": "DRAFT"
+      },
+      "listingId": "54026884-e150-481f-b817-caa1f647558e",
+      "ready": {
+        "status": 200,
+        "listingStatus": "READY"
+      },
+      "publish": {
+        "status": 200,
+        "listingStatus": "PUBLISHED",
+        "slug": "bugfix2-test-b-samsung-galaxy-a54-6a3544"
+      },
+      "slug": "bugfix2-test-b-samsung-galaxy-a54-6a3544"
+    }
+  }
+}

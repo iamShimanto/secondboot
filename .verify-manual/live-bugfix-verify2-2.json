@@ -1,0 +1,57 @@
+{
+  "check": "BUG-2 published-listing edit",
+  "at": "2026-11-29T12:18:24.768Z",
+  "listingId": "c9107596-a20c-4850-b8d9-7d3f60f44e30",
+  "before": {
+    "status": 200,
+    "listingStatus": "PUBLISHED",
+    "priceMinor": "3200000"
+  },
+  "statusSelect": {
+    "found": true,
+    "tag": "SELECT",
+    "value": "PUBLISHED",
+    "options": [
+      "DRAFT",
+      "READY",
+      "PUBLISHED",
+      "UNPUBLISHED"
+    ]
+  },
+  "save1": {
+    "priceFieldFound": true,
+    "patchResponses": [
+      {
+        "status": 200,
+        "body": "{\"data\":{\"id\":\"c9107596-a20c-4850-b8d9-7d3f60f44e30\",\"variantId\":\"e1b8a666-9243-4037-805b-8e50d20a0f0f\",\"unitId\":\"2b329266-0bea-4afa-8074-91f88a8f0899\",\"conditionId\":\"bae7ea43-4742-48ba-ad64-58722e65d15f\",\"slug\":\"bugfix2-test-a-samsung-galaxy-a54-f3e393\",\"title\":\"Bugfix2 Test A — Samsung Galaxy A54\",\"description\":\"Bugfix2 verification listing A — created 2026-11-29, to be archived after the test.\""
+      }
+    ],
+    "afterApi": {
+      "status": 200,
+      "listingStatus": "PUBLISHED",
+      "priceMinor": "3201000"
+    },
+    "pageUrl": "https://secondboot.byteflyo.shop/admin/listings/c9107596-a20c-4850-b8d9-7d3f60f44e30",
+    "pageShowsError": false,
+    "pageSnippet": "SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Attributes | Conditions | Variants | Bundles | Compatibility |  | INVENTORY |  | Inventory | Units | Batches | Stock counts | Adjustments | Transfers | Warehouses |  | PURCHASING |  | Suppliers | Purchase orders | Receipts | "
+  },
+  "save1Pass": false,
+  "save2": {
+    "priceFieldFound": true,
+    "patchResponses": [
+      {
+        "status": 200,
+        "body": "{\"data\":{\"id\":\"c9107596-a20c-4850-b8d9-7d3f60f44e30\",\"variantId\":\"e1b8a666-9243-4037-805b-8e50d20a0f0f\",\"unitId\":\"2b329266-0bea-4afa-8074-91f88a8f0899\",\"conditionId\":\"bae7ea43-4742-48ba-ad64-58722e65d15f\",\"slug\":\"bugfix2-test-a-samsung-galaxy-a54-f3e393\",\"title\":\"Bugfix2 Test A — Samsung Galaxy A54\",\"description\":\"Bugfix2 verification listing A — created 2026-11-29, to be archived after the test.\""
+      }
+    ],
+    "afterApi": {
+      "status": 200,
+      "listingStatus": "PUBLISHED",
+      "priceMinor": "3200000"
+    },
+    "pageUrl": "https://secondboot.byteflyo.shop/admin/listings/c9107596-a20c-4850-b8d9-7d3f60f44e30",
+    "pageShowsError": false,
+    "pageSnippet": "SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Attributes | Conditions | Variants | Bundles | Compatibility |  | INVENTORY |  | Inventory | Units | Batches | Stock counts | Adjustments | Transfers | Warehouses |  | PURCHASING |  | Suppliers | Purchase orders | Receipts | "
+  },
+  "save2Pass": false
+}

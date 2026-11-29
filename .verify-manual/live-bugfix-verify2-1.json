@@ -1,0 +1,33 @@
+{
+  "check": "BUG-1 search",
+  "at": "2026-11-29T11:42:15.337Z",
+  "searchPage": {
+    "url": "https://secondboot.byteflyo.shop/search?q=A54",
+    "requests": [
+      {
+        "method": "GET",
+        "url": "https://secondboot.byteflyo.shop/api/v1/catalog/search?page=1&limit=24&q=A54"
+      }
+    ],
+    "responses": [
+      {
+        "url": "https://secondboot.byteflyo.shop/api/v1/catalog/search?page=1&limit=24&q=A54",
+        "status": 200
+      }
+    ],
+    "qCountInFirstRequest": 1,
+    "firstRequestStatus": 200,
+    "rendersA54": true,
+    "showsCatalogueError": false,
+    "snippet": "Home / | Results for “A54” | Results for “A54” | Search | Search | Sort | Relevance | Price: low to high | Price: high to low | Newest | Reset filters | Filters | Condition | Any condition | New | Open-box | Like-new | Refurbished | Used — Grade A | Used — Grade B | Used — Grade C | Parts-on"
+  },
+  "toolbar": {
+    "headerSearchInputs": 1,
+    "afterType": null
+  },
+  "newArrivals": {
+    "url": "https://secondboot.byteflyo.shop/new-arrivals",
+    "searchRequestsWithCondition": [],
+    "conditionCountInFirst": null
+  }
+}

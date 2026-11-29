@@ -1,0 +1,27 @@
+{
+  "check": "BUG-1 toolbar search",
+  "at": "2026-11-29T10:50:34.481Z",
+  "afterType": {
+    "url": "https://secondboot.byteflyo.shop/search?q=Galaxy",
+    "qParams": [
+      "Galaxy"
+    ],
+    "requests": [
+      "https://secondboot.byteflyo.shop/api/v1/catalog/search?q=Galaxy&limit=6",
+      "https://secondboot.byteflyo.shop/api/v1/catalog/search?q=Galaxy&page=1&limit=24&q=Galaxy"
+    ],
+    "responses": [
+      {
+        "url": "https://secondboot.byteflyo.shop/api/v1/catalog/search?q=Galaxy&limit=6",
+        "status": 200
+      },
+      {
+        "url": "https://secondboot.byteflyo.shop/api/v1/catalog/search?q=Galaxy&page=1&limit=24&q=Galaxy",
+        "status": 422
+      }
+    ],
+    "qCountInRequest": 1,
+    "showsCatalogueError": true,
+    "rendersBugfixListing": false
+  }
+}

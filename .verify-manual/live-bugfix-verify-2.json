@@ -1,0 +1,55 @@
+{
+  "check": "BUG-2 published-listing edit",
+  "at": "2026-11-29T10:51:11.085Z",
+  "listingId": "0452c42e-d91d-4e1d-87b4-223006024451",
+  "before": {
+    "status": 200,
+    "listingStatus": "PUBLISHED",
+    "priceMinor": "3200000"
+  },
+  "statusSelect": {
+    "found": true,
+    "tag": "SELECT",
+    "value": "DRAFT",
+    "options": [
+      "DRAFT",
+      "READY"
+    ]
+  },
+  "save1": {
+    "priceFieldFound": true,
+    "patchResponses": [
+      {
+        "status": 422,
+        "body": "{\"error\":{\"code\":\"VALIDATION\",\"message\":\"Validation failed\",\"fieldErrors\":{\"status\":[\"Invalid option: expected one of \\\"DRAFT\\\"|\\\"READY\\\"\"]},\"requestId\":\"fbb0720f-7a50-444c-b063-fe5c321996b3\"}}"
+      }
+    ],
+    "afterApi": {
+      "status": 200,
+      "listingStatus": "PUBLISHED",
+      "priceMinor": "3200000"
+    },
+    "pageUrl": "https://secondboot.byteflyo.shop/admin/listings/0452c42e-d91d-4e1d-87b4-223006024451/edit",
+    "pageShowsError": false,
+    "pageSnippet": "SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Attributes | Conditions | Variants | Bundles | Compatibility |  | INVENTORY |  | Inventory | Units | Batches | Stock counts | Adjustments | Transfers | Warehouses |  | PURCHASING |  | Suppliers | Purchase orders | Receipts | "
+  },
+  "save1Pass": false,
+  "save2": {
+    "priceFieldFound": true,
+    "patchResponses": [
+      {
+        "status": 422,
+        "body": "{\"error\":{\"code\":\"VALIDATION\",\"message\":\"Validation failed\",\"fieldErrors\":{\"status\":[\"Invalid option: expected one of \\\"DRAFT\\\"|\\\"READY\\\"\"]},\"requestId\":\"a5a80b39-c0c8-487a-97e0-8dc0e15755b1\"}}"
+      }
+    ],
+    "afterApi": {
+      "status": 200,
+      "listingStatus": "PUBLISHED",
+      "priceMinor": "3200000"
+    },
+    "pageUrl": "https://secondboot.byteflyo.shop/admin/listings/0452c42e-d91d-4e1d-87b4-223006024451/edit",
+    "pageShowsError": false,
+    "pageSnippet": "SecondBoot Admin | « |  | OVERVIEW |  | Dashboard | Activity | Tasks | Alerts | Search |  | CATALOGUE |  | Products | Listings | Categories | Brands | Attributes | Conditions | Variants | Bundles | Compatibility |  | INVENTORY |  | Inventory | Units | Batches | Stock counts | Adjustments | Transfers | Warehouses |  | PURCHASING |  | Suppliers | Purchase orders | Receipts | "
+  },
+  "save2Pass": false
+}

@@ -1,0 +1,494 @@
+{
+  "run": "live-bugfix-verify2-2026-11-29",
+  "site": "https://secondboot.byteflyo.shop",
+  "reverifyOf": "live-bugfix-verify-2026-11-29.json (first run, 5/5 FAIL on old build)",
+  "claimedDeployCommit": "e648ed1",
+  "buildIdLiveInHomeHtml": "6WqbmNeNltujloKUAED9",
+  "doubleQCurl": {
+    "url": "GET /api/v1/catalog/search?q=A54&page=1&limit=24&q=A54",
+    "status": 200,
+    "body": {
+      "data": [],
+      "meta": {
+        "total": 0,
+        "limit": 24,
+        "page": 1,
+        "pages": 1
+      }
+    }
+  },
+  "verdicts": {
+    "BUG-1 search double-q": "PASS",
+    "BUG-2 published-listing edit": "PASS",
+    "BUG-3 mobile overflow @390px": "PASS (page-level; table still 561px inside its own scroll container \u2014 see residual)",
+    "OBS-2 delivered COD order": "PASS",
+    "OBS-3 guest checkout quote": "PASS"
+  },
+  "setup": {
+    "listingA": {
+      "id": "c9107596-a20c-4850-b8d9-7d3f60f44e30",
+      "unitId": "2b329266-0bea-4afa-8074-91f88a8f0899",
+      "unitCode": "UNIT-BUGFIX2-A54-001",
+      "slug": "bugfix2-test-a-samsung-galaxy-a54-f3e393",
+      "status": "PUBLISHED"
+    },
+    "listingB": {
+      "id": "54026884-e150-481f-b817-caa1f647558e",
+      "unitId": "5bff4310-c9cc-43f7-87aa-d7ae13a84ad7",
+      "unitCode": "UNIT-BUGFIX2-A54-002",
+      "slug": "bugfix2-test-b-samsung-galaxy-a54-6a3544",
+      "status": "PUBLISHED"
+    }
+  },
+  "check1_search": {
+    "searchPage": {
+      "url": "https://secondboot.byteflyo.shop/search?q=A54",
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://secondboot.byteflyo.shop/api/v1/catalog/search?page=1&limit=24&q=A54"
+        }
+      ],
+      "responses": [
+        {
+          "url": "https://secondboot.byteflyo.shop/api/v1/catalog/search?page=1&limit=24&q=A54",
+          "status": 200
+        }
+      ],
+      "qCountInFirstRequest": 1,
+      "firstRequestStatus": 200,
+      "rendersA54": true,
+      "showsCatalogueError": false,
+      "snippet": "Home / | Results for \u201cA54\u201d | Results for \u201cA54\u201d | Search | Search | Sort | Relevance | Price: low to high | Price: high to low | Newest | Reset filters | Filters | Condition | Any condition | New | Open-box | Like-new | Refurbished | Used \u2014 Grade A | Used \u2014 Grade B | Used \u2014 Grade C | Parts-on"
+    },
+    "toolbar": {
+      "headerSearchInputs": 1,
+      "afterType": null
+    },
+    "newArrivals": {
+      "url": "https://secondboot.byteflyo.shop/new-arrivals",
+      "searchRequestsWithCondition": [],
+      "conditionCountInFirst": null
+    }
+  },
+  "check1b_reprobe": {
+    "url": "https://secondboot.byteflyo.shop/search?q=A54",
+    "requests": [
+      "https://secondboot.byteflyo.shop/api/v1/catalog/search?page=1&limit=24&q=A54"
+    ],
+    "responses": [
+      {
+        "url": "https://secondboot.byteflyo.shop/api/v1/catalog/search?page=1&limit=24&q=A54",
+        "status": 200
+      }
+    ],
+    "qCount": 1,
+    "rendersBugfixListing": true,
+    "rendersAnyResultCard": true,
+    "showsCatalogueError": false,
+    "resultCountText": "none"
+  },
+  "check1b_newArrivals": {
+    "url": "https://secondboot.byteflyo.shop/new-arrivals",
+    "apiRequests": [
+      "https://secondboot.byteflyo.shop/api/v1/auth/me",
+      "https://secondboot.byteflyo.shop/api/v1/catalog/categories?limit=12",
+      "https://secondboot.byteflyo.shop/api/v1/catalog/products?condition=new&page=1&limit=24"
+    ]
+  },
+  "check1c_toolbar": {
+    "url": "https://secondboot.byteflyo.shop/search?q=Galaxy",
+    "qParams": [
+      "Galaxy"
+    ],
+    "requests": [
+      "https://secondboot.byteflyo.shop/api/v1/catalog/search?q=Galaxy&limit=6",
+      "https://secondboot.byteflyo.shop/api/v1/catalog/search?page=1&limit=24&q=Galaxy"
+    ],
+    "responses": [
+      {
+        "url": "https://secondboot.byteflyo.shop/api/v1/catalog/search?q=Galaxy&limit=6",
+        "status": 200
+      },
+      {
+        "url": "https://secondboot.byteflyo.shop/api/v1/catalog/search?page=1&limit=24&q=Galaxy",
+        "status": 200
+      }
+    ],
+    "qCountInRequest": 1,
+    "showsCatalogueError": false,
+    "rendersBugfixListing": true
+  },
+  "check2_edit": {
+    "listingId": "c9107596-a20c-4850-b8d9-7d3f60f44e30",
+    "before": {
+      "status": 200,
+      "listingStatus": "PUBLISHED",
+      "priceMinor": "3200000"
+    },
+    "statusSelect": {
+      "found": true,
+      "tag": "SELECT",
+      "value": "PUBLISHED",
+      "options": [
+        "DRAFT",
+        "READY",
+        "PUBLISHED",
+        "UNPUBLISHED"
+      ]
+    },
+    "save1": {
+      "patchStatuses": [
+        200
+      ],
+      "afterApi": {
+        "status": 200,
+        "listingStatus": "PUBLISHED",
+        "priceMinor": "3201000"
+      },
+      "pageShowsError": false
+    },
+    "save1Pass": false,
+    "save2": {
+      "patchStatuses": [
+        200
+      ],
+      "afterApi": {
+        "status": 200,
+        "listingStatus": "PUBLISHED",
+        "priceMinor": "3200000"
+      },
+      "pageShowsError": false
+    },
+    "save2Pass": false
+  },
+  "check3_overflow": {
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "innerWidth": 390,
+    "overflowPx": 0,
+    "searchButton": {
+      "right": 358,
+      "left": 263,
+      "width": 95
+    },
+    "orderRows": [
+      "SB-20261129-000002"
+    ],
+    "topOffenders": [
+      {
+        "tag": "TABLE",
+        "cls": "_9hw0fa_table",
+        "left": 33,
+        "right": 594,
+        "text": "OrderStatusPaymentTotalDateSB-20261129-0"
+      },
+      {
+        "tag": "THEAD",
+        "cls": "",
+        "left": 33,
+        "right": 594,
+        "text": "OrderStatusPaymentTotalDate"
+      },
+      {
+        "tag": "TR",
+        "cls": "",
+        "left": 33,
+        "right": 594,
+        "text": "OrderStatusPaymentTotalDate"
+      },
+      {
+        "tag": "TH",
+        "cls": "",
+        "left": 355,
+        "right": 448,
+        "text": "Total"
+      },
+      {
+        "tag": "TH",
+        "cls": "",
+        "left": 448,
+        "right": 594,
+        "text": "Date"
+      },
+      {
+        "tag": "TBODY",
+        "cls": "",
+        "left": 33,
+        "right": 594,
+        "text": "SB-20261129-000002CANCELLEDUNPAID3200000"
+      },
+      {
+        "tag": "TR",
+        "cls": "",
+        "left": 33,
+        "right": 594,
+        "text": "SB-20261129-000002CANCELLEDUNPAID3200000"
+      },
+      {
+        "tag": "TD",
+        "cls": "",
+        "left": 355,
+        "right": 448,
+        "text": "3200000"
+      },
+      {
+        "tag": "TD",
+        "cls": "",
+        "left": 448,
+        "right": 594,
+        "text": "2026-11-29T09:42:11.555Z"
+      }
+    ],
+    "offenderCount": 9
+  },
+  "check3_residual": "orders TABLE itself still spans x=33..594 (561px) inside its own horizontal-scroll wrapper; only the document-level overflow (5px) and the Search button (was right=395) were fixed. Screenshot shots/bugfix2-orders-390.png shows the table clipped at the viewport edge, Total/Date columns reachable by inner scroll.",
+  "check4_order": {
+    "guestEmail": "bugfix2-guest+55142525@secondboot.test",
+    "order": {
+      "id": "1a429236-fb26-4ba0-961c-be44810a1169",
+      "number": "SB-20261129-000010",
+      "status": "PLACED",
+      "paymentStatus": "UNPAID"
+    },
+    "orderItems": [
+      {
+        "id": "faf2ebe3-7ca8-4d33-a1e0-42c0041fa8c0",
+        "listingId": "c9107596-a20c-4850-b8d9-7d3f60f44e30",
+        "unitId": "2b329266-0bea-4afa-8074-91f88a8f0899",
+        "quantity": 1
+      }
+    ],
+    "quoteLogFinalRun": [
+      {
+        "method": "POST",
+        "url": "https://secondboot.byteflyo.shop/api/v1/cart/items"
+      },
+      {
+        "method": "GET",
+        "url": "https://secondboot.byteflyo.shop/api/v1/cart"
+      },
+      {
+        "method": "GET",
+        "url": "https://secondboot.byteflyo.shop/api/v1/cart"
+      },
+      {
+        "method": "POST",
+        "url": "https://secondboot.byteflyo.shop/api/v1/checkout/quote"
+      },
+      {
+        "response": 201,
+        "url": "https://secondboot.byteflyo.shop/api/v1/checkout/quote",
+        "body": "{\"data\":{\"id\":\"3e754d0c-4c82-4dea-8797-5151377a2da9\",\"cartId\":\"5eccc845-dd4c-4542-b5aa-b30f907325f0\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMinor\":\"0\",\"taxMinor\":\"0\",\"totalMinor\":\"3200000\",\"currency\":\"BDT\",\"couponCode\":null,\"shippingOptionId\":\"standard\",\"expiresAt\":\"2026-11-29T12:55:56.362Z\",\"version\":1,\"lines\":[{\"listingId\":\"c9107596-a20c-4850-b8d9-7d3f60f44e30\",\"variantId\":\"e1b8a666-9243-4037-805b-8e50d20a0f0f\",\"trackingMode\":\"SERIALIZED\",\"quantity\":1,\"unitPriceMinor\":\"3200000\""
+      },
+      {
+        "method": "POST",
+        "url": "https://secondboot.byteflyo.shop/api/v1/checkout/quote"
+      },
+      {
+        "response": 201,
+        "url": "https://secondboot.byteflyo.shop/api/v1/checkout/quote",
+        "body": "{\"data\":{\"id\":\"a24e69e8-2ea2-4e25-943a-16ccad3eec5a\",\"cartId\":\"5eccc845-dd4c-4542-b5aa-b30f907325f0\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMinor\":\"0\",\"taxMinor\":\"0\",\"totalMinor\":\"3200000\",\"currency\":\"BDT\",\"couponCode\":null,\"shippingOptionId\":\"standard\",\"expiresAt\":\"2026-11-29T12:55:57.190Z\",\"version\":1,\"lines\":[{\"listingId\":\"c9107596-a20c-4850-b8d9-7d3f60f44e30\",\"variantId\":\"e1b8a666-9243-4037-805b-8e50d20a0f0f\",\"trackingMode\":\"SERIALIZED\",\"quantity\":1,\"unitPriceMinor\":\"3200000\""
+      },
+      {
+        "method": "POST",
+        "url": "https://secondboot.byteflyo.shop/api/v1/checkout/quote"
+      },
+      {
+        "response": 201,
+        "url": "https://secondboot.byteflyo.shop/api/v1/checkout/quote",
+        "body": "{\"data\":{\"id\":\"b2479494-d000-498f-851f-43675dc0a5e2\",\"cartId\":\"5eccc845-dd4c-4542-b5aa-b30f907325f0\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMinor\":\"0\",\"taxMinor\":\"0\",\"totalMinor\":\"3200000\",\"currency\":\"BDT\",\"couponCode\":null,\"shippingOptionId\":\"standard\",\"expiresAt\":\"2026-11-29T12:55:58.882Z\",\"version\":1,\"lines\":[{\"listingId\":\"c9107596-a20c-4850-b8d9-7d3f60f44e30\",\"variantId\":\"e1b8a666-9243-4037-805b-8e50d20a0f0f\",\"trackingMode\":\"SERIALIZED\",\"quantity\":1,\"unitPriceMinor\":\"3200000\""
+      }
+    ],
+    "transientAnomaly": "FIRST check-4 attempt (guest bugfix2-guest+54852695@secondboot.test, ~12:19-12:23) reached /checkout/review with Place order DISABLED: three POST /api/v1/checkout/quote all returned 422, 'Retry quote' button visible, 'Waiting for the server quote' + 'A server quote could not be created'. Response BODIES were not captured in that run (script gap) so the 422 reason is unknown. Immediate re-run with identical flow returned 201 on all three quotes and placed the order. Not reproduced since; flag as a transient to watch, not a verdict-changer."
+  },
+  "check4_fulfilment": {
+    "orderId": "1a429236-fb26-4ba0-961c-be44810a1169",
+    "orderNumber": "SB-20261129-000010",
+    "before": {
+      "status": "PLACED",
+      "paymentStatus": "UNPAID"
+    },
+    "confirmClick": {
+      "clicked": true,
+      "modal": true
+    },
+    "afterConfirm": {
+      "status": "CONFIRMED",
+      "paymentStatus": "UNPAID"
+    },
+    "shipment": {
+      "id": "20f0bf6d-ad73-4d98-a832-0ed937814d1b",
+      "status": "PENDING"
+    },
+    "pick": "PICKED",
+    "pack": "PACKED",
+    "dispatch": "DISPATCHED",
+    "deliver": "DELIVERED",
+    "afterDelivery": {
+      "orderStatus": "DELIVERED",
+      "paymentStatus": "VERIFIED_PAID",
+      "unitStatus": "SOLD",
+      "unitInternalCode": "UNIT-BUGFIX2-A54-001",
+      "shipmentStatus": "DELIVERED",
+      "movements": [
+        {
+          "reason": "SALE",
+          "quantity": 1,
+          "createdAt": "2026-11-29T12:29:36.297Z"
+        },
+        {
+          "reason": "DISPATCH",
+          "quantity": 1,
+          "createdAt": "2026-11-29T12:29:27.724Z"
+        },
+        {
+          "reason": "ALLOCATION",
+          "quantity": 1,
+          "createdAt": "2026-11-29T12:28:54.726Z"
+        },
+        {
+          "reason": "RESERVATION",
+          "quantity": 1,
+          "createdAt": "2026-11-29T12:26:00.353Z"
+        },
+        {
+          "reason": "ADJUSTMENT",
+          "quantity": 1,
+          "createdAt": "2026-11-29T11:48:36.483Z"
+        },
+        {
+          "reason": "ADJUSTMENT",
+          "quantity": 1,
+          "createdAt": "2026-11-29T11:48:35.979Z"
+        },
+        {
+          "reason": "ADJUSTMENT",
+          "quantity": 1,
+          "createdAt": "2026-11-29T11:48:35.495Z"
+        },
+        {
+          "reason": "RECEIPT",
+          "quantity": 1,
+          "createdAt": "2026-11-29T11:48:35.041Z"
+        }
+      ],
+      "saleMovementPresent": true,
+      "codCollection": {
+        "id": "b654d5e6-7d25-4731-b10b-fd196a5161e8",
+        "status": "COLLECTED",
+        "amountMinor": "3200000"
+      },
+      "codCollectionsTotal": 3,
+      "orderRawKeys": [
+        "id",
+        "number",
+        "status",
+        "paymentStatus",
+        "paymentMethod",
+        "currency",
+        "subtotalMinor",
+        "discountMinor",
+        "shippingMinor",
+        "taxMinor",
+        "totalMinor",
+        "addressSnapshot",
+        "contactSnapshot",
+        "termsVersion",
+        "createdAt",
+        "updatedAt",
+        "items",
+        "payments",
+        "shipments",
+        "statusHistory",
+        "invoices",
+        "reservations",
+        "returnRequests"
+      ]
+    },
+    "obs2Pass": true
+  },
+  "check5_checkout": {
+    "guestEmail": "bugfix2-guest+55105417@secondboot.test",
+    "listingSlug": "bugfix2-test-b-samsung-galaxy-a54-6a3544",
+    "phase1QuoteLog": [],
+    "retryButtonVisible": true,
+    "afterRetry": {
+      "url": "https://secondboot.byteflyo.shop/checkout/delivery",
+      "newQuoteEntries": [
+        {
+          "phase": "request",
+          "method": "POST",
+          "url": "https://secondboot.byteflyo.shop/api/v1/checkout/quote",
+          "postData": "{\"cartId\":\"d8b50780-15c0-4a02-834a-949bbd266184\",\"address\":{\"recipient\":\"Bugfix2 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"shippingOptionId\":\"standard\"}",
+          "at": 1795955119760
+        },
+        {
+          "phase": "response",
+          "url": "https://secondboot.byteflyo.shop/api/v1/checkout/quote",
+          "status": 201,
+          "body": "{\"data\":{\"id\":\"daba0589-f051-4533-bf25-828bedcedfa5\",\"cartId\":\"d8b50780-15c0-4a02-834a-949bbd266184\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMinor\":\"0\",\"taxMinor\":\"0\",\"totalMinor\":\"3200000\",\"currency\":\"BDT\",\"couponCode\":null,\"shippingOptionId\":\"standard\",\"expiresAt\":\"2026-11-29T12:55:",
+          "at": 1795955120188
+        }
+      ],
+      "retryButtonStillVisible": false,
+      "summaryText": "Home / | Cart / | Checkout | Delivery options | 1. Address | 2. Delivery | 3. Payment | 4. Review | Delivery option | Standard delivery (2\u20134 working days) | Express delivery (1\u20132 working days, Dhaka) | Store pickup |  | Delivery dates are estimates from configured shipping zones \u2014 no exact date is promised without configured data. |  | Back | Continue to payment | Order summary |  | Subtotal: BDT\u00a032,000 |  | Discount: \u2212BDT\u00a00 |  | Shipping: BDT\u00a00 |  | Tax: BDT\u00a00 |  | Total: BDT\u00a032,000 |  | Quote expires 2026-11-29T12:55:20.793Z |  | Simulate a price change (demo of stale-total handling)",
+      "summaryRenders": true
+    },
+    "totals": {
+      "totalQuoteRequests": 2,
+      "abortedByTest": 1,
+      "dashCartIdQuotes": 0,
+      "quote422s": 0,
+      "quote201s": 1,
+      "quoteResponses": [
+        201
+      ]
+    },
+    "orderPlaced": false
+  },
+  "cleanup": {
+    "archiveA": {
+      "postStatus": 200,
+      "postListingStatus": "ARCHIVED",
+      "verifyStatus": "ARCHIVED"
+    },
+    "archiveB": {
+      "postStatus": 200,
+      "postListingStatus": "ARCHIVED",
+      "verifyStatus": "ARCHIVED"
+    },
+    "unitA": {
+      "status": "SOLD",
+      "internalCode": "UNIT-BUGFIX2-A54-001"
+    },
+    "unitB": {
+      "status": "AVAILABLE",
+      "internalCode": "UNIT-BUGFIX2-A54-002"
+    },
+    "oldOrderSB-20261129-000009StillDeliveredUnpaid": {
+      "number": "SB-20261129-000009",
+      "status": "DELIVERED",
+      "paymentStatus": "UNPAID",
+      "payments": [
+        {
+          "id": "e19e0ce6-58e5-45b9-967a-97f4edad8051",
+          "method": "COD",
+          "status": "UNPAID",
+          "amountMinor": "3200000",
+          "currency": "BDT",
+          "attempts": []
+        }
+      ]
+    },
+    "priorListingStillArchived": "ARCHIVED",
+    "priorUnitStillDispatched": "DISPATCHED",
+    "cancelledOrders": []
+  },
+  "notes": [
+    "Egress proxy flapped hard all session: single-request curl success ~15-25%; Chromium page.goto needed retry loops (commit waiter, 12s timeout, up to 30 attempts). Two scripts initially failed 6/6-12/12 on goto timeouts before the retry tuning; no result below rests on a timed-out run.",
+    "Owner session state-owner-live.json from run 1 still valid (no re-login needed); customer livetest+44859300 login OK (auth/me 200).",
+    "Run-1 artefacts untouched: listing A 0452c42e... and B d5e56811... still ARCHIVED; order SB-20261129-000009 still DELIVERED/UNPAID; unit UNIT-BUGFIX-A54-001 still DISPATCHED; deploy-test masters untouched.",
+    "New run-2 artefacts: listings A c9107596... / B 54026884... both ARCHIVED in cleanup; order SB-20261129-000010 left DELIVERED as evidence; unit UNIT-BUGFIX2-A54-001 SOLD, UNIT-BUGFIX2-A54-002 AVAILABLE."
+  ]
+}

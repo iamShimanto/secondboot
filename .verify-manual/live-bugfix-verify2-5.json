@@ -1,0 +1,127 @@
+{
+  "check": "OBS-3 guest checkout quote behaviour",
+  "at": "2026-11-29T12:25:05.417Z",
+  "listingSlug": "bugfix2-test-b-samsung-galaxy-a54-6a3544",
+  "guestEmail": "bugfix2-guest+55105417@secondboot.test",
+  "addToCartFound": true,
+  "phase1QuoteLog": [],
+  "phase1CartLog": [
+    {
+      "phase": "request",
+      "method": "POST",
+      "url": "https://secondboot.byteflyo.shop/api/v1/cart/items",
+      "at": 1795955110297
+    },
+    {
+      "phase": "request",
+      "method": "GET",
+      "url": "https://secondboot.byteflyo.shop/api/v1/cart",
+      "at": 1795955112761
+    }
+  ],
+  "abortArmed": true,
+  "afterDeliveryStep": {
+    "url": "https://secondboot.byteflyo.shop/checkout/delivery",
+    "abortedOnce": true,
+    "quoteLog": [
+      {
+        "phase": "request",
+        "method": "POST",
+        "url": "https://secondboot.byteflyo.shop/api/v1/checkout/quote",
+        "postData": "{\"cartId\":\"d8b50780-15c0-4a02-834a-949bbd266184\",\"address\":{\"recipient\":\"Bugfix2 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"shippingOptionId\":\"standard\"}",
+        "at": 1795955117050
+      },
+      {
+        "phase": "ABORTED-BY-TEST",
+        "method": "POST",
+        "url": "https://secondboot.byteflyo.shop/api/v1/checkout/quote",
+        "postData": "{\"cartId\":\"d8b50780-15c0-4a02-834a-949bbd266184\",\"address\":{\"recipient\":\"Bugfix2 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"shippingOptionId\":\"standard\"}",
+        "at": 1795955117051
+      }
+    ]
+  },
+  "deliveryStepText": "Home / | Cart / | Checkout | Delivery options | 1. Address | 2. Delivery | 3. Payment | 4. Review | Delivery option | Standard delivery (2–4 working days) | Express delivery (1–2 working days, Dhaka) | Store pickup |  | Delivery dates are estimates from configured shipping zones — no exact date is promised without configured data. |  | Back | Continue to payment | A server quote could not be created — the request failed. Check the address details and try again. | Retry quote",
+  "retryButtonVisible": true,
+  "afterRetry": {
+    "url": "https://secondboot.byteflyo.shop/checkout/delivery",
+    "newQuoteEntries": [
+      {
+        "phase": "request",
+        "method": "POST",
+        "url": "https://secondboot.byteflyo.shop/api/v1/checkout/quote",
+        "postData": "{\"cartId\":\"d8b50780-15c0-4a02-834a-949bbd266184\",\"address\":{\"recipient\":\"Bugfix2 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"shippingOptionId\":\"standard\"}",
+        "at": 1795955119760
+      },
+      {
+        "phase": "response",
+        "url": "https://secondboot.byteflyo.shop/api/v1/checkout/quote",
+        "status": 201,
+        "body": "{\"data\":{\"id\":\"daba0589-f051-4533-bf25-828bedcedfa5\",\"cartId\":\"d8b50780-15c0-4a02-834a-949bbd266184\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMinor\":\"0\",\"taxMinor\":\"0\",\"totalMinor\":\"3200000\",\"currency\":\"BDT\",\"couponCode\":null,\"shippingOptionId\":\"standard\",\"expiresAt\":\"2026-11-29T12:55:",
+        "at": 1795955120188
+      }
+    ],
+    "retryButtonStillVisible": false,
+    "summaryText": "Home / | Cart / | Checkout | Delivery options | 1. Address | 2. Delivery | 3. Payment | 4. Review | Delivery option | Standard delivery (2–4 working days) | Express delivery (1–2 working days, Dhaka) | Store pickup |  | Delivery dates are estimates from configured shipping zones — no exact date is promised without configured data. |  | Back | Continue to payment | Order summary |  | Subtotal: BDT 32,000 |  | Discount: −BDT 0 |  | Shipping: BDT 0 |  | Tax: BDT 0 |  | Total: BDT 32,000 |  | Quote expires 2026-11-29T12:55:20.793Z |  | Simulate a price change (demo of stale-total handling)",
+    "summaryRenders": true
+  },
+  "totals": {
+    "totalQuoteRequests": 2,
+    "abortedByTest": 1,
+    "dashCartIdQuotes": 0,
+    "quote422s": 0,
+    "quote201s": 1,
+    "quoteResponses": [
+      201
+    ]
+  },
+  "fullQuoteLog": [
+    {
+      "phase": "request",
+      "method": "POST",
+      "url": "https://secondboot.byteflyo.shop/api/v1/checkout/quote",
+      "postData": "{\"cartId\":\"d8b50780-15c0-4a02-834a-949bbd266184\",\"address\":{\"recipient\":\"Bugfix2 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"shippingOptionId\":\"standard\"}",
+      "at": 1795955117050
+    },
+    {
+      "phase": "ABORTED-BY-TEST",
+      "method": "POST",
+      "url": "https://secondboot.byteflyo.shop/api/v1/checkout/quote",
+      "postData": "{\"cartId\":\"d8b50780-15c0-4a02-834a-949bbd266184\",\"address\":{\"recipient\":\"Bugfix2 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"shippingOptionId\":\"standard\"}",
+      "at": 1795955117051
+    },
+    {
+      "phase": "request",
+      "method": "POST",
+      "url": "https://secondboot.byteflyo.shop/api/v1/checkout/quote",
+      "postData": "{\"cartId\":\"d8b50780-15c0-4a02-834a-949bbd266184\",\"address\":{\"recipient\":\"Bugfix2 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"shippingOptionId\":\"standard\"}",
+      "at": 1795955119760
+    },
+    {
+      "phase": "response",
+      "url": "https://secondboot.byteflyo.shop/api/v1/checkout/quote",
+      "status": 201,
+      "body": "{\"data\":{\"id\":\"daba0589-f051-4533-bf25-828bedcedfa5\",\"cartId\":\"d8b50780-15c0-4a02-834a-949bbd266184\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMinor\":\"0\",\"taxMinor\":\"0\",\"totalMinor\":\"3200000\",\"currency\":\"BDT\",\"couponCode\":null,\"shippingOptionId\":\"standard\",\"expiresAt\":\"2026-11-29T12:55:",
+      "at": 1795955120188
+    }
+  ],
+  "cartLog": [
+    {
+      "phase": "request",
+      "method": "POST",
+      "url": "https://secondboot.byteflyo.shop/api/v1/cart/items",
+      "at": 1795955110297
+    },
+    {
+      "phase": "request",
+      "method": "GET",
+      "url": "https://secondboot.byteflyo.shop/api/v1/cart",
+      "at": 1795955112761
+    },
+    {
+      "phase": "request",
+      "method": "GET",
+      "url": "https://secondboot.byteflyo.shop/api/v1/cart",
+      "at": 1795955116589
+    }
+  ]
+}

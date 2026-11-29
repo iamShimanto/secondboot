@@ -42,22 +42,45 @@ git pull origin main            # verify: git log --oneline -1 matches GitHub HE
 # pnpm on this box: the `pnpm` shim is corepack and the repo pins
 # packageManager pnpm@10.9.4, which is NOT in the corepack cache and cannot
 # be fetched (registry 404) — bare `pnpm` fails trying to self-switch.
-# Use the globally installed pnpm directly (12.5.1 at deploy time):
+# Use the globally installed pnpm directly (12.5.1 at deploy time), with the
+# version-management switch OFF and --pm-on-fail=ignore on EVERY pnpm call
+# (install, migrate, builds). A single missing flag fails that step with
+# "No matching version found for pnpm@10.9.4" — see Gotchas, 29 Nov incident.
+export npm_config_manage_package_manager_versions=false
 PNPM="node /usr/lib/node_modules/pnpm/bin/pnpm.mjs"
-npm_config_manage_package_manager_versions=false $PNPM --pm-on-fail=ignore install --frozen-lockfile
-$PNPM --filter @secondboot/backend db:migrate   # prisma migrate deploy, NEVER db push
-$PNPM --filter @secondboot/backend build
-$PNPM --filter @secondboot/frontend build
-# Before restart: the built bundle must not call localhost for the API.
-# rewrite dest must read http://127.0.0.1:4001/api/v1/:path* (check
+$PNPM --pm-on-fail=ignore install --frozen-lockfile
+$PNPM --pm-on-fail=ignore --filter @secondboot/backend db:migrate   # prisma migrate deploy, NEVER db push
+$PNPM --pm-on-fail=ignore --filter @secondboot/backend build
+$PNPM --pm-on-fail=ignore --filter @secondboot/frontend build
+# Verify the build actually happened BEFORE restarting — a failed build must
+# stop the deploy here. Check the new code is in the built artifacts and the
+# build id changed; NEVER put `|| true` in the middle of this chain (see
+# Gotchas: it masks a failed migrate/build and PM2 restarts the OLD code).
+grep -c settleCodPayment backend/dist/modules/fulfillment/service.js
+cat frontend/.next/BUILD_ID
+# The built bundle must not call localhost for the API. Rewrite dest must
+# read http://127.0.0.1:4001/api/v1/:path* (check
 # frontend/.next/routes-manifest.json); prerendered home HTML must contain
 # secondboot.byteflyo.shop and no localhost API URL. Dead `?? "http://localhost:4000"`
 # fallback literals in server chunks/sourcemaps are inert when env is set.
-grep -c localhost frontend/.next/server/app/index.html || true
+# NOTE: `grep -c` exits 1 when the count is 0 (the good case) — run it as a
+# standalone check, never as `... || true` inside the deploy chain.
+grep -c localhost frontend/.next/server/app/index.html
+grep -o "127.0.0.1:4001/api/v1/:path\*" frontend/.next/routes-manifest.json
 pm2 restart secondboot-api secondboot-web secondboot-worker   # or: pm2 start ecosystem.config.js
 pm2 save
 pm2 list && curl -s https://secondboot.byteflyo.shop/health/ready
+# Smoke-check the new code is serving (not just the old build): pick a
+# behaviour the new commit changed (e.g. a formerly-422 endpoint) and curl it.
 ```
+
+If the egress proxy is flapping (SSH connects fail 6/6 with "proxy closed"),
+do NOT keep hammering one long SSH session: launch long work detached with
+`nohup ... &` (it survives a dropped session), then poll with short SSH
+probes. Write build logs to /tmp files and check the DONE sentinel + exit
+codes there. Shell pitfall: `VAR=value /path/to/cmd` sets VAR only for that
+command — inside `sh -c "..."`, assign with `export VAR="value";` on its own
+statement, or inline the full command path every time.
 
 Seed: production uses `SEED_MODE=minimal` only (owner + roles/permissions +
 9 CMS pages + shipping zone/rate + ledger accounts + app settings). It seeds
@@ -70,11 +93,13 @@ through the admin.
 cd /var/www/secondboot
 git log --oneline -5            # pick the previous good commit
 git checkout <sha>              # or: git reset --hard <sha> (only if the tree is clean)
-pnpm --pm-on-fail=ignore install --frozen-lockfile
-pnpm --filter @secondboot/backend db:migrate   # migrations are forward-only; a
+export npm_config_manage_package_manager_versions=false
+PNPM="node /usr/lib/node_modules/pnpm/bin/pnpm.mjs"
+$PNPM --pm-on-fail=ignore install --frozen-lockfile
+$PNPM --pm-on-fail=ignore --filter @secondboot/backend db:migrate   # migrations are forward-only; a
                                                # rollback needing a schema revert
                                                # needs a new repair migration
-pnpm --filter @secondboot/backend build && pnpm --filter @secondboot/frontend build
+$PNPM --pm-on-fail=ignore --filter @secondboot/backend build && $PNPM --pm-on-fail=ignore --filter @secondboot/frontend build
 pm2 restart secondboot-api secondboot-web secondboot-worker && pm2 save
 ```
 
@@ -91,6 +116,28 @@ pm2 restart secondboot-api secondboot-web secondboot-worker && pm2 save
 - **pnpm on the box:** see the `--pm-on-fail=ignore` note above; the root `build`
   script's nested `pnpm --filter` calls need the flag too — run the two filter
   builds directly.
+- **FAILED DEPLOY 29 Nov 2026 ~10:45 UTC (bug-fix commit e648ed1 — the live
+  verification caught it, 5/5 checks still failing):** the deploy's
+  `db:migrate` step failed with `No matching version found for pnpm@10.9.4`
+  because only the `install` step carried `npm_config_manage_package_manager_versions=false`
+  + `--pm-on-fail=ignore` — migrate/build had neither, so global pnpm 12.5.1
+  tried to self-switch to the pinned 10.9.4 and the registry 404'd. The
+  `grep -c localhost ... || true` sitting mid-chain then MASKED the failure
+  (`&&`/`||` are left-associative: a false left side + `|| true` = true), so
+  PM2 restarted the OLD 605544d build while every step reported success —
+  pull ✓, install ✓, PM2 restart ✓, health 200, all meaningless. The box
+  served old code for ~40 min until the live re-verification proved it
+  (double-q still 422, edit select still DRAFT/READY, overflow still +5px).
+  Fixed by re-running migrate + both builds with the env var exported and the
+  flag on every pnpm call (all exit 0; new BUILD_ID 6WqbmNeNltujloKUAED9Y),
+  then PM2 restart + a double-q curl returning 200. Rules from this: (1) the
+  flag + exported env var on EVERY pnpm invocation, no exceptions; (2) never
+  `|| true` inside a deploy chain — verify each step's exit code and the
+  built-artifact markers before restarting; (3) a deploy is proven only by a
+  behaviour the new commit changed (e.g. a formerly-422 endpoint now 200),
+  never by health-200 alone. The old-build evidence from that window
+  (order SB-20261129-000009, DELIVERED with paymentStatus UNPAID + unit
+  DISPATCHED) is left as-is — it proves the old build, not a bug in the fix.
 - **Node engines:** root `package.json` engines is `>=22` (box runs Node 26).
 - **Prisma schema engine:** `~/.cache/prisma-engines/schema-engine` is cached on
   this VM; backend `build`/`db:migrate`/`test` scripts export

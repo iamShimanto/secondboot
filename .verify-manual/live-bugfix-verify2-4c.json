@@ -1,0 +1,252 @@
+{
+  "check": "OBS-2 fulfilment resume",
+  "at": "2026-11-29T12:27:27.893Z",
+  "orderId": "1a429236-fb26-4ba0-961c-be44810a1169",
+  "orderNumber": "SB-20261129-000010",
+  "before": {
+    "status": "PLACED",
+    "paymentStatus": "UNPAID"
+  },
+  "confirmClick": {
+    "clicked": true,
+    "modal": true
+  },
+  "afterConfirm": {
+    "status": "CONFIRMED",
+    "paymentStatus": "UNPAID"
+  },
+  "shipment": {
+    "filled": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "id": "20f0bf6d-ad73-4d98-a832-0ed937814d1b",
+    "status": "PENDING",
+    "net": [
+      {
+        "method": "POST",
+        "url": "https://secondboot.byteflyo.shop/api/v1/admin/shipments",
+        "status": 201,
+        "body": "{\"data\":{\"id\":\"20f0bf6d-ad73-4d98-a832-0ed937814d1b\",\"orderId\":\"1a429236-fb26-4ba0-961c-be44810a1169\",\"warehouseId\":\"b46e3192-aacc-496c-b87e-3916a1fbd088\",\"provider\":\"STEADFAST\",\"status\":\"PENDING\",\"trackingRef\":\"TRK-F5F9168D395B5B5F\",\"courierRef\":null,\"dispatchedAt\":null,\"deliveredAt\":null,\"createdAt\":\"2026-11-29T12:29:02.398Z\",\"items\":[{\"id\":\"5bbcaf01-93b8-42be-a8cd-b771646a1f25\",\"orderItemId\":\"f"
+      },
+      {
+        "method": "GET",
+        "url": "https://secondboot.byteflyo.shop/api/v1/admin/shipments/20f0bf6d-ad73-4d98-a832-0ed937814d1b",
+        "status": 200,
+        "body": "{\"data\":{\"id\":\"20f0bf6d-ad73-4d98-a832-0ed937814d1b\",\"orderId\":\"1a429236-fb26-4ba0-961c-be44810a1169\",\"warehouseId\":\"b46e3192-aacc-496c-b87e-3916a1fbd088\",\"provider\":\"STEADFAST\",\"status\":\"PENDING\",\"trackingRef\":\"TRK-F5F9168D395B5B5F\",\"courierRef\":null,\"dispatchedAt\":null,\"deliveredAt\":null,\"createdAt\":\"2026-11-29T12:29:02.398Z\",\"items\":[{\"id\":\"5bbcaf01-93b8-42be-a8cd-b771646a1f25\",\"orderItemId\":\"f"
+      }
+    ]
+  },
+  "pick": {
+    "actionClick": {
+      "clicked": true,
+      "modal": true
+    },
+    "buttons": [
+      "«",
+      "☰",
+      "Overview",
+      "Related records",
+      "Audit history",
+      "Pick shipment"
+    ],
+    "status": "PICKED",
+    "expectStatus": "PICKED",
+    "net": [
+      {
+        "method": "POST",
+        "url": "https://secondboot.byteflyo.shop/api/v1/admin/shipments/20f0bf6d-ad73-4d98-a832-0ed937814d1b/pick",
+        "status": 200,
+        "body": "{\"data\":{\"id\":\"20f0bf6d-ad73-4d98-a832-0ed937814d1b\",\"orderId\":\"1a429236-fb26-4ba0-961c-be44810a1169\",\"warehouseId\":\"b46e3192-aacc-496c-b87e-3916a1fbd088\",\"provider\":\"STEADFAST\",\"status\":\"PICKED\",\"trackingRef\":\"TRK-F5F9168D395B5B5F\",\"courierRef\":null,\"dispatchedAt\":null,\"deliveredAt\":null,\"createdAt\":\"2026-11-29T12:29:02.398Z\",\"items\":[{\"id\":\"5bbcaf01-93b8-42be-a8cd-b771646a1f25\",\"orderItemId\":\"fa"
+      },
+      {
+        "method": "GET",
+        "url": "https://secondboot.byteflyo.shop/api/v1/admin/shipments/20f0bf6d-ad73-4d98-a832-0ed937814d1b",
+        "status": 200,
+        "body": "{\"data\":{\"id\":\"20f0bf6d-ad73-4d98-a832-0ed937814d1b\",\"orderId\":\"1a429236-fb26-4ba0-961c-be44810a1169\",\"warehouseId\":\"b46e3192-aacc-496c-b87e-3916a1fbd088\",\"provider\":\"STEADFAST\",\"status\":\"PICKED\",\"trackingRef\":\"TRK-F5F9168D395B5B5F\",\"courierRef\":null,\"dispatchedAt\":null,\"deliveredAt\":null,\"createdAt\":\"2026-11-29T12:29:02.398Z\",\"items\":[{\"id\":\"5bbcaf01-93b8-42be-a8cd-b771646a1f25\",\"orderItemId\":\"fa"
+      }
+    ]
+  },
+  "pack": {
+    "actionClick": {
+      "clicked": true,
+      "modal": true
+    },
+    "buttons": [
+      "«",
+      "☰",
+      "Overview",
+      "Related records",
+      "Audit history",
+      "Pack shipment"
+    ],
+    "status": "PACKED",
+    "expectStatus": "PACKED",
+    "net": [
+      {
+        "method": "POST",
+        "url": "https://secondboot.byteflyo.shop/api/v1/admin/shipments/20f0bf6d-ad73-4d98-a832-0ed937814d1b/pack",
+        "status": 200,
+        "body": "{\"data\":{\"id\":\"20f0bf6d-ad73-4d98-a832-0ed937814d1b\",\"orderId\":\"1a429236-fb26-4ba0-961c-be44810a1169\",\"warehouseId\":\"b46e3192-aacc-496c-b87e-3916a1fbd088\",\"provider\":\"STEADFAST\",\"status\":\"PACKED\",\"trackingRef\":\"TRK-F5F9168D395B5B5F\",\"courierRef\":null,\"dispatchedAt\":null,\"deliveredAt\":null,\"createdAt\":\"2026-11-29T12:29:02.398Z\",\"items\":[{\"id\":\"5bbcaf01-93b8-42be-a8cd-b771646a1f25\",\"orderItemId\":\"fa"
+      },
+      {
+        "method": "GET",
+        "url": "https://secondboot.byteflyo.shop/api/v1/admin/shipments/20f0bf6d-ad73-4d98-a832-0ed937814d1b",
+        "status": 200,
+        "body": "{\"data\":{\"id\":\"20f0bf6d-ad73-4d98-a832-0ed937814d1b\",\"orderId\":\"1a429236-fb26-4ba0-961c-be44810a1169\",\"warehouseId\":\"b46e3192-aacc-496c-b87e-3916a1fbd088\",\"provider\":\"STEADFAST\",\"status\":\"PACKED\",\"trackingRef\":\"TRK-F5F9168D395B5B5F\",\"courierRef\":null,\"dispatchedAt\":null,\"deliveredAt\":null,\"createdAt\":\"2026-11-29T12:29:02.398Z\",\"items\":[{\"id\":\"5bbcaf01-93b8-42be-a8cd-b771646a1f25\",\"orderItemId\":\"fa"
+      }
+    ]
+  },
+  "dispatch": {
+    "actionClick": {
+      "clicked": true,
+      "modal": true
+    },
+    "buttons": [
+      "«",
+      "☰",
+      "Overview",
+      "Related records",
+      "Audit history",
+      "Pick shipment",
+      "Pack shipment",
+      "Dispatch shipment",
+      "Mark delivered",
+      "Report exception"
+    ],
+    "status": "DISPATCHED",
+    "expectStatus": "DISPATCHED",
+    "net": [
+      {
+        "method": "POST",
+        "url": "https://secondboot.byteflyo.shop/api/v1/admin/shipments/20f0bf6d-ad73-4d98-a832-0ed937814d1b/dispatch",
+        "status": 200,
+        "body": "{\"data\":{\"id\":\"20f0bf6d-ad73-4d98-a832-0ed937814d1b\",\"orderId\":\"1a429236-fb26-4ba0-961c-be44810a1169\",\"warehouseId\":\"b46e3192-aacc-496c-b87e-3916a1fbd088\",\"provider\":\"STEADFAST\",\"status\":\"DISPATCHED\",\"trackingRef\":\"TRK-F5F9168D395B5B5F\",\"courierRef\":null,\"dispatchedAt\":\"2026-11-29T12:29:27.732Z\",\"deliveredAt\":null,\"createdAt\":\"2026-11-29T12:29:02.398Z\",\"items\":[{\"id\":\"5bbcaf01-93b8-42be-a8cd-b7716"
+      },
+      {
+        "method": "GET",
+        "url": "https://secondboot.byteflyo.shop/api/v1/admin/shipments/20f0bf6d-ad73-4d98-a832-0ed937814d1b",
+        "status": 200,
+        "body": "{\"data\":{\"id\":\"20f0bf6d-ad73-4d98-a832-0ed937814d1b\",\"orderId\":\"1a429236-fb26-4ba0-961c-be44810a1169\",\"warehouseId\":\"b46e3192-aacc-496c-b87e-3916a1fbd088\",\"provider\":\"STEADFAST\",\"status\":\"DISPATCHED\",\"trackingRef\":\"TRK-F5F9168D395B5B5F\",\"courierRef\":null,\"dispatchedAt\":\"2026-11-29T12:29:27.732Z\",\"deliveredAt\":null,\"createdAt\":\"2026-11-29T12:29:02.398Z\",\"items\":[{\"id\":\"5bbcaf01-93b8-42be-a8cd-b7716"
+      }
+    ]
+  },
+  "deliver": {
+    "actionClick": {
+      "clicked": true,
+      "modal": true
+    },
+    "buttons": [
+      "«",
+      "☰",
+      "Overview",
+      "Related records",
+      "Audit history",
+      "Pick shipment",
+      "Pack shipment",
+      "Dispatch shipment",
+      "Mark delivered",
+      "Report exception"
+    ],
+    "status": "DELIVERED",
+    "expectStatus": "DELIVERED",
+    "net": [
+      {
+        "method": "POST",
+        "url": "https://secondboot.byteflyo.shop/api/v1/admin/shipments/20f0bf6d-ad73-4d98-a832-0ed937814d1b/delivered",
+        "status": 200,
+        "body": "{\"data\":{\"id\":\"20f0bf6d-ad73-4d98-a832-0ed937814d1b\",\"orderId\":\"1a429236-fb26-4ba0-961c-be44810a1169\",\"warehouseId\":\"b46e3192-aacc-496c-b87e-3916a1fbd088\",\"provider\":\"STEADFAST\",\"status\":\"DELIVERED\",\"trackingRef\":\"TRK-F5F9168D395B5B5F\",\"courierRef\":null,\"dispatchedAt\":\"2026-11-29T12:29:27.732Z\",\"deliveredAt\":\"2026-11-29T12:29:36.289Z\",\"createdAt\":\"2026-11-29T12:29:02.398Z\",\"items\":[{\"id\":\"5bbcaf01"
+      },
+      {
+        "method": "GET",
+        "url": "https://secondboot.byteflyo.shop/api/v1/admin/shipments/20f0bf6d-ad73-4d98-a832-0ed937814d1b",
+        "status": 200,
+        "body": "{\"data\":{\"id\":\"20f0bf6d-ad73-4d98-a832-0ed937814d1b\",\"orderId\":\"1a429236-fb26-4ba0-961c-be44810a1169\",\"warehouseId\":\"b46e3192-aacc-496c-b87e-3916a1fbd088\",\"provider\":\"STEADFAST\",\"status\":\"DELIVERED\",\"trackingRef\":\"TRK-F5F9168D395B5B5F\",\"courierRef\":null,\"dispatchedAt\":\"2026-11-29T12:29:27.732Z\",\"deliveredAt\":\"2026-11-29T12:29:36.289Z\",\"createdAt\":\"2026-11-29T12:29:02.398Z\",\"items\":[{\"id\":\"5bbcaf01"
+      }
+    ]
+  },
+  "afterDelivery": {
+    "orderStatus": "DELIVERED",
+    "paymentStatus": "VERIFIED_PAID",
+    "unitStatus": "SOLD",
+    "unitInternalCode": "UNIT-BUGFIX2-A54-001",
+    "shipmentStatus": "DELIVERED",
+    "movements": [
+      {
+        "reason": "SALE",
+        "quantity": 1,
+        "createdAt": "2026-11-29T12:29:36.297Z"
+      },
+      {
+        "reason": "DISPATCH",
+        "quantity": 1,
+        "createdAt": "2026-11-29T12:29:27.724Z"
+      },
+      {
+        "reason": "ALLOCATION",
+        "quantity": 1,
+        "createdAt": "2026-11-29T12:28:54.726Z"
+      },
+      {
+        "reason": "RESERVATION",
+        "quantity": 1,
+        "createdAt": "2026-11-29T12:26:00.353Z"
+      },
+      {
+        "reason": "ADJUSTMENT",
+        "quantity": 1,
+        "createdAt": "2026-11-29T11:48:36.483Z"
+      },
+      {
+        "reason": "ADJUSTMENT",
+        "quantity": 1,
+        "createdAt": "2026-11-29T11:48:35.979Z"
+      },
+      {
+        "reason": "ADJUSTMENT",
+        "quantity": 1,
+        "createdAt": "2026-11-29T11:48:35.495Z"
+      },
+      {
+        "reason": "RECEIPT",
+        "quantity": 1,
+        "createdAt": "2026-11-29T11:48:35.041Z"
+      }
+    ],
+    "saleMovementPresent": true,
+    "codCollection": {
+      "id": "b654d5e6-7d25-4731-b10b-fd196a5161e8",
+      "status": "COLLECTED",
+      "amountMinor": "3200000"
+    },
+    "codCollectionsTotal": 3,
+    "orderRawKeys": [
+      "id",
+      "number",
+      "status",
+      "paymentStatus",
+      "paymentMethod",
+      "currency",
+      "subtotalMinor",
+      "discountMinor",
+      "shippingMinor",
+      "taxMinor",
+      "totalMinor",
+      "addressSnapshot",
+      "contactSnapshot",
+      "termsVersion",
+      "createdAt",
+      "updatedAt",
+      "items",
+      "payments",
+      "shipments",
+      "statusHistory",
+      "invoices",
+      "reservations",
+      "returnRequests"
+    ]
+  },
+  "obs2Pass": true
+}

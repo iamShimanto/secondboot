@@ -1,0 +1,92 @@
+{
+  "check": "OBS-2 guest COD order + fulfilment to delivered",
+  "at": "2026-11-29T10:52:32.369Z",
+  "listingId": "0452c42e-d91d-4e1d-87b4-223006024451",
+  "guestEmail": "bugfix-guest+49552369@secondboot.test",
+  "addToCartFound": true,
+  "guestOrderNumberFromPage": "SB-20261129-000009",
+  "checkoutUrl": "https://secondboot.byteflyo.shop/checkout/success?order=SB-20261129-000009",
+  "quoteLogCheckout4": [
+    {
+      "method": "POST",
+      "url": "https://secondboot.byteflyo.shop/api/v1/cart/items"
+    },
+    {
+      "method": "GET",
+      "url": "https://secondboot.byteflyo.shop/api/v1/cart"
+    },
+    {
+      "method": "GET",
+      "url": "https://secondboot.byteflyo.shop/api/v1/cart"
+    },
+    {
+      "method": "POST",
+      "url": "https://secondboot.byteflyo.shop/api/v1/checkout/quote"
+    },
+    {
+      "response": 422,
+      "url": "https://secondboot.byteflyo.shop/api/v1/checkout/quote"
+    },
+    {
+      "method": "POST",
+      "url": "https://secondboot.byteflyo.shop/api/v1/checkout/quote"
+    },
+    {
+      "response": 201,
+      "url": "https://secondboot.byteflyo.shop/api/v1/checkout/quote"
+    },
+    {
+      "method": "POST",
+      "url": "https://secondboot.byteflyo.shop/api/v1/checkout/quote"
+    },
+    {
+      "response": 201,
+      "url": "https://secondboot.byteflyo.shop/api/v1/checkout/quote"
+    },
+    {
+      "method": "POST",
+      "url": "https://secondboot.byteflyo.shop/api/v1/checkout/quote"
+    },
+    {
+      "response": 201,
+      "url": "https://secondboot.byteflyo.shop/api/v1/checkout/quote"
+    }
+  ],
+  "order": {
+    "id": "03e309b9-0d88-42e0-8802-582dbddce463",
+    "number": "SB-20261129-000009",
+    "status": "PLACED",
+    "paymentStatus": "UNPAID"
+  },
+  "orderItems": [
+    {
+      "id": "3b28cd19-7d28-4112-9152-95292f36fe92",
+      "listingId": "0452c42e-d91d-4e1d-87b4-223006024451",
+      "unitId": "14c1b32b-b44e-4103-9723-707a61d6415d",
+      "quantity": 1
+    }
+  ],
+  "confirm": {
+    "clicked": true,
+    "buttons": [
+      "«",
+      "☰",
+      "Overview",
+      "Related records",
+      "Audit history",
+      "Confirm order",
+      "Cancel order"
+    ],
+    "status": "PLACED"
+  },
+  "shipment": {
+    "filled": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "saveClicked": true
+  },
+  "error": "Error: shipment create failed — fulfilment chain stopped\n    at file:///home/hatch/workspace/secondboot/scripts/live-bugfix-verify-4-order.mjs:137:26"
+}

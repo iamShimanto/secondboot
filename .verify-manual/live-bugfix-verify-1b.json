@@ -1,0 +1,38 @@
+{
+  "check": "BUG-1 search re-probe (published listings exist)",
+  "at": "2026-11-29T10:50:07.001Z",
+  "searchPage": {
+    "url": "https://secondboot.byteflyo.shop/search?q=A54",
+    "requests": [
+      "https://secondboot.byteflyo.shop/api/v1/catalog/search?q=A54&page=1&limit=24&q=A54"
+    ],
+    "responses": [
+      {
+        "url": "https://secondboot.byteflyo.shop/api/v1/catalog/search?q=A54&page=1&limit=24&q=A54",
+        "status": 422
+      }
+    ],
+    "qCount": 2,
+    "rendersBugfixListing": false,
+    "rendersAnyResultCard": false,
+    "showsCatalogueError": true,
+    "resultCountText": "none"
+  },
+  "toolbarInputs": [
+    {
+      "name": null,
+      "type": "search",
+      "placeholder": "Search phones, laptops, monitors…",
+      "value": ""
+    }
+  ],
+  "toolbarAfterType": null,
+  "newArrivals": {
+    "url": "https://secondboot.byteflyo.shop/new-arrivals",
+    "apiRequests": [
+      "https://secondboot.byteflyo.shop/api/v1/auth/me",
+      "https://secondboot.byteflyo.shop/api/v1/catalog/categories?limit=12",
+      "https://secondboot.byteflyo.shop/api/v1/catalog/products?condition=new&page=1&limit=24"
+    ]
+  }
+}

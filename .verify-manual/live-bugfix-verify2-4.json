@@ -1,0 +1,118 @@
+{
+  "check": "OBS-2 guest COD order + fulfilment to delivered",
+  "at": "2026-11-29T12:25:42.525Z",
+  "listingId": "c9107596-a20c-4850-b8d9-7d3f60f44e30",
+  "guestEmail": "bugfix2-guest+55142525@secondboot.test",
+  "addToCartFound": true,
+  "reviewStep": {
+    "url": "https://secondboot.byteflyo.shop/checkout/review",
+    "buttons": [
+      "Edit address",
+      "Edit delivery",
+      "Edit payment",
+      "Place order",
+      "Simulate a price change (demo of stale-total handling)"
+    ],
+    "mainText": "Home / | Cart / | Checkout | Review your order | 1. Address | 2. Delivery | 3. Payment | 4. Review | Contact & delivery |  | Bugfix2 Guest Buyer · +8801712345679 · bugfix2-guest+55142525@secondboot.test |  | House 1, Road 1, Dhanmondi, Dhaka, Dhaka |  | Delivery: standard · Payment: Cash on delivery |  | Edit address Edit delivery Edit payment | Terms | I accept the terms of sale, return policy and warranty policy (version 2026-11-28). | Place order |  | By placing this order you accept the terms of sale, return policy and warranty policy. Payment is verified by the server — never by a URL parameter. |  | The total is re-verified by the server when you place the order. If prices or availability changed, you will be asked to review the updated quote before confirming. |  | Order summary |  | Subtotal: BDT 32,000 |  | Discount: −BDT 0 |  | Shipping: BDT 0 |  | Tax: BDT 0 |  | Total: BDT 32,000 |  | Quote expires 2026-11-29T12:55:58.882Z |  | Simulate a price change ",
+    "quoteLogSoFar": [
+      {
+        "method": "POST",
+        "url": "https://secondboot.byteflyo.shop/api/v1/cart/items"
+      },
+      {
+        "method": "GET",
+        "url": "https://secondboot.byteflyo.shop/api/v1/cart"
+      },
+      {
+        "method": "GET",
+        "url": "https://secondboot.byteflyo.shop/api/v1/cart"
+      },
+      {
+        "method": "POST",
+        "url": "https://secondboot.byteflyo.shop/api/v1/checkout/quote"
+      },
+      {
+        "response": 201,
+        "url": "https://secondboot.byteflyo.shop/api/v1/checkout/quote",
+        "body": "{\"data\":{\"id\":\"3e754d0c-4c82-4dea-8797-5151377a2da9\",\"cartId\":\"5eccc845-dd4c-4542-b5aa-b30f907325f0\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMinor\":\"0\",\"taxMinor\":\"0\",\"totalMinor\":\"3200000\",\"currency\":\"BDT\",\"couponCode\":null,\"shippingOptionId\":\"standard\",\"expiresAt\":\"2026-11-29T12:55:56.362Z\",\"version\":1,\"lines\":[{\"listingId\":\"c9107596-a20c-4850-b8d9-7d3f60f44e30\",\"variantId\":\"e1b8a666-9243-4037-805b-8e50d20a0f0f\",\"trackingMode\":\"SERIALIZED\",\"quantity\":1,\"unitPriceMinor\":\"3200000\""
+      },
+      {
+        "method": "POST",
+        "url": "https://secondboot.byteflyo.shop/api/v1/checkout/quote"
+      },
+      {
+        "response": 201,
+        "url": "https://secondboot.byteflyo.shop/api/v1/checkout/quote",
+        "body": "{\"data\":{\"id\":\"a24e69e8-2ea2-4e25-943a-16ccad3eec5a\",\"cartId\":\"5eccc845-dd4c-4542-b5aa-b30f907325f0\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMinor\":\"0\",\"taxMinor\":\"0\",\"totalMinor\":\"3200000\",\"currency\":\"BDT\",\"couponCode\":null,\"shippingOptionId\":\"standard\",\"expiresAt\":\"2026-11-29T12:55:57.190Z\",\"version\":1,\"lines\":[{\"listingId\":\"c9107596-a20c-4850-b8d9-7d3f60f44e30\",\"variantId\":\"e1b8a666-9243-4037-805b-8e50d20a0f0f\",\"trackingMode\":\"SERIALIZED\",\"quantity\":1,\"unitPriceMinor\":\"3200000\""
+      },
+      {
+        "method": "POST",
+        "url": "https://secondboot.byteflyo.shop/api/v1/checkout/quote"
+      },
+      {
+        "response": 201,
+        "url": "https://secondboot.byteflyo.shop/api/v1/checkout/quote",
+        "body": "{\"data\":{\"id\":\"b2479494-d000-498f-851f-43675dc0a5e2\",\"cartId\":\"5eccc845-dd4c-4542-b5aa-b30f907325f0\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMinor\":\"0\",\"taxMinor\":\"0\",\"totalMinor\":\"3200000\",\"currency\":\"BDT\",\"couponCode\":null,\"shippingOptionId\":\"standard\",\"expiresAt\":\"2026-11-29T12:55:58.882Z\",\"version\":1,\"lines\":[{\"listingId\":\"c9107596-a20c-4850-b8d9-7d3f60f44e30\",\"variantId\":\"e1b8a666-9243-4037-805b-8e50d20a0f0f\",\"trackingMode\":\"SERIALIZED\",\"quantity\":1,\"unitPriceMinor\":\"3200000\""
+      }
+    ]
+  },
+  "placeEnabledAfterSec": 0,
+  "retryQuoteVisibleAtReview": false,
+  "guestOrderNumberFromPage": "SB-20261129-000010",
+  "checkoutUrl": "https://secondboot.byteflyo.shop/checkout/success?order=SB-20261129-000010",
+  "quoteLogCheckout4": [
+    {
+      "method": "POST",
+      "url": "https://secondboot.byteflyo.shop/api/v1/cart/items"
+    },
+    {
+      "method": "GET",
+      "url": "https://secondboot.byteflyo.shop/api/v1/cart"
+    },
+    {
+      "method": "GET",
+      "url": "https://secondboot.byteflyo.shop/api/v1/cart"
+    },
+    {
+      "method": "POST",
+      "url": "https://secondboot.byteflyo.shop/api/v1/checkout/quote"
+    },
+    {
+      "response": 201,
+      "url": "https://secondboot.byteflyo.shop/api/v1/checkout/quote",
+      "body": "{\"data\":{\"id\":\"3e754d0c-4c82-4dea-8797-5151377a2da9\",\"cartId\":\"5eccc845-dd4c-4542-b5aa-b30f907325f0\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMinor\":\"0\",\"taxMinor\":\"0\",\"totalMinor\":\"3200000\",\"currency\":\"BDT\",\"couponCode\":null,\"shippingOptionId\":\"standard\",\"expiresAt\":\"2026-11-29T12:55:56.362Z\",\"version\":1,\"lines\":[{\"listingId\":\"c9107596-a20c-4850-b8d9-7d3f60f44e30\",\"variantId\":\"e1b8a666-9243-4037-805b-8e50d20a0f0f\",\"trackingMode\":\"SERIALIZED\",\"quantity\":1,\"unitPriceMinor\":\"3200000\""
+    },
+    {
+      "method": "POST",
+      "url": "https://secondboot.byteflyo.shop/api/v1/checkout/quote"
+    },
+    {
+      "response": 201,
+      "url": "https://secondboot.byteflyo.shop/api/v1/checkout/quote",
+      "body": "{\"data\":{\"id\":\"a24e69e8-2ea2-4e25-943a-16ccad3eec5a\",\"cartId\":\"5eccc845-dd4c-4542-b5aa-b30f907325f0\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMinor\":\"0\",\"taxMinor\":\"0\",\"totalMinor\":\"3200000\",\"currency\":\"BDT\",\"couponCode\":null,\"shippingOptionId\":\"standard\",\"expiresAt\":\"2026-11-29T12:55:57.190Z\",\"version\":1,\"lines\":[{\"listingId\":\"c9107596-a20c-4850-b8d9-7d3f60f44e30\",\"variantId\":\"e1b8a666-9243-4037-805b-8e50d20a0f0f\",\"trackingMode\":\"SERIALIZED\",\"quantity\":1,\"unitPriceMinor\":\"3200000\""
+    },
+    {
+      "method": "POST",
+      "url": "https://secondboot.byteflyo.shop/api/v1/checkout/quote"
+    },
+    {
+      "response": 201,
+      "url": "https://secondboot.byteflyo.shop/api/v1/checkout/quote",
+      "body": "{\"data\":{\"id\":\"b2479494-d000-498f-851f-43675dc0a5e2\",\"cartId\":\"5eccc845-dd4c-4542-b5aa-b30f907325f0\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMinor\":\"0\",\"taxMinor\":\"0\",\"totalMinor\":\"3200000\",\"currency\":\"BDT\",\"couponCode\":null,\"shippingOptionId\":\"standard\",\"expiresAt\":\"2026-11-29T12:55:58.882Z\",\"version\":1,\"lines\":[{\"listingId\":\"c9107596-a20c-4850-b8d9-7d3f60f44e30\",\"variantId\":\"e1b8a666-9243-4037-805b-8e50d20a0f0f\",\"trackingMode\":\"SERIALIZED\",\"quantity\":1,\"unitPriceMinor\":\"3200000\""
+    }
+  ],
+  "order": {
+    "id": "1a429236-fb26-4ba0-961c-be44810a1169",
+    "number": "SB-20261129-000010",
+    "status": "PLACED",
+    "paymentStatus": "UNPAID"
+  },
+  "orderItems": [
+    {
+      "id": "faf2ebe3-7ca8-4d33-a1e0-42c0041fa8c0",
+      "listingId": "c9107596-a20c-4850-b8d9-7d3f60f44e30",
+      "unitId": "2b329266-0bea-4afa-8074-91f88a8f0899",
+      "quantity": 1
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "check": "cleanup — archive listings A+B",
+  "at": "2026-11-29T10:56:37.350Z",
+  "archiveA": {
+    "postStatus": 200,
+    "postListingStatus": "ARCHIVED",
+    "verifyStatus": "ARCHIVED"
+  },
+  "archiveB": {
+    "postStatus": 200,
+    "postListingStatus": "ARCHIVED",
+    "verifyStatus": "ARCHIVED"
+  },
+  "orderEvidence": {
+    "number": "SB-20261129-000009",
+    "status": "DELIVERED",
+    "paymentStatus": "UNPAID",
+    "payments": [
+      {
+        "id": "e19e0ce6-58e5-45b9-967a-97f4edad8051",
+        "method": "COD",
+        "status": "UNPAID",
+        "amountMinor": "3200000",
+        "currency": "BDT",
+        "attempts": []
+      }
+    ]
+  },
+  "codCollection": {
+    "id": "e3445403-780c-4743-8cd5-f703e8675ac3",
+    "shipmentId": "63fe314f-7269-478f-aed0-592ec2939cbe",
+    "orderId": "03e309b9-0d88-42e0-8802-582dbddce463",
+    "amountMinor": "3200000",
+    "collectedAt": "2026-11-29T10:55:21.337Z",
+    "collectedById": "ec6db660-f36f-4a7f-a9d6-2042c0337993",
+    "status": "COLLECTED",
+    "settlementId": null,
+    "createdAt": "2026-11-29T10:55:12.238Z",
+    "updatedAt": "2026-11-29T10:55:21.337Z"
+  },
+  "unitA": {
+    "status": "DISPATCHED",
+    "internalCode": "UNIT-BUGFIX-A54-001"
+  },
+  "unitB": {
+    "status": "AVAILABLE",
+    "internalCode": "UNIT-BUGFIX-A54-002"
+  },
+  "priorListingStillArchived": "ARCHIVED",
+  "priorUnitStillDispatched": "DISPATCHED"
+}
