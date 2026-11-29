@@ -1,0 +1,65 @@
+{
+  "at": "2026-11-29T10:06:19.902Z",
+  "listingId": "42d69c84-0f82-4aba-b2a9-e9f3dd8cc012",
+  "unitId": "383c67c8-e689-4ae1-8cc1-ee19574ac20a",
+  "expectedOrders": [
+    "SB-20261129-000004",
+    "SB-20261129-000005",
+    "SB-20261129-000006",
+    "SB-20261129-000007",
+    "SB-20261129-000008"
+  ],
+  "archivePost": {
+    "status": 200,
+    "listingStatus": "ARCHIVED"
+  },
+  "listingAfter": {
+    "status": 200,
+    "listingStatus": "ARCHIVED",
+    "title": "OBS-3 Test — Samsung Galaxy A54"
+  },
+  "publicPageAfterArchive": {
+    "rendersListing": true,
+    "snippet": "Home / | Products / | OBS-3 Test — Samsung Galaxy A54 | No photo available |  | Deploy Test Brand · Deploy Like New |  | OBS-3 Test — Samsung Galaxy A54 | AVAILABLE |  | BDT 32,000"
+  },
+  "orders": [
+    {
+      "number": "SB-20261129-000004",
+      "found": true,
+      "id": "e6010f7e-6f8c-4f3a-907d-dac72d325dae",
+      "status": "CANCELLED"
+    },
+    {
+      "number": "SB-20261129-000005",
+      "found": true,
+      "id": "c7b7f464-b3a2-4047-8df6-8c1e19e3f647",
+      "status": "CANCELLED"
+    },
+    {
+      "number": "SB-20261129-000006",
+      "found": true,
+      "id": "a8e3acf9-a7d4-41ea-a7fa-1b6a3aedd4c9",
+      "status": "CANCELLED"
+    },
+    {
+      "number": "SB-20261129-000007",
+      "found": true,
+      "id": "ce3fd801-5060-4e9b-8e63-94784c61cab8",
+      "status": "CANCELLED"
+    },
+    {
+      "number": "SB-20261129-000008",
+      "found": true,
+      "id": "9e1a3eb4-4447-41ea-bebd-2cce5ae289cf",
+      "status": "CANCELLED"
+    }
+  ],
+  "unitAfter": {
+    "status": 200,
+    "unitStatus": "AVAILABLE",
+    "internalCode": "UNIT-OBS3-A54-001"
+  },
+  "priorListingStillArchived": "ARCHIVED",
+  "priorUnitStillDispatched": "DISPATCHED",
+  "clean": true
+}

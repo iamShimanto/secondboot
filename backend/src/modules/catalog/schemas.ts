@@ -188,7 +188,7 @@ export const updateListingSchema = z.object({
   description: z.string().max(20000).nullable().optional(),
   priceMinor: nonNegativeMoneySchema.optional(),
   compareAtMinor: nonNegativeMoneySchema.nullable().optional(),
-  status: z.enum(["DRAFT", "READY"]).optional(),
+  status: z.enum(["DRAFT", "READY", "PUBLISHED", "UNPUBLISHED"]).optional(),
   reason: z.string().max(500).optional(),
   warrantyPolicyVersionId: uuidSchema.nullable().optional(),
 });
@@ -221,7 +221,12 @@ export const publicProductsQuerySchema = z.object({
 });
 
 export const searchQuerySchema = z.object({
-  q: z.string().min(1).max(200),
+  // Browsers/proxies may repeat `q` (?q=A54&…&q=A54); Express parses that as
+  // an array. Take the first value instead of 422ing on a duplicate param.
+  q: z.preprocess(
+    (v) => (Array.isArray(v) ? v[0] : v),
+    z.string().min(1).max(200),
+  ),
 });
 
 export type CreateCategoryInput = z.infer<typeof createCategorySchema>;

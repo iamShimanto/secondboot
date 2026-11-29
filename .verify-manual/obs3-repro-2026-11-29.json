@@ -1,0 +1,1340 @@
+{
+  "at": "2026-11-29T10:02:43.039Z",
+  "slug": "obs-3-test-samsung-galaxy-a54-f160e9",
+  "listingId": "42d69c84-0f82-4aba-b2a9-e9f3dd8cc012",
+  "unitId": "383c67c8-e689-4ae1-8cc1-ee19574ac20a",
+  "attempts": [
+    {
+      "attempt": 1,
+      "style": "A1 fast-fill B2-order",
+      "email": "obs3-guest1@secondboot.test",
+      "timeline": [
+        {
+          "t": 9.73,
+          "ev": "product-page-loaded",
+          "detail": "https://secondboot.byteflyo.shop/products/obs-3-test-samsung-galaxy-a54-f160e9"
+        },
+        {
+          "t": 9.85,
+          "ev": "cart-items-post",
+          "detail": "{\"listingId\":\"42d69c84-0f82-4aba-b2a9-e9f3dd8cc012\",\"quantity\":1}"
+        },
+        {
+          "t": 10.07,
+          "ev": "cart-items-response",
+          "detail": "201 {\"data\":{\"id\":\"87fa3400-d285-4775-9193-bb118f8ad454\",\"status\":\"ACTIVE\",\"itemCount\":1,\"subtotalMinor\":\"3200000\",\"items\":[{\"id\":\"761ca615-806b-44fd-8b9b-38507daa1"
+        },
+        {
+          "t": 11.32,
+          "ev": "add-to-cart",
+          "detail": "cartId=87fa3400-d285-4775-9193-bb118f8ad454 items=1"
+        },
+        {
+          "t": 16.5,
+          "ev": "address-page-ready",
+          "detail": "https://secondboot.byteflyo.shop/checkout/address"
+        },
+        {
+          "t": 16.67,
+          "ev": "filled-name",
+          "detail": "OBS3 Guest Buyer"
+        },
+        {
+          "t": 16.85,
+          "ev": "filled-phone",
+          "detail": "+8801712345679"
+        },
+        {
+          "t": 17.01,
+          "ev": "filled-email",
+          "detail": "obs3-guest1@secondboot.test"
+        },
+        {
+          "t": 17.17,
+          "ev": "filled-district",
+          "detail": "Dhaka"
+        },
+        {
+          "t": 17.34,
+          "ev": "filled-address",
+          "detail": "House 1, Road 1, Dhanmondi"
+        },
+        {
+          "t": 19.8,
+          "ev": "nav-to-delivery",
+          "detail": "took 0.5s url=https://secondboot.byteflyo.shop/checkout/delivery"
+        },
+        {
+          "t": 19.81,
+          "ev": "quote-request",
+          "detail": "{\"cartId\":\"—\",\"address\":{\"recipient\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"shippingOptionId\":\"standard\"}"
+        },
+        {
+          "t": 20.04,
+          "ev": "quote-request",
+          "detail": "{\"cartId\":\"87fa3400-d285-4775-9193-bb118f8ad454\",\"address\":{\"recipient\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"s"
+        },
+        {
+          "t": 20.07,
+          "ev": "quote-response",
+          "detail": "422 {\"error\":{\"code\":\"VALIDATION\",\"message\":\"Validation failed\",\"fieldErrors\":{\"cartId\":[\"Invalid UUID\"]},\"requestId\":\"8586bda6-e633-4743-b35f-a7ff93831981\"}}"
+        },
+        {
+          "t": 20.29,
+          "ev": "quote-response",
+          "detail": "201 {\"data\":{\"id\":\"63aae23a-5ee7-4192-9ec2-18fdb748365f\",\"cartId\":\"87fa3400-d285-4775-9193-bb118f8ad454\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMino"
+        },
+        {
+          "t": 23.82,
+          "ev": "delivery-panel-state",
+          "detail": "quoteTotalsShown=true quoteWarningShown=false quotesSeen=2"
+        },
+        {
+          "t": 24.43,
+          "ev": "nav-to-payment",
+          "detail": "took 0.5s url=https://secondboot.byteflyo.shop/checkout/payment"
+        },
+        {
+          "t": 24.44,
+          "ev": "quote-request",
+          "detail": "{\"cartId\":\"87fa3400-d285-4775-9193-bb118f8ad454\",\"address\":{\"recipient\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"s"
+        },
+        {
+          "t": 24.49,
+          "ev": "payment-cod-selected",
+          "detail": "https://secondboot.byteflyo.shop/checkout/payment"
+        },
+        {
+          "t": 24.69,
+          "ev": "quote-response",
+          "detail": "201 {\"data\":{\"id\":\"e411c5eb-d00e-4169-bb97-201b4a2acbe0\",\"cartId\":\"87fa3400-d285-4775-9193-bb118f8ad454\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMino"
+        },
+        {
+          "t": 25.08,
+          "ev": "nav-to-review",
+          "detail": "https://secondboot.byteflyo.shop/checkout/review"
+        },
+        {
+          "t": 25.11,
+          "ev": "quote-request",
+          "detail": "{\"cartId\":\"87fa3400-d285-4775-9193-bb118f8ad454\",\"address\":{\"recipient\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"s"
+        },
+        {
+          "t": 25.41,
+          "ev": "place-order-button",
+          "detail": "disabled=false"
+        },
+        {
+          "t": 25.42,
+          "ev": "quote-response",
+          "detail": "201 {\"data\":{\"id\":\"f56a6958-6873-4177-9e7a-1b290fe6b671\",\"cartId\":\"87fa3400-d285-4775-9193-bb118f8ad454\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMino"
+        },
+        {
+          "t": 25.88,
+          "ev": "place-order-response",
+          "detail": "201 {\"data\":{\"order\":{\"id\":\"e6010f7e-6f8c-4f3a-907d-dac72d325dae\",\"number\":\"SB-20261129-000004\",\"status\":\"PLACED\",\"paymentStatus\":\"UNPAID\",\"paymentMethod\":\"COD\",\"currency\":\"BDT\",\"subtotalMinor\":\"3200000\","
+        },
+        {
+          "t": 26.2,
+          "ev": "order-placed",
+          "detail": "url=https://secondboot.byteflyo.shop/checkout/success?order=SB-20261129-000004 number=SB-20261129-000004"
+        },
+        {
+          "t": 26.99,
+          "ev": "order-in-admin",
+          "detail": "id=e6010f7e-6f8c-4f3a-907d-dac72d325dae status=PLACED"
+        },
+        {
+          "t": 27.31,
+          "ev": "order-cancelled",
+          "detail": "status=200 -> CANCELLED"
+        },
+        {
+          "t": 27.98,
+          "ev": "unit-status-after-attempt",
+          "detail": "AVAILABLE"
+        }
+      ],
+      "quotes": [
+        {
+          "t": 19.81,
+          "dir": "request",
+          "body": "{\"cartId\":\"—\",\"address\":{\"recipient\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"shippingOptionId\":\"standard\"}",
+          "responded": true,
+          "status": 422,
+          "responseBody": "{\"error\":{\"code\":\"VALIDATION\",\"message\":\"Validation failed\",\"fieldErrors\":{\"cartId\":[\"Invalid UUID\"]},\"requestId\":\"8586bda6-e633-4743-b35f-a7ff93831981\"}}",
+          "stateAtResponse": "{\"name\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"email\":\"obs3-guest1@secondboot.test\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"addressLine\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\",\"deliveryOption\":\"standard\",\"paymentMethod\":\"cod\",\"acceptedTerms\":false,\"cartId\":\"\",\"quoteId\":\"\"}"
+        },
+        {
+          "t": 20.04,
+          "dir": "request",
+          "body": "{\"cartId\":\"87fa3400-d285-4775-9193-bb118f8ad454\",\"address\":{\"recipient\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"shippingOptionId\":\"standard\"}",
+          "responded": true,
+          "status": 201,
+          "responseBody": "{\"data\":{\"id\":\"63aae23a-5ee7-4192-9ec2-18fdb748365f\",\"cartId\":\"87fa3400-d285-4775-9193-bb118f8ad454\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMinor\":\"0\",\"taxMinor\":\"0\",\"totalMinor\":\"3200000\",\"currency\":\"BDT\",\"couponCode\":null,\"shippingOptionId\":\"standard\",\"expiresAt\":\"2026-11-29T10:33:15.405Z\",\"version\":1,\"lines\":[{\"listingId\":\"42d69c84-0f82-4aba-b2a9-e9f3dd8cc012\",\"variantId\":\"e1b8a666-9243-4037-805b-8e50d20a0f0f\",\"trackingMode\":\"SERIALIZED\",\"quantity\":1,\"unitPriceMinor\":\"3200000\",\"lineTotalMinor\":\"3200000\"}]}}",
+          "stateAtResponse": "{\"name\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"email\":\"obs3-guest1@secondboot.test\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"addressLine\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\",\"deliveryOption\":\"standard\",\"paymentMethod\":\"cod\",\"acceptedTerms\":false,\"cartId\":\"87fa3400-d285-4775-9193-bb118f8ad454\",\"quoteId\":\"63aae23a-5ee7-4192-9ec2-18fdb748365f\"}"
+        },
+        {
+          "t": 24.44,
+          "dir": "request",
+          "body": "{\"cartId\":\"87fa3400-d285-4775-9193-bb118f8ad454\",\"address\":{\"recipient\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"shippingOptionId\":\"standard\"}",
+          "responded": true,
+          "status": 201,
+          "responseBody": "{\"data\":{\"id\":\"e411c5eb-d00e-4169-bb97-201b4a2acbe0\",\"cartId\":\"87fa3400-d285-4775-9193-bb118f8ad454\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMinor\":\"0\",\"taxMinor\":\"0\",\"totalMinor\":\"3200000\",\"currency\":\"BDT\",\"couponCode\":null,\"shippingOptionId\":\"standard\",\"expiresAt\":\"2026-11-29T10:33:19.792Z\",\"version\":1,\"lines\":[{\"listingId\":\"42d69c84-0f82-4aba-b2a9-e9f3dd8cc012\",\"variantId\":\"e1b8a666-9243-4037-805b-8e50d20a0f0f\",\"trackingMode\":\"SERIALIZED\",\"quantity\":1,\"unitPriceMinor\":\"3200000\",\"lineTotalMinor\":\"3200000\"}]}}",
+          "stateAtResponse": "{\"name\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"email\":\"obs3-guest1@secondboot.test\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"addressLine\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\",\"deliveryOption\":\"standard\",\"paymentMethod\":\"cod\",\"acceptedTerms\":false,\"cartId\":\"87fa3400-d285-4775-9193-bb118f8ad454\",\"quoteId\":\"e411c5eb-d00e-4169-bb97-201b4a2acbe0\"}"
+        },
+        {
+          "t": 25.11,
+          "dir": "request",
+          "body": "{\"cartId\":\"87fa3400-d285-4775-9193-bb118f8ad454\",\"address\":{\"recipient\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"shippingOptionId\":\"standard\"}",
+          "responded": true,
+          "status": 201,
+          "responseBody": "{\"data\":{\"id\":\"f56a6958-6873-4177-9e7a-1b290fe6b671\",\"cartId\":\"87fa3400-d285-4775-9193-bb118f8ad454\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMinor\":\"0\",\"taxMinor\":\"0\",\"totalMinor\":\"3200000\",\"currency\":\"BDT\",\"couponCode\":null,\"shippingOptionId\":\"standard\",\"expiresAt\":\"2026-11-29T10:33:20.482Z\",\"version\":1,\"lines\":[{\"listingId\":\"42d69c84-0f82-4aba-b2a9-e9f3dd8cc012\",\"variantId\":\"e1b8a666-9243-4037-805b-8e50d20a0f0f\",\"trackingMode\":\"SERIALIZED\",\"quantity\":1,\"unitPriceMinor\":\"3200000\",\"lineTotalMinor\":\"3200000\"}]}}",
+          "stateAtResponse": "{\"name\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"email\":\"obs3-guest1@secondboot.test\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"addressLine\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\",\"deliveryOption\":\"standard\",\"paymentMethod\":\"cod\",\"acceptedTerms\":true,\"cartId\":\"87fa3400-d285-4775-9193-bb118f8ad454\",\"quoteId\":\"f56a6958-6873-4177-9e7a-1b290fe6b671\"}"
+        }
+      ],
+      "cartItemRequests": [
+        {
+          "t": 9.85,
+          "dir": "request",
+          "body": "{\"listingId\":\"42d69c84-0f82-4aba-b2a9-e9f3dd8cc012\",\"quantity\":1}"
+        },
+        {
+          "t": 10.07,
+          "dir": "response",
+          "status": 201,
+          "body": "{\"data\":{\"id\":\"87fa3400-d285-4775-9193-bb118f8ad454\",\"status\":\"ACTIVE\",\"itemCount\":1,\"subtotalMinor\":\"3200000\",\"items\":[{\"id\":\"761ca615-806b-44fd-8b9b-38507daa1a1d\",\"listingId\":\"42d69c84-0f82-4aba-b2a9-e9f3dd8cc012\",\"quantity\":1,\"unitPriceMinor\":\"3200000\",\"lineTotalMinor\":\"3200000\",\"listing\":{\"id\":\"42d69c84-0f82-4aba-b2a9-e9f3dd8cc012\",\"slug\":\"obs-3-test-samsung-galaxy-a54-f160e9\",\"title\":\"OBS-3 T"
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 ()",
+        "Failed to load resource: the server responded with a status of 401 ()",
+        "Failed to load resource: the server responded with a status of 422 ()"
+      ],
+      "pageErrors": [],
+      "failedRequests": [
+        "https://secondboot.byteflyo.shop/api/v1/auth/me :: net::ERR_ABORTED",
+        "https://secondboot.byteflyo.shop/api/v1/catalog/categories?limit=12 :: net::ERR_ABORTED",
+        "https://secondboot.byteflyo.shop/api/v1/cart :: net::ERR_ABORTED",
+        "https://secondboot.byteflyo.shop/?_rsc=z0wyxdPQsgvRMaIZ :: net::ERR_ABORTED",
+        "https://secondboot.byteflyo.shop/categories?_rsc=z0wyxdPQsgvRMaIZ :: net::ERR_ABORTED",
+        "https://secondboot.byteflyo.shop/compare?_rsc=z0wyxdPQsgvRMaIZ :: net::ERR_ABORTED",
+        "https://secondboot.byteflyo.shop/login?_rsc=z0wyxdPQsgvRMaIZ :: net::ERR_ABORTED"
+      ],
+      "outcome": "PLACED SB-20261129-000004 then CANCELLED",
+      "orderNumber": "SB-20261129-000004",
+      "orderId": "e6010f7e-6f8c-4f3a-907d-dac72d325dae",
+      "cartId": "87fa3400-d285-4775-9193-bb118f8ad454",
+      "deliveryQuoteTotalsShown": true,
+      "deliveryQuoteWarningShown": false,
+      "placeOrderResponse": {
+        "status": 201,
+        "body": "{\"data\":{\"order\":{\"id\":\"e6010f7e-6f8c-4f3a-907d-dac72d325dae\",\"number\":\"SB-20261129-000004\",\"status\":\"PLACED\",\"paymentStatus\":\"UNPAID\",\"paymentMethod\":\"COD\",\"currency\":\"BDT\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMinor\":\"0\",\"taxMinor\":\"0\",\"totalMinor\":\"3200000\",\"addressSnapshot\":{\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"phone\":\"+8801712345679\",\"district\":\"Dhaka\",\"division\":\"Dhaka\",\"recipient\":\"OBS3 Guest Buyer\",\"postalCode\":\"\"},\"contactSnapshot\":{\"name\":\"OBS3 Guest Buyer\",\"email\":\"obs3-guest1@secondboot.test\",\"phone\":\"+8801712345679\"},\"termsVersion\":\"2026-11-28\",\"created"
+      },
+      "cancelStatus": "CANCELLED",
+      "orderStatusAfterCancel": "CANCELLED",
+      "unitStatusAfterAttempt": "AVAILABLE"
+    },
+    {
+      "attempt": 2,
+      "style": "A2 slow-type B2-order",
+      "email": "obs3-guest2@secondboot.test",
+      "timeline": [
+        {
+          "t": 8.9,
+          "ev": "product-page-loaded",
+          "detail": "https://secondboot.byteflyo.shop/products/obs-3-test-samsung-galaxy-a54-f160e9"
+        },
+        {
+          "t": 8.93,
+          "ev": "cart-items-post",
+          "detail": "{\"listingId\":\"42d69c84-0f82-4aba-b2a9-e9f3dd8cc012\",\"quantity\":1}"
+        },
+        {
+          "t": 9.28,
+          "ev": "cart-items-response",
+          "detail": "201 {\"data\":{\"id\":\"0aa709d2-7b7c-4e15-9dc7-5abf40f56503\",\"status\":\"ACTIVE\",\"itemCount\":1,\"subtotalMinor\":\"3200000\",\"items\":[{\"id\":\"e6de69c7-86ce-43b9-b1d1-94d01d5bc"
+        },
+        {
+          "t": 10.44,
+          "ev": "add-to-cart",
+          "detail": "cartId=0aa709d2-7b7c-4e15-9dc7-5abf40f56503 items=1"
+        },
+        {
+          "t": 15.75,
+          "ev": "address-page-ready",
+          "detail": "https://secondboot.byteflyo.shop/checkout/address"
+        },
+        {
+          "t": 17.79,
+          "ev": "filled-name",
+          "detail": "OBS3 Guest Buyer"
+        },
+        {
+          "t": 19.64,
+          "ev": "filled-phone",
+          "detail": "+8801712345679"
+        },
+        {
+          "t": 22.1,
+          "ev": "filled-email",
+          "detail": "obs3-guest2@secondboot.test"
+        },
+        {
+          "t": 23,
+          "ev": "filled-district",
+          "detail": "Dhaka"
+        },
+        {
+          "t": 25.68,
+          "ev": "filled-address",
+          "detail": "House 1, Road 1, Dhanmondi"
+        },
+        {
+          "t": 28.62,
+          "ev": "nav-to-delivery",
+          "detail": "took 0.9s url=https://secondboot.byteflyo.shop/checkout/delivery"
+        },
+        {
+          "t": 28.71,
+          "ev": "quote-request",
+          "detail": "{\"cartId\":\"—\",\"address\":{\"recipient\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"shippingOptionId\":\"standard\"}"
+        },
+        {
+          "t": 29.02,
+          "ev": "quote-response",
+          "detail": "422 {\"error\":{\"code\":\"VALIDATION\",\"message\":\"Validation failed\",\"fieldErrors\":{\"cartId\":[\"Invalid UUID\"]},\"requestId\":\"5806bbf2-7209-417c-8785-450a77743719\"}}"
+        },
+        {
+          "t": 29.11,
+          "ev": "quote-request",
+          "detail": "{\"cartId\":\"0aa709d2-7b7c-4e15-9dc7-5abf40f56503\",\"address\":{\"recipient\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"s"
+        },
+        {
+          "t": 29.41,
+          "ev": "quote-response",
+          "detail": "201 {\"data\":{\"id\":\"ddf7edbd-b797-43f7-8bf2-8508930a6943\",\"cartId\":\"0aa709d2-7b7c-4e15-9dc7-5abf40f56503\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMino"
+        },
+        {
+          "t": 32.64,
+          "ev": "delivery-panel-state",
+          "detail": "quoteTotalsShown=true quoteWarningShown=false quotesSeen=2"
+        },
+        {
+          "t": 33.38,
+          "ev": "nav-to-payment",
+          "detail": "took 0.5s url=https://secondboot.byteflyo.shop/checkout/payment"
+        },
+        {
+          "t": 33.38,
+          "ev": "quote-request",
+          "detail": "{\"cartId\":\"0aa709d2-7b7c-4e15-9dc7-5abf40f56503\",\"address\":{\"recipient\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"s"
+        },
+        {
+          "t": 33.4,
+          "ev": "payment-cod-selected",
+          "detail": "https://secondboot.byteflyo.shop/checkout/payment"
+        },
+        {
+          "t": 33.79,
+          "ev": "quote-response",
+          "detail": "201 {\"data\":{\"id\":\"98c0a3e1-d8da-4833-bd48-c50ef6f0c949\",\"cartId\":\"0aa709d2-7b7c-4e15-9dc7-5abf40f56503\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMino"
+        },
+        {
+          "t": 34.1,
+          "ev": "nav-to-review",
+          "detail": "https://secondboot.byteflyo.shop/checkout/review"
+        },
+        {
+          "t": 34.12,
+          "ev": "quote-request",
+          "detail": "{\"cartId\":\"0aa709d2-7b7c-4e15-9dc7-5abf40f56503\",\"address\":{\"recipient\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"s"
+        },
+        {
+          "t": 34.29,
+          "ev": "place-order-button",
+          "detail": "disabled=false"
+        },
+        {
+          "t": 34.4,
+          "ev": "quote-response",
+          "detail": "201 {\"data\":{\"id\":\"69c181fe-786c-4086-80d8-27f211d3757b\",\"cartId\":\"0aa709d2-7b7c-4e15-9dc7-5abf40f56503\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMino"
+        },
+        {
+          "t": 34.66,
+          "ev": "place-order-response",
+          "detail": "201 {\"data\":{\"order\":{\"id\":\"c7b7f464-b3a2-4047-8df6-8c1e19e3f647\",\"number\":\"SB-20261129-000005\",\"status\":\"PLACED\",\"paymentStatus\":\"UNPAID\",\"paymentMethod\":\"COD\",\"currency\":\"BDT\",\"subtotalMinor\":\"3200000\","
+        },
+        {
+          "t": 34.92,
+          "ev": "order-placed",
+          "detail": "url=https://secondboot.byteflyo.shop/checkout/success?order=SB-20261129-000005 number=SB-20261129-000005"
+        },
+        {
+          "t": 35.66,
+          "ev": "order-in-admin",
+          "detail": "id=c7b7f464-b3a2-4047-8df6-8c1e19e3f647 status=PLACED"
+        },
+        {
+          "t": 35.98,
+          "ev": "order-cancelled",
+          "detail": "status=200 -> CANCELLED"
+        },
+        {
+          "t": 36.58,
+          "ev": "unit-status-after-attempt",
+          "detail": "AVAILABLE"
+        }
+      ],
+      "quotes": [
+        {
+          "t": 28.71,
+          "dir": "request",
+          "body": "{\"cartId\":\"—\",\"address\":{\"recipient\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"shippingOptionId\":\"standard\"}",
+          "responded": true,
+          "status": 422,
+          "responseBody": "{\"error\":{\"code\":\"VALIDATION\",\"message\":\"Validation failed\",\"fieldErrors\":{\"cartId\":[\"Invalid UUID\"]},\"requestId\":\"5806bbf2-7209-417c-8785-450a77743719\"}}",
+          "stateAtResponse": "{\"name\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"email\":\"obs3-guest2@secondboot.test\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"addressLine\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\",\"deliveryOption\":\"standard\",\"paymentMethod\":\"cod\",\"acceptedTerms\":false,\"cartId\":\"\",\"quoteId\":\"\"}"
+        },
+        {
+          "t": 29.11,
+          "dir": "request",
+          "body": "{\"cartId\":\"0aa709d2-7b7c-4e15-9dc7-5abf40f56503\",\"address\":{\"recipient\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"shippingOptionId\":\"standard\"}",
+          "responded": true,
+          "status": 201,
+          "responseBody": "{\"data\":{\"id\":\"ddf7edbd-b797-43f7-8bf2-8508930a6943\",\"cartId\":\"0aa709d2-7b7c-4e15-9dc7-5abf40f56503\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMinor\":\"0\",\"taxMinor\":\"0\",\"totalMinor\":\"3200000\",\"currency\":\"BDT\",\"couponCode\":null,\"shippingOptionId\":\"standard\",\"expiresAt\":\"2026-11-29T10:33:52.453Z\",\"version\":1,\"lines\":[{\"listingId\":\"42d69c84-0f82-4aba-b2a9-e9f3dd8cc012\",\"variantId\":\"e1b8a666-9243-4037-805b-8e50d20a0f0f\",\"trackingMode\":\"SERIALIZED\",\"quantity\":1,\"unitPriceMinor\":\"3200000\",\"lineTotalMinor\":\"3200000\"}]}}",
+          "stateAtResponse": "{\"name\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"email\":\"obs3-guest2@secondboot.test\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"addressLine\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\",\"deliveryOption\":\"standard\",\"paymentMethod\":\"cod\",\"acceptedTerms\":false,\"cartId\":\"0aa709d2-7b7c-4e15-9dc7-5abf40f56503\",\"quoteId\":\"ddf7edbd-b797-43f7-8bf2-8508930a6943\"}"
+        },
+        {
+          "t": 33.38,
+          "dir": "request",
+          "body": "{\"cartId\":\"0aa709d2-7b7c-4e15-9dc7-5abf40f56503\",\"address\":{\"recipient\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"shippingOptionId\":\"standard\"}",
+          "responded": true,
+          "status": 201,
+          "responseBody": "{\"data\":{\"id\":\"98c0a3e1-d8da-4833-bd48-c50ef6f0c949\",\"cartId\":\"0aa709d2-7b7c-4e15-9dc7-5abf40f56503\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMinor\":\"0\",\"taxMinor\":\"0\",\"totalMinor\":\"3200000\",\"currency\":\"BDT\",\"couponCode\":null,\"shippingOptionId\":\"standard\",\"expiresAt\":\"2026-11-29T10:33:56.715Z\",\"version\":1,\"lines\":[{\"listingId\":\"42d69c84-0f82-4aba-b2a9-e9f3dd8cc012\",\"variantId\":\"e1b8a666-9243-4037-805b-8e50d20a0f0f\",\"trackingMode\":\"SERIALIZED\",\"quantity\":1,\"unitPriceMinor\":\"3200000\",\"lineTotalMinor\":\"3200000\"}]}}",
+          "stateAtResponse": "{\"name\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"email\":\"obs3-guest2@secondboot.test\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"addressLine\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\",\"deliveryOption\":\"standard\",\"paymentMethod\":\"cod\",\"acceptedTerms\":false,\"cartId\":\"0aa709d2-7b7c-4e15-9dc7-5abf40f56503\",\"quoteId\":\"98c0a3e1-d8da-4833-bd48-c50ef6f0c949\"}"
+        },
+        {
+          "t": 34.12,
+          "dir": "request",
+          "body": "{\"cartId\":\"0aa709d2-7b7c-4e15-9dc7-5abf40f56503\",\"address\":{\"recipient\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"shippingOptionId\":\"standard\"}",
+          "responded": true,
+          "status": 201,
+          "responseBody": "{\"data\":{\"id\":\"69c181fe-786c-4086-80d8-27f211d3757b\",\"cartId\":\"0aa709d2-7b7c-4e15-9dc7-5abf40f56503\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMinor\":\"0\",\"taxMinor\":\"0\",\"totalMinor\":\"3200000\",\"currency\":\"BDT\",\"couponCode\":null,\"shippingOptionId\":\"standard\",\"expiresAt\":\"2026-11-29T10:33:57.435Z\",\"version\":1,\"lines\":[{\"listingId\":\"42d69c84-0f82-4aba-b2a9-e9f3dd8cc012\",\"variantId\":\"e1b8a666-9243-4037-805b-8e50d20a0f0f\",\"trackingMode\":\"SERIALIZED\",\"quantity\":1,\"unitPriceMinor\":\"3200000\",\"lineTotalMinor\":\"3200000\"}]}}",
+          "stateAtResponse": "{\"name\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"email\":\"obs3-guest2@secondboot.test\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"addressLine\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\",\"deliveryOption\":\"standard\",\"paymentMethod\":\"cod\",\"acceptedTerms\":true,\"cartId\":\"0aa709d2-7b7c-4e15-9dc7-5abf40f56503\",\"quoteId\":\"69c181fe-786c-4086-80d8-27f211d3757b\"}"
+        }
+      ],
+      "cartItemRequests": [
+        {
+          "t": 8.93,
+          "dir": "request",
+          "body": "{\"listingId\":\"42d69c84-0f82-4aba-b2a9-e9f3dd8cc012\",\"quantity\":1}"
+        },
+        {
+          "t": 9.28,
+          "dir": "response",
+          "status": 201,
+          "body": "{\"data\":{\"id\":\"0aa709d2-7b7c-4e15-9dc7-5abf40f56503\",\"status\":\"ACTIVE\",\"itemCount\":1,\"subtotalMinor\":\"3200000\",\"items\":[{\"id\":\"e6de69c7-86ce-43b9-b1d1-94d01d5bc809\",\"listingId\":\"42d69c84-0f82-4aba-b2a9-e9f3dd8cc012\",\"quantity\":1,\"unitPriceMinor\":\"3200000\",\"lineTotalMinor\":\"3200000\",\"listing\":{\"id\":\"42d69c84-0f82-4aba-b2a9-e9f3dd8cc012\",\"slug\":\"obs-3-test-samsung-galaxy-a54-f160e9\",\"title\":\"OBS-3 T"
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 ()",
+        "Failed to load resource: the server responded with a status of 401 ()",
+        "Failed to load resource: the server responded with a status of 401 ()",
+        "Failed to load resource: the server responded with a status of 422 ()"
+      ],
+      "pageErrors": [],
+      "failedRequests": [
+        "https://secondboot.byteflyo.shop/api/v1/cart :: net::ERR_ABORTED",
+        "https://secondboot.byteflyo.shop/?_rsc=z0wyxdPQsgvRMaIZ :: net::ERR_ABORTED",
+        "https://secondboot.byteflyo.shop/categories?_rsc=z0wyxdPQsgvRMaIZ :: net::ERR_ABORTED",
+        "https://secondboot.byteflyo.shop/compare?_rsc=z0wyxdPQsgvRMaIZ :: net::ERR_ABORTED",
+        "https://secondboot.byteflyo.shop/login?_rsc=z0wyxdPQsgvRMaIZ :: net::ERR_ABORTED"
+      ],
+      "outcome": "PLACED SB-20261129-000005 then CANCELLED",
+      "orderNumber": "SB-20261129-000005",
+      "orderId": "c7b7f464-b3a2-4047-8df6-8c1e19e3f647",
+      "cartId": "0aa709d2-7b7c-4e15-9dc7-5abf40f56503",
+      "deliveryQuoteTotalsShown": true,
+      "deliveryQuoteWarningShown": false,
+      "placeOrderResponse": {
+        "status": 201,
+        "body": "{\"data\":{\"order\":{\"id\":\"c7b7f464-b3a2-4047-8df6-8c1e19e3f647\",\"number\":\"SB-20261129-000005\",\"status\":\"PLACED\",\"paymentStatus\":\"UNPAID\",\"paymentMethod\":\"COD\",\"currency\":\"BDT\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMinor\":\"0\",\"taxMinor\":\"0\",\"totalMinor\":\"3200000\",\"addressSnapshot\":{\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"phone\":\"+8801712345679\",\"district\":\"Dhaka\",\"division\":\"Dhaka\",\"recipient\":\"OBS3 Guest Buyer\",\"postalCode\":\"\"},\"contactSnapshot\":{\"name\":\"OBS3 Guest Buyer\",\"email\":\"obs3-guest2@secondboot.test\",\"phone\":\"+8801712345679\"},\"termsVersion\":\"2026-11-28\",\"created"
+      },
+      "cancelStatus": "CANCELLED",
+      "orderStatusAfterCancel": "CANCELLED",
+      "unitStatusAfterAttempt": "AVAILABLE"
+    },
+    {
+      "attempt": 3,
+      "style": "A3 slow-type district-first",
+      "email": "obs3-guest3@secondboot.test",
+      "timeline": [
+        {
+          "t": 9.1,
+          "ev": "product-page-loaded",
+          "detail": "https://secondboot.byteflyo.shop/products/obs-3-test-samsung-galaxy-a54-f160e9"
+        },
+        {
+          "t": 9.13,
+          "ev": "cart-items-post",
+          "detail": "{\"listingId\":\"42d69c84-0f82-4aba-b2a9-e9f3dd8cc012\",\"quantity\":1}"
+        },
+        {
+          "t": 9.34,
+          "ev": "cart-items-response",
+          "detail": "201 {\"data\":{\"id\":\"fb5cdcd9-2b27-46ca-8a1c-d6ce3ef7a4eb\",\"status\":\"ACTIVE\",\"itemCount\":1,\"subtotalMinor\":\"3200000\",\"items\":[{\"id\":\"fbacea75-41b5-47af-b8bb-e6f27b3c2"
+        },
+        {
+          "t": 10.54,
+          "ev": "add-to-cart",
+          "detail": "cartId=fb5cdcd9-2b27-46ca-8a1c-d6ce3ef7a4eb items=1"
+        },
+        {
+          "t": 15.55,
+          "ev": "address-page-ready",
+          "detail": "https://secondboot.byteflyo.shop/checkout/address"
+        },
+        {
+          "t": 16.39,
+          "ev": "filled-district",
+          "detail": "Dhaka"
+        },
+        {
+          "t": 18.11,
+          "ev": "filled-name",
+          "detail": "OBS3 Guest Buyer"
+        },
+        {
+          "t": 19.63,
+          "ev": "filled-phone",
+          "detail": "+8801712345679"
+        },
+        {
+          "t": 22.51,
+          "ev": "filled-email",
+          "detail": "obs3-guest3@secondboot.test"
+        },
+        {
+          "t": 25.3,
+          "ev": "filled-address",
+          "detail": "House 1, Road 1, Dhanmondi"
+        },
+        {
+          "t": 27.75,
+          "ev": "nav-to-delivery",
+          "detail": "took 0.4s url=https://secondboot.byteflyo.shop/checkout/delivery"
+        },
+        {
+          "t": 27.85,
+          "ev": "quote-request",
+          "detail": "{\"cartId\":\"—\",\"address\":{\"recipient\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"shippingOptionId\":\"standard\"}"
+        },
+        {
+          "t": 28.15,
+          "ev": "quote-request",
+          "detail": "{\"cartId\":\"fb5cdcd9-2b27-46ca-8a1c-d6ce3ef7a4eb\",\"address\":{\"recipient\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"s"
+        },
+        {
+          "t": 28.21,
+          "ev": "quote-response",
+          "detail": "422 {\"error\":{\"code\":\"VALIDATION\",\"message\":\"Validation failed\",\"fieldErrors\":{\"cartId\":[\"Invalid UUID\"]},\"requestId\":\"c71ef47a-f19e-4a8a-93e5-7854e9724c30\"}}"
+        },
+        {
+          "t": 28.51,
+          "ev": "quote-response",
+          "detail": "201 {\"data\":{\"id\":\"e1bd4db6-2808-4f51-a338-ce9a4cdb26fd\",\"cartId\":\"fb5cdcd9-2b27-46ca-8a1c-d6ce3ef7a4eb\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMino"
+        },
+        {
+          "t": 31.76,
+          "ev": "delivery-panel-state",
+          "detail": "quoteTotalsShown=true quoteWarningShown=false quotesSeen=2"
+        },
+        {
+          "t": 32.23,
+          "ev": "nav-to-payment",
+          "detail": "took 0.4s url=https://secondboot.byteflyo.shop/checkout/payment"
+        },
+        {
+          "t": 32.25,
+          "ev": "quote-request",
+          "detail": "{\"cartId\":\"fb5cdcd9-2b27-46ca-8a1c-d6ce3ef7a4eb\",\"address\":{\"recipient\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"s"
+        },
+        {
+          "t": 32.42,
+          "ev": "payment-cod-selected",
+          "detail": "https://secondboot.byteflyo.shop/checkout/payment"
+        },
+        {
+          "t": 32.54,
+          "ev": "quote-response",
+          "detail": "201 {\"data\":{\"id\":\"70701994-fbc2-4c69-9527-e0be50d29223\",\"cartId\":\"fb5cdcd9-2b27-46ca-8a1c-d6ce3ef7a4eb\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMino"
+        },
+        {
+          "t": 32.95,
+          "ev": "nav-to-review",
+          "detail": "https://secondboot.byteflyo.shop/checkout/review"
+        },
+        {
+          "t": 32.95,
+          "ev": "quote-request",
+          "detail": "{\"cartId\":\"fb5cdcd9-2b27-46ca-8a1c-d6ce3ef7a4eb\",\"address\":{\"recipient\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"s"
+        },
+        {
+          "t": 33.03,
+          "ev": "place-order-button",
+          "detail": "disabled=false"
+        },
+        {
+          "t": 33.23,
+          "ev": "quote-response",
+          "detail": "201 {\"data\":{\"id\":\"a8c000f8-d826-4517-914a-8a2d63744e49\",\"cartId\":\"fb5cdcd9-2b27-46ca-8a1c-d6ce3ef7a4eb\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMino"
+        },
+        {
+          "t": 33.43,
+          "ev": "place-order-response",
+          "detail": "201 {\"data\":{\"order\":{\"id\":\"a8e3acf9-a7d4-41ea-a7fa-1b6a3aedd4c9\",\"number\":\"SB-20261129-000006\",\"status\":\"PLACED\",\"paymentStatus\":\"UNPAID\",\"paymentMethod\":\"COD\",\"currency\":\"BDT\",\"subtotalMinor\":\"3200000\","
+        },
+        {
+          "t": 33.65,
+          "ev": "order-placed",
+          "detail": "url=https://secondboot.byteflyo.shop/checkout/success?order=SB-20261129-000006 number=SB-20261129-000006"
+        },
+        {
+          "t": 34.3,
+          "ev": "order-in-admin",
+          "detail": "id=a8e3acf9-a7d4-41ea-a7fa-1b6a3aedd4c9 status=PLACED"
+        },
+        {
+          "t": 34.58,
+          "ev": "order-cancelled",
+          "detail": "status=200 -> CANCELLED"
+        },
+        {
+          "t": 35.21,
+          "ev": "unit-status-after-attempt",
+          "detail": "AVAILABLE"
+        }
+      ],
+      "quotes": [
+        {
+          "t": 27.85,
+          "dir": "request",
+          "body": "{\"cartId\":\"—\",\"address\":{\"recipient\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"shippingOptionId\":\"standard\"}",
+          "responded": true,
+          "status": 422,
+          "responseBody": "{\"error\":{\"code\":\"VALIDATION\",\"message\":\"Validation failed\",\"fieldErrors\":{\"cartId\":[\"Invalid UUID\"]},\"requestId\":\"c71ef47a-f19e-4a8a-93e5-7854e9724c30\"}}",
+          "stateAtResponse": "{\"name\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"email\":\"obs3-guest3@secondboot.test\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"addressLine\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\",\"deliveryOption\":\"standard\",\"paymentMethod\":\"cod\",\"acceptedTerms\":false,\"cartId\":\"\",\"quoteId\":\"\"}"
+        },
+        {
+          "t": 28.15,
+          "dir": "request",
+          "body": "{\"cartId\":\"fb5cdcd9-2b27-46ca-8a1c-d6ce3ef7a4eb\",\"address\":{\"recipient\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"shippingOptionId\":\"standard\"}",
+          "responded": true,
+          "status": 201,
+          "responseBody": "{\"data\":{\"id\":\"e1bd4db6-2808-4f51-a338-ce9a4cdb26fd\",\"cartId\":\"fb5cdcd9-2b27-46ca-8a1c-d6ce3ef7a4eb\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMinor\":\"0\",\"taxMinor\":\"0\",\"totalMinor\":\"3200000\",\"currency\":\"BDT\",\"couponCode\":null,\"shippingOptionId\":\"standard\",\"expiresAt\":\"2026-11-29T10:34:28.039Z\",\"version\":1,\"lines\":[{\"listingId\":\"42d69c84-0f82-4aba-b2a9-e9f3dd8cc012\",\"variantId\":\"e1b8a666-9243-4037-805b-8e50d20a0f0f\",\"trackingMode\":\"SERIALIZED\",\"quantity\":1,\"unitPriceMinor\":\"3200000\",\"lineTotalMinor\":\"3200000\"}]}}",
+          "stateAtResponse": "{\"name\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"email\":\"obs3-guest3@secondboot.test\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"addressLine\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\",\"deliveryOption\":\"standard\",\"paymentMethod\":\"cod\",\"acceptedTerms\":false,\"cartId\":\"fb5cdcd9-2b27-46ca-8a1c-d6ce3ef7a4eb\",\"quoteId\":\"e1bd4db6-2808-4f51-a338-ce9a4cdb26fd\"}"
+        },
+        {
+          "t": 32.25,
+          "dir": "request",
+          "body": "{\"cartId\":\"fb5cdcd9-2b27-46ca-8a1c-d6ce3ef7a4eb\",\"address\":{\"recipient\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"shippingOptionId\":\"standard\"}",
+          "responded": true,
+          "status": 201,
+          "responseBody": "{\"data\":{\"id\":\"70701994-fbc2-4c69-9527-e0be50d29223\",\"cartId\":\"fb5cdcd9-2b27-46ca-8a1c-d6ce3ef7a4eb\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMinor\":\"0\",\"taxMinor\":\"0\",\"totalMinor\":\"3200000\",\"currency\":\"BDT\",\"couponCode\":null,\"shippingOptionId\":\"standard\",\"expiresAt\":\"2026-11-29T10:34:32.133Z\",\"version\":1,\"lines\":[{\"listingId\":\"42d69c84-0f82-4aba-b2a9-e9f3dd8cc012\",\"variantId\":\"e1b8a666-9243-4037-805b-8e50d20a0f0f\",\"trackingMode\":\"SERIALIZED\",\"quantity\":1,\"unitPriceMinor\":\"3200000\",\"lineTotalMinor\":\"3200000\"}]}}",
+          "stateAtResponse": "{\"name\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"email\":\"obs3-guest3@secondboot.test\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"addressLine\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\",\"deliveryOption\":\"standard\",\"paymentMethod\":\"cod\",\"acceptedTerms\":false,\"cartId\":\"fb5cdcd9-2b27-46ca-8a1c-d6ce3ef7a4eb\",\"quoteId\":\"70701994-fbc2-4c69-9527-e0be50d29223\"}"
+        },
+        {
+          "t": 32.95,
+          "dir": "request",
+          "body": "{\"cartId\":\"fb5cdcd9-2b27-46ca-8a1c-d6ce3ef7a4eb\",\"address\":{\"recipient\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"shippingOptionId\":\"standard\"}",
+          "responded": true,
+          "status": 201,
+          "responseBody": "{\"data\":{\"id\":\"a8c000f8-d826-4517-914a-8a2d63744e49\",\"cartId\":\"fb5cdcd9-2b27-46ca-8a1c-d6ce3ef7a4eb\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMinor\":\"0\",\"taxMinor\":\"0\",\"totalMinor\":\"3200000\",\"currency\":\"BDT\",\"couponCode\":null,\"shippingOptionId\":\"standard\",\"expiresAt\":\"2026-11-29T10:34:32.840Z\",\"version\":1,\"lines\":[{\"listingId\":\"42d69c84-0f82-4aba-b2a9-e9f3dd8cc012\",\"variantId\":\"e1b8a666-9243-4037-805b-8e50d20a0f0f\",\"trackingMode\":\"SERIALIZED\",\"quantity\":1,\"unitPriceMinor\":\"3200000\",\"lineTotalMinor\":\"3200000\"}]}}",
+          "stateAtResponse": "{\"name\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"email\":\"obs3-guest3@secondboot.test\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"addressLine\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\",\"deliveryOption\":\"standard\",\"paymentMethod\":\"cod\",\"acceptedTerms\":true,\"cartId\":\"fb5cdcd9-2b27-46ca-8a1c-d6ce3ef7a4eb\",\"quoteId\":\"a8c000f8-d826-4517-914a-8a2d63744e49\"}"
+        }
+      ],
+      "cartItemRequests": [
+        {
+          "t": 9.13,
+          "dir": "request",
+          "body": "{\"listingId\":\"42d69c84-0f82-4aba-b2a9-e9f3dd8cc012\",\"quantity\":1}"
+        },
+        {
+          "t": 9.34,
+          "dir": "response",
+          "status": 201,
+          "body": "{\"data\":{\"id\":\"fb5cdcd9-2b27-46ca-8a1c-d6ce3ef7a4eb\",\"status\":\"ACTIVE\",\"itemCount\":1,\"subtotalMinor\":\"3200000\",\"items\":[{\"id\":\"fbacea75-41b5-47af-b8bb-e6f27b3c287f\",\"listingId\":\"42d69c84-0f82-4aba-b2a9-e9f3dd8cc012\",\"quantity\":1,\"unitPriceMinor\":\"3200000\",\"lineTotalMinor\":\"3200000\",\"listing\":{\"id\":\"42d69c84-0f82-4aba-b2a9-e9f3dd8cc012\",\"slug\":\"obs-3-test-samsung-galaxy-a54-f160e9\",\"title\":\"OBS-3 T"
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 ()",
+        "Failed to load resource: the server responded with a status of 401 ()",
+        "Failed to load resource: the server responded with a status of 422 ()"
+      ],
+      "pageErrors": [],
+      "failedRequests": [
+        "https://secondboot.byteflyo.shop/api/v1/auth/me :: net::ERR_ABORTED",
+        "https://secondboot.byteflyo.shop/api/v1/catalog/categories?limit=12 :: net::ERR_ABORTED",
+        "https://secondboot.byteflyo.shop/api/v1/cart :: net::ERR_ABORTED",
+        "https://secondboot.byteflyo.shop/?_rsc=z0wyxdPQsgvRMaIZ :: net::ERR_ABORTED",
+        "https://secondboot.byteflyo.shop/categories?_rsc=z0wyxdPQsgvRMaIZ :: net::ERR_ABORTED",
+        "https://secondboot.byteflyo.shop/compare?_rsc=z0wyxdPQsgvRMaIZ :: net::ERR_ABORTED",
+        "https://secondboot.byteflyo.shop/login?_rsc=z0wyxdPQsgvRMaIZ :: net::ERR_ABORTED"
+      ],
+      "outcome": "PLACED SB-20261129-000006 then CANCELLED",
+      "orderNumber": "SB-20261129-000006",
+      "orderId": "a8e3acf9-a7d4-41ea-a7fa-1b6a3aedd4c9",
+      "cartId": "fb5cdcd9-2b27-46ca-8a1c-d6ce3ef7a4eb",
+      "deliveryQuoteTotalsShown": true,
+      "deliveryQuoteWarningShown": false,
+      "placeOrderResponse": {
+        "status": 201,
+        "body": "{\"data\":{\"order\":{\"id\":\"a8e3acf9-a7d4-41ea-a7fa-1b6a3aedd4c9\",\"number\":\"SB-20261129-000006\",\"status\":\"PLACED\",\"paymentStatus\":\"UNPAID\",\"paymentMethod\":\"COD\",\"currency\":\"BDT\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMinor\":\"0\",\"taxMinor\":\"0\",\"totalMinor\":\"3200000\",\"addressSnapshot\":{\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"phone\":\"+8801712345679\",\"district\":\"Dhaka\",\"division\":\"Dhaka\",\"recipient\":\"OBS3 Guest Buyer\",\"postalCode\":\"\"},\"contactSnapshot\":{\"name\":\"OBS3 Guest Buyer\",\"email\":\"obs3-guest3@secondboot.test\",\"phone\":\"+8801712345679\"},\"termsVersion\":\"2026-11-28\",\"created"
+      },
+      "cancelStatus": "CANCELLED",
+      "orderStatusAfterCancel": "CANCELLED",
+      "unitStatusAfterAttempt": "AVAILABLE"
+    },
+    {
+      "attempt": 4,
+      "style": "A4 fast-fill address-first + division flip",
+      "email": "obs3-guest4@secondboot.test",
+      "timeline": [
+        {
+          "t": 8.86,
+          "ev": "product-page-loaded",
+          "detail": "https://secondboot.byteflyo.shop/products/obs-3-test-samsung-galaxy-a54-f160e9"
+        },
+        {
+          "t": 8.89,
+          "ev": "cart-items-post",
+          "detail": "{\"listingId\":\"42d69c84-0f82-4aba-b2a9-e9f3dd8cc012\",\"quantity\":1}"
+        },
+        {
+          "t": 9.19,
+          "ev": "cart-items-response",
+          "detail": "201 {\"data\":{\"id\":\"b318fcde-8c24-4add-8e01-bcb7305a6450\",\"status\":\"ACTIVE\",\"itemCount\":1,\"subtotalMinor\":\"3200000\",\"items\":[{\"id\":\"05ecd6ed-3100-4a3b-9e8a-8fbc11edc"
+        },
+        {
+          "t": 10.47,
+          "ev": "add-to-cart",
+          "detail": "cartId=b318fcde-8c24-4add-8e01-bcb7305a6450 items=1"
+        },
+        {
+          "t": 16.03,
+          "ev": "address-page-ready",
+          "detail": "https://secondboot.byteflyo.shop/checkout/address"
+        },
+        {
+          "t": 16.2,
+          "ev": "filled-address",
+          "detail": "House 1, Road 1, Dhanmondi"
+        },
+        {
+          "t": 16.36,
+          "ev": "filled-district",
+          "detail": "Dhaka"
+        },
+        {
+          "t": 16.52,
+          "ev": "filled-name",
+          "detail": "OBS3 Guest Buyer"
+        },
+        {
+          "t": 16.68,
+          "ev": "filled-phone",
+          "detail": "+8801712345679"
+        },
+        {
+          "t": 16.84,
+          "ev": "filled-email",
+          "detail": "obs3-guest4@secondboot.test"
+        },
+        {
+          "t": 19.35,
+          "ev": "division-flipped",
+          "detail": "Dhaka -> Chattogram"
+        },
+        {
+          "t": 21.86,
+          "ev": "division-flipped",
+          "detail": "Chattogram -> Dhaka"
+        },
+        {
+          "t": 23.96,
+          "ev": "nav-to-delivery",
+          "detail": "took 0.6s url=https://secondboot.byteflyo.shop/checkout/delivery"
+        },
+        {
+          "t": 23.97,
+          "ev": "quote-request",
+          "detail": "{\"cartId\":\"—\",\"address\":{\"recipient\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"shippingOptionId\":\"standard\"}"
+        },
+        {
+          "t": 24.28,
+          "ev": "quote-response",
+          "detail": "422 {\"error\":{\"code\":\"VALIDATION\",\"message\":\"Validation failed\",\"fieldErrors\":{\"cartId\":[\"Invalid UUID\"]},\"requestId\":\"89a5694f-b0fa-490a-b5f1-eb0ef568893a\"}}"
+        },
+        {
+          "t": 24.31,
+          "ev": "quote-request",
+          "detail": "{\"cartId\":\"b318fcde-8c24-4add-8e01-bcb7305a6450\",\"address\":{\"recipient\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"s"
+        },
+        {
+          "t": 24.64,
+          "ev": "quote-response",
+          "detail": "201 {\"data\":{\"id\":\"6e0dd862-3b36-4535-863a-a0dc85adbb1a\",\"cartId\":\"b318fcde-8c24-4add-8e01-bcb7305a6450\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMino"
+        },
+        {
+          "t": 27.96,
+          "ev": "delivery-panel-state",
+          "detail": "quoteTotalsShown=true quoteWarningShown=false quotesSeen=2"
+        },
+        {
+          "t": 28.64,
+          "ev": "nav-to-payment",
+          "detail": "took 0.6s url=https://secondboot.byteflyo.shop/checkout/payment"
+        },
+        {
+          "t": 28.64,
+          "ev": "quote-request",
+          "detail": "{\"cartId\":\"b318fcde-8c24-4add-8e01-bcb7305a6450\",\"address\":{\"recipient\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"s"
+        },
+        {
+          "t": 28.66,
+          "ev": "payment-cod-selected",
+          "detail": "https://secondboot.byteflyo.shop/checkout/payment"
+        },
+        {
+          "t": 29.08,
+          "ev": "quote-response",
+          "detail": "201 {\"data\":{\"id\":\"545c2df0-2ce6-428c-8fa9-ea1d3f9cdf7f\",\"cartId\":\"b318fcde-8c24-4add-8e01-bcb7305a6450\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMino"
+        },
+        {
+          "t": 29.34,
+          "ev": "nav-to-review",
+          "detail": "https://secondboot.byteflyo.shop/checkout/review"
+        },
+        {
+          "t": 29.35,
+          "ev": "quote-request",
+          "detail": "{\"cartId\":\"b318fcde-8c24-4add-8e01-bcb7305a6450\",\"address\":{\"recipient\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"s"
+        },
+        {
+          "t": 29.4,
+          "ev": "place-order-button",
+          "detail": "disabled=false"
+        },
+        {
+          "t": 29.67,
+          "ev": "quote-response",
+          "detail": "201 {\"data\":{\"id\":\"58922120-4c7e-4dc4-82ed-f3f365747bdf\",\"cartId\":\"b318fcde-8c24-4add-8e01-bcb7305a6450\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMino"
+        },
+        {
+          "t": 29.82,
+          "ev": "place-order-response",
+          "detail": "201 {\"data\":{\"order\":{\"id\":\"ce3fd801-5060-4e9b-8e63-94784c61cab8\",\"number\":\"SB-20261129-000007\",\"status\":\"PLACED\",\"paymentStatus\":\"UNPAID\",\"paymentMethod\":\"COD\",\"currency\":\"BDT\",\"subtotalMinor\":\"3200000\","
+        },
+        {
+          "t": 30.11,
+          "ev": "order-placed",
+          "detail": "url=https://secondboot.byteflyo.shop/checkout/success?order=SB-20261129-000007 number=SB-20261129-000007"
+        },
+        {
+          "t": 30.7,
+          "ev": "order-in-admin",
+          "detail": "id=ce3fd801-5060-4e9b-8e63-94784c61cab8 status=PLACED"
+        },
+        {
+          "t": 30.99,
+          "ev": "order-cancelled",
+          "detail": "status=200 -> CANCELLED"
+        },
+        {
+          "t": 31.54,
+          "ev": "unit-status-after-attempt",
+          "detail": "AVAILABLE"
+        }
+      ],
+      "quotes": [
+        {
+          "t": 23.97,
+          "dir": "request",
+          "body": "{\"cartId\":\"—\",\"address\":{\"recipient\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"shippingOptionId\":\"standard\"}",
+          "responded": true,
+          "status": 422,
+          "responseBody": "{\"error\":{\"code\":\"VALIDATION\",\"message\":\"Validation failed\",\"fieldErrors\":{\"cartId\":[\"Invalid UUID\"]},\"requestId\":\"89a5694f-b0fa-490a-b5f1-eb0ef568893a\"}}",
+          "stateAtResponse": "{\"name\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"email\":\"obs3-guest4@secondboot.test\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"addressLine\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\",\"deliveryOption\":\"standard\",\"paymentMethod\":\"cod\",\"acceptedTerms\":false,\"cartId\":\"\",\"quoteId\":\"\"}"
+        },
+        {
+          "t": 24.31,
+          "dir": "request",
+          "body": "{\"cartId\":\"b318fcde-8c24-4add-8e01-bcb7305a6450\",\"address\":{\"recipient\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"shippingOptionId\":\"standard\"}",
+          "responded": true,
+          "status": 201,
+          "responseBody": "{\"data\":{\"id\":\"6e0dd862-3b36-4535-863a-a0dc85adbb1a\",\"cartId\":\"b318fcde-8c24-4add-8e01-bcb7305a6450\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMinor\":\"0\",\"taxMinor\":\"0\",\"totalMinor\":\"3200000\",\"currency\":\"BDT\",\"couponCode\":null,\"shippingOptionId\":\"standard\",\"expiresAt\":\"2026-11-29T10:34:59.492Z\",\"version\":1,\"lines\":[{\"listingId\":\"42d69c84-0f82-4aba-b2a9-e9f3dd8cc012\",\"variantId\":\"e1b8a666-9243-4037-805b-8e50d20a0f0f\",\"trackingMode\":\"SERIALIZED\",\"quantity\":1,\"unitPriceMinor\":\"3200000\",\"lineTotalMinor\":\"3200000\"}]}}",
+          "stateAtResponse": "{\"name\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"email\":\"obs3-guest4@secondboot.test\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"addressLine\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\",\"deliveryOption\":\"standard\",\"paymentMethod\":\"cod\",\"acceptedTerms\":false,\"cartId\":\"b318fcde-8c24-4add-8e01-bcb7305a6450\",\"quoteId\":\"6e0dd862-3b36-4535-863a-a0dc85adbb1a\"}"
+        },
+        {
+          "t": 28.64,
+          "dir": "request",
+          "body": "{\"cartId\":\"b318fcde-8c24-4add-8e01-bcb7305a6450\",\"address\":{\"recipient\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"shippingOptionId\":\"standard\"}",
+          "responded": true,
+          "status": 201,
+          "responseBody": "{\"data\":{\"id\":\"545c2df0-2ce6-428c-8fa9-ea1d3f9cdf7f\",\"cartId\":\"b318fcde-8c24-4add-8e01-bcb7305a6450\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMinor\":\"0\",\"taxMinor\":\"0\",\"totalMinor\":\"3200000\",\"currency\":\"BDT\",\"couponCode\":null,\"shippingOptionId\":\"standard\",\"expiresAt\":\"2026-11-29T10:35:03.864Z\",\"version\":1,\"lines\":[{\"listingId\":\"42d69c84-0f82-4aba-b2a9-e9f3dd8cc012\",\"variantId\":\"e1b8a666-9243-4037-805b-8e50d20a0f0f\",\"trackingMode\":\"SERIALIZED\",\"quantity\":1,\"unitPriceMinor\":\"3200000\",\"lineTotalMinor\":\"3200000\"}]}}",
+          "stateAtResponse": "{\"name\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"email\":\"obs3-guest4@secondboot.test\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"addressLine\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\",\"deliveryOption\":\"standard\",\"paymentMethod\":\"cod\",\"acceptedTerms\":false,\"cartId\":\"b318fcde-8c24-4add-8e01-bcb7305a6450\",\"quoteId\":\"545c2df0-2ce6-428c-8fa9-ea1d3f9cdf7f\"}"
+        },
+        {
+          "t": 29.35,
+          "dir": "request",
+          "body": "{\"cartId\":\"b318fcde-8c24-4add-8e01-bcb7305a6450\",\"address\":{\"recipient\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"shippingOptionId\":\"standard\"}",
+          "responded": true,
+          "status": 201,
+          "responseBody": "{\"data\":{\"id\":\"58922120-4c7e-4dc4-82ed-f3f365747bdf\",\"cartId\":\"b318fcde-8c24-4add-8e01-bcb7305a6450\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMinor\":\"0\",\"taxMinor\":\"0\",\"totalMinor\":\"3200000\",\"currency\":\"BDT\",\"couponCode\":null,\"shippingOptionId\":\"standard\",\"expiresAt\":\"2026-11-29T10:35:04.505Z\",\"version\":1,\"lines\":[{\"listingId\":\"42d69c84-0f82-4aba-b2a9-e9f3dd8cc012\",\"variantId\":\"e1b8a666-9243-4037-805b-8e50d20a0f0f\",\"trackingMode\":\"SERIALIZED\",\"quantity\":1,\"unitPriceMinor\":\"3200000\",\"lineTotalMinor\":\"3200000\"}]}}",
+          "stateAtResponse": "{\"name\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"email\":\"obs3-guest4@secondboot.test\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"addressLine\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\",\"deliveryOption\":\"standard\",\"paymentMethod\":\"cod\",\"acceptedTerms\":true,\"cartId\":\"b318fcde-8c24-4add-8e01-bcb7305a6450\",\"quoteId\":\"58922120-4c7e-4dc4-82ed-f3f365747bdf\"}"
+        }
+      ],
+      "cartItemRequests": [
+        {
+          "t": 8.89,
+          "dir": "request",
+          "body": "{\"listingId\":\"42d69c84-0f82-4aba-b2a9-e9f3dd8cc012\",\"quantity\":1}"
+        },
+        {
+          "t": 9.19,
+          "dir": "response",
+          "status": 201,
+          "body": "{\"data\":{\"id\":\"b318fcde-8c24-4add-8e01-bcb7305a6450\",\"status\":\"ACTIVE\",\"itemCount\":1,\"subtotalMinor\":\"3200000\",\"items\":[{\"id\":\"05ecd6ed-3100-4a3b-9e8a-8fbc11edc4ff\",\"listingId\":\"42d69c84-0f82-4aba-b2a9-e9f3dd8cc012\",\"quantity\":1,\"unitPriceMinor\":\"3200000\",\"lineTotalMinor\":\"3200000\",\"listing\":{\"id\":\"42d69c84-0f82-4aba-b2a9-e9f3dd8cc012\",\"slug\":\"obs-3-test-samsung-galaxy-a54-f160e9\",\"title\":\"OBS-3 T"
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 ()",
+        "Failed to load resource: the server responded with a status of 401 ()",
+        "Failed to load resource: the server responded with a status of 422 ()"
+      ],
+      "pageErrors": [],
+      "failedRequests": [
+        "https://secondboot.byteflyo.shop/api/v1/auth/me :: net::ERR_ABORTED",
+        "https://secondboot.byteflyo.shop/api/v1/catalog/categories?limit=12 :: net::ERR_ABORTED",
+        "https://secondboot.byteflyo.shop/api/v1/cart :: net::ERR_ABORTED",
+        "https://secondboot.byteflyo.shop/?_rsc=z0wyxdPQsgvRMaIZ :: net::ERR_ABORTED",
+        "https://secondboot.byteflyo.shop/categories?_rsc=z0wyxdPQsgvRMaIZ :: net::ERR_ABORTED",
+        "https://secondboot.byteflyo.shop/compare?_rsc=z0wyxdPQsgvRMaIZ :: net::ERR_ABORTED",
+        "https://secondboot.byteflyo.shop/login?_rsc=z0wyxdPQsgvRMaIZ :: net::ERR_ABORTED"
+      ],
+      "outcome": "PLACED SB-20261129-000007 then CANCELLED",
+      "orderNumber": "SB-20261129-000007",
+      "orderId": "ce3fd801-5060-4e9b-8e63-94784c61cab8",
+      "cartId": "b318fcde-8c24-4add-8e01-bcb7305a6450",
+      "deliveryQuoteTotalsShown": true,
+      "deliveryQuoteWarningShown": false,
+      "placeOrderResponse": {
+        "status": 201,
+        "body": "{\"data\":{\"order\":{\"id\":\"ce3fd801-5060-4e9b-8e63-94784c61cab8\",\"number\":\"SB-20261129-000007\",\"status\":\"PLACED\",\"paymentStatus\":\"UNPAID\",\"paymentMethod\":\"COD\",\"currency\":\"BDT\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMinor\":\"0\",\"taxMinor\":\"0\",\"totalMinor\":\"3200000\",\"addressSnapshot\":{\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"phone\":\"+8801712345679\",\"district\":\"Dhaka\",\"division\":\"Dhaka\",\"recipient\":\"OBS3 Guest Buyer\",\"postalCode\":\"\"},\"contactSnapshot\":{\"name\":\"OBS3 Guest Buyer\",\"email\":\"obs3-guest4@secondboot.test\",\"phone\":\"+8801712345679\"},\"termsVersion\":\"2026-11-28\",\"created"
+      },
+      "cancelStatus": "CANCELLED",
+      "orderStatusAfterCancel": "CANCELLED",
+      "unitStatusAfterAttempt": "AVAILABLE"
+    },
+    {
+      "attempt": 5,
+      "style": "A5 fast-fill + fast-through delivery",
+      "email": "obs3-guest5@secondboot.test",
+      "timeline": [
+        {
+          "t": 9.25,
+          "ev": "product-page-loaded",
+          "detail": "https://secondboot.byteflyo.shop/products/obs-3-test-samsung-galaxy-a54-f160e9"
+        },
+        {
+          "t": 9.28,
+          "ev": "cart-items-post",
+          "detail": "{\"listingId\":\"42d69c84-0f82-4aba-b2a9-e9f3dd8cc012\",\"quantity\":1}"
+        },
+        {
+          "t": 9.6,
+          "ev": "cart-items-response",
+          "detail": "201 {\"data\":{\"id\":\"3a4ad9bf-cb38-4007-a547-704b12ce1808\",\"status\":\"ACTIVE\",\"itemCount\":1,\"subtotalMinor\":\"3200000\",\"items\":[{\"id\":\"b610f83d-6670-49b4-83ff-fd89cec94"
+        },
+        {
+          "t": 10.91,
+          "ev": "add-to-cart",
+          "detail": "cartId=3a4ad9bf-cb38-4007-a547-704b12ce1808 items=1"
+        },
+        {
+          "t": 16.77,
+          "ev": "address-page-ready",
+          "detail": "https://secondboot.byteflyo.shop/checkout/address"
+        },
+        {
+          "t": 16.98,
+          "ev": "filled-name",
+          "detail": "OBS3 Guest Buyer"
+        },
+        {
+          "t": 17.15,
+          "ev": "filled-phone",
+          "detail": "+8801712345679"
+        },
+        {
+          "t": 17.31,
+          "ev": "filled-email",
+          "detail": "obs3-guest5@secondboot.test"
+        },
+        {
+          "t": 17.48,
+          "ev": "filled-district",
+          "detail": "Dhaka"
+        },
+        {
+          "t": 17.63,
+          "ev": "filled-address",
+          "detail": "House 1, Road 1, Dhanmondi"
+        },
+        {
+          "t": 20.3,
+          "ev": "nav-to-delivery",
+          "detail": "took 0.7s url=https://secondboot.byteflyo.shop/checkout/delivery"
+        },
+        {
+          "t": 20.32,
+          "ev": "quote-request",
+          "detail": "{\"cartId\":\"—\",\"address\":{\"recipient\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"shippingOptionId\":\"standard\"}"
+        },
+        {
+          "t": 20.33,
+          "ev": "delivery-button-visible-fast",
+          "detail": "clicking immediately"
+        },
+        {
+          "t": 20.33,
+          "ev": "delivery-panel-state",
+          "detail": "quoteTotalsShown=false quoteWarningShown=false quotesSeen=1"
+        },
+        {
+          "t": 20.64,
+          "ev": "quote-request",
+          "detail": "{\"cartId\":\"3a4ad9bf-cb38-4007-a547-704b12ce1808\",\"address\":{\"recipient\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"s"
+        },
+        {
+          "t": 20.65,
+          "ev": "quote-response",
+          "detail": "422 {\"error\":{\"code\":\"VALIDATION\",\"message\":\"Validation failed\",\"fieldErrors\":{\"cartId\":[\"Invalid UUID\"]},\"requestId\":\"32267930-a08f-4a3d-89bb-5f3ccb35ad88\"}}"
+        },
+        {
+          "t": 21.01,
+          "ev": "quote-response",
+          "detail": "201 {\"data\":{\"id\":\"c9a4e7fd-64b4-4b5e-a15f-674949eccd16\",\"cartId\":\"3a4ad9bf-cb38-4007-a547-704b12ce1808\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMino"
+        },
+        {
+          "t": 21.13,
+          "ev": "nav-to-payment",
+          "detail": "took 0.7s url=https://secondboot.byteflyo.shop/checkout/payment"
+        },
+        {
+          "t": 21.16,
+          "ev": "quote-request",
+          "detail": "{\"cartId\":\"3a4ad9bf-cb38-4007-a547-704b12ce1808\",\"address\":{\"recipient\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"s"
+        },
+        {
+          "t": 21.2,
+          "ev": "payment-cod-selected",
+          "detail": "https://secondboot.byteflyo.shop/checkout/payment"
+        },
+        {
+          "t": 21.58,
+          "ev": "quote-response",
+          "detail": "201 {\"data\":{\"id\":\"c29ab3fe-7380-4c1e-ac8c-0dd2207751f0\",\"cartId\":\"3a4ad9bf-cb38-4007-a547-704b12ce1808\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMino"
+        },
+        {
+          "t": 22.13,
+          "ev": "nav-to-review",
+          "detail": "https://secondboot.byteflyo.shop/checkout/review"
+        },
+        {
+          "t": 22.14,
+          "ev": "quote-request",
+          "detail": "{\"cartId\":\"3a4ad9bf-cb38-4007-a547-704b12ce1808\",\"address\":{\"recipient\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"s"
+        },
+        {
+          "t": 22.21,
+          "ev": "place-order-button",
+          "detail": "disabled=false"
+        },
+        {
+          "t": 22.54,
+          "ev": "quote-response",
+          "detail": "201 {\"data\":{\"id\":\"818c8978-0ffb-456f-b9f8-b6e50f1e5ffc\",\"cartId\":\"3a4ad9bf-cb38-4007-a547-704b12ce1808\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMino"
+        },
+        {
+          "t": 22.64,
+          "ev": "place-order-response",
+          "detail": "201 {\"data\":{\"order\":{\"id\":\"9e1a3eb4-4447-41ea-bebd-2cce5ae289cf\",\"number\":\"SB-20261129-000008\",\"status\":\"PLACED\",\"paymentStatus\":\"UNPAID\",\"paymentMethod\":\"COD\",\"currency\":\"BDT\",\"subtotalMinor\":\"3200000\","
+        },
+        {
+          "t": 22.95,
+          "ev": "order-placed",
+          "detail": "url=https://secondboot.byteflyo.shop/checkout/success?order=SB-20261129-000008 number=SB-20261129-000008"
+        },
+        {
+          "t": 23.52,
+          "ev": "order-in-admin",
+          "detail": "id=9e1a3eb4-4447-41ea-bebd-2cce5ae289cf status=PLACED"
+        },
+        {
+          "t": 23.83,
+          "ev": "order-cancelled",
+          "detail": "status=200 -> CANCELLED"
+        },
+        {
+          "t": 24.4,
+          "ev": "unit-status-after-attempt",
+          "detail": "AVAILABLE"
+        }
+      ],
+      "quotes": [
+        {
+          "t": 20.32,
+          "dir": "request",
+          "body": "{\"cartId\":\"—\",\"address\":{\"recipient\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"shippingOptionId\":\"standard\"}",
+          "responded": true,
+          "status": 422,
+          "responseBody": "{\"error\":{\"code\":\"VALIDATION\",\"message\":\"Validation failed\",\"fieldErrors\":{\"cartId\":[\"Invalid UUID\"]},\"requestId\":\"32267930-a08f-4a3d-89bb-5f3ccb35ad88\"}}",
+          "stateAtResponse": "{\"name\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"email\":\"obs3-guest5@secondboot.test\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"addressLine\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\",\"deliveryOption\":\"standard\",\"paymentMethod\":\"cod\",\"acceptedTerms\":false,\"cartId\":\"\",\"quoteId\":\"\"}"
+        },
+        {
+          "t": 20.64,
+          "dir": "request",
+          "body": "{\"cartId\":\"3a4ad9bf-cb38-4007-a547-704b12ce1808\",\"address\":{\"recipient\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"shippingOptionId\":\"standard\"}",
+          "responded": true,
+          "status": 201,
+          "responseBody": "{\"data\":{\"id\":\"c9a4e7fd-64b4-4b5e-a15f-674949eccd16\",\"cartId\":\"3a4ad9bf-cb38-4007-a547-704b12ce1808\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMinor\":\"0\",\"taxMinor\":\"0\",\"totalMinor\":\"3200000\",\"currency\":\"BDT\",\"couponCode\":null,\"shippingOptionId\":\"standard\",\"expiresAt\":\"2026-11-29T10:35:27.381Z\",\"version\":1,\"lines\":[{\"listingId\":\"42d69c84-0f82-4aba-b2a9-e9f3dd8cc012\",\"variantId\":\"e1b8a666-9243-4037-805b-8e50d20a0f0f\",\"trackingMode\":\"SERIALIZED\",\"quantity\":1,\"unitPriceMinor\":\"3200000\",\"lineTotalMinor\":\"3200000\"}]}}",
+          "stateAtResponse": "{\"name\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"email\":\"obs3-guest5@secondboot.test\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"addressLine\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\",\"deliveryOption\":\"standard\",\"paymentMethod\":\"cod\",\"acceptedTerms\":false,\"cartId\":\"3a4ad9bf-cb38-4007-a547-704b12ce1808\",\"quoteId\":\"c9a4e7fd-64b4-4b5e-a15f-674949eccd16\"}"
+        },
+        {
+          "t": 21.16,
+          "dir": "request",
+          "body": "{\"cartId\":\"3a4ad9bf-cb38-4007-a547-704b12ce1808\",\"address\":{\"recipient\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"shippingOptionId\":\"standard\"}",
+          "responded": true,
+          "status": 201,
+          "responseBody": "{\"data\":{\"id\":\"c29ab3fe-7380-4c1e-ac8c-0dd2207751f0\",\"cartId\":\"3a4ad9bf-cb38-4007-a547-704b12ce1808\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMinor\":\"0\",\"taxMinor\":\"0\",\"totalMinor\":\"3200000\",\"currency\":\"BDT\",\"couponCode\":null,\"shippingOptionId\":\"standard\",\"expiresAt\":\"2026-11-29T10:35:27.864Z\",\"version\":1,\"lines\":[{\"listingId\":\"42d69c84-0f82-4aba-b2a9-e9f3dd8cc012\",\"variantId\":\"e1b8a666-9243-4037-805b-8e50d20a0f0f\",\"trackingMode\":\"SERIALIZED\",\"quantity\":1,\"unitPriceMinor\":\"3200000\",\"lineTotalMinor\":\"3200000\"}]}}",
+          "stateAtResponse": "{\"name\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"email\":\"obs3-guest5@secondboot.test\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"addressLine\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\",\"deliveryOption\":\"standard\",\"paymentMethod\":\"cod\",\"acceptedTerms\":false,\"cartId\":\"3a4ad9bf-cb38-4007-a547-704b12ce1808\",\"quoteId\":\"c29ab3fe-7380-4c1e-ac8c-0dd2207751f0\"}"
+        },
+        {
+          "t": 22.14,
+          "dir": "request",
+          "body": "{\"cartId\":\"3a4ad9bf-cb38-4007-a547-704b12ce1808\",\"address\":{\"recipient\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\"},\"shippingOptionId\":\"standard\"}",
+          "responded": true,
+          "status": 201,
+          "responseBody": "{\"data\":{\"id\":\"818c8978-0ffb-456f-b9f8-b6e50f1e5ffc\",\"cartId\":\"3a4ad9bf-cb38-4007-a547-704b12ce1808\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMinor\":\"0\",\"taxMinor\":\"0\",\"totalMinor\":\"3200000\",\"currency\":\"BDT\",\"couponCode\":null,\"shippingOptionId\":\"standard\",\"expiresAt\":\"2026-11-29T10:35:28.847Z\",\"version\":1,\"lines\":[{\"listingId\":\"42d69c84-0f82-4aba-b2a9-e9f3dd8cc012\",\"variantId\":\"e1b8a666-9243-4037-805b-8e50d20a0f0f\",\"trackingMode\":\"SERIALIZED\",\"quantity\":1,\"unitPriceMinor\":\"3200000\",\"lineTotalMinor\":\"3200000\"}]}}",
+          "stateAtResponse": "{\"name\":\"OBS3 Guest Buyer\",\"phone\":\"+8801712345679\",\"email\":\"obs3-guest5@secondboot.test\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"area\":\"\",\"addressLine\":\"House 1, Road 1, Dhanmondi\",\"postalCode\":\"\",\"deliveryOption\":\"standard\",\"paymentMethod\":\"cod\",\"acceptedTerms\":true,\"cartId\":\"3a4ad9bf-cb38-4007-a547-704b12ce1808\",\"quoteId\":\"818c8978-0ffb-456f-b9f8-b6e50f1e5ffc\"}"
+        }
+      ],
+      "cartItemRequests": [
+        {
+          "t": 9.28,
+          "dir": "request",
+          "body": "{\"listingId\":\"42d69c84-0f82-4aba-b2a9-e9f3dd8cc012\",\"quantity\":1}"
+        },
+        {
+          "t": 9.6,
+          "dir": "response",
+          "status": 201,
+          "body": "{\"data\":{\"id\":\"3a4ad9bf-cb38-4007-a547-704b12ce1808\",\"status\":\"ACTIVE\",\"itemCount\":1,\"subtotalMinor\":\"3200000\",\"items\":[{\"id\":\"b610f83d-6670-49b4-83ff-fd89cec9428d\",\"listingId\":\"42d69c84-0f82-4aba-b2a9-e9f3dd8cc012\",\"quantity\":1,\"unitPriceMinor\":\"3200000\",\"lineTotalMinor\":\"3200000\",\"listing\":{\"id\":\"42d69c84-0f82-4aba-b2a9-e9f3dd8cc012\",\"slug\":\"obs-3-test-samsung-galaxy-a54-f160e9\",\"title\":\"OBS-3 T"
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 ()",
+        "Failed to load resource: the server responded with a status of 401 ()",
+        "Failed to load resource: the server responded with a status of 422 ()"
+      ],
+      "pageErrors": [],
+      "failedRequests": [
+        "https://secondboot.byteflyo.shop/api/v1/auth/me :: net::ERR_ABORTED",
+        "https://secondboot.byteflyo.shop/api/v1/catalog/categories?limit=12 :: net::ERR_ABORTED",
+        "https://secondboot.byteflyo.shop/api/v1/cart :: net::ERR_ABORTED",
+        "https://secondboot.byteflyo.shop/?_rsc=z0wyxdPQsgvRMaIZ :: net::ERR_ABORTED",
+        "https://secondboot.byteflyo.shop/categories?_rsc=z0wyxdPQsgvRMaIZ :: net::ERR_ABORTED",
+        "https://secondboot.byteflyo.shop/compare?_rsc=z0wyxdPQsgvRMaIZ :: net::ERR_ABORTED",
+        "https://secondboot.byteflyo.shop/login?_rsc=z0wyxdPQsgvRMaIZ :: net::ERR_ABORTED"
+      ],
+      "outcome": "PLACED SB-20261129-000008 then CANCELLED",
+      "orderNumber": "SB-20261129-000008",
+      "orderId": "9e1a3eb4-4447-41ea-bebd-2cce5ae289cf",
+      "cartId": "3a4ad9bf-cb38-4007-a547-704b12ce1808",
+      "deliveryQuoteTotalsShown": false,
+      "deliveryQuoteWarningShown": false,
+      "placeOrderResponse": {
+        "status": 201,
+        "body": "{\"data\":{\"order\":{\"id\":\"9e1a3eb4-4447-41ea-bebd-2cce5ae289cf\",\"number\":\"SB-20261129-000008\",\"status\":\"PLACED\",\"paymentStatus\":\"UNPAID\",\"paymentMethod\":\"COD\",\"currency\":\"BDT\",\"subtotalMinor\":\"3200000\",\"discountMinor\":\"0\",\"shippingMinor\":\"0\",\"taxMinor\":\"0\",\"totalMinor\":\"3200000\",\"addressSnapshot\":{\"area\":\"\",\"lines\":\"House 1, Road 1, Dhanmondi\",\"phone\":\"+8801712345679\",\"district\":\"Dhaka\",\"division\":\"Dhaka\",\"recipient\":\"OBS3 Guest Buyer\",\"postalCode\":\"\"},\"contactSnapshot\":{\"name\":\"OBS3 Guest Buyer\",\"email\":\"obs3-guest5@secondboot.test\",\"phone\":\"+8801712345679\"},\"termsVersion\":\"2026-11-28\",\"created"
+      },
+      "cancelStatus": "CANCELLED",
+      "orderStatusAfterCancel": "CANCELLED",
+      "unitStatusAfterAttempt": "AVAILABLE"
+    }
+  ],
+  "apiProbes": {
+    "at": "2026-11-29T15:57+06:00 (probe run, curl via egress proxy, fresh guest cookie jar)",
+    "guestCartId": "aee5e00a-3e10-4702-9673-517782203e82",
+    "guestCartState": "ACTIVE, itemCount 0, subtotalMinor 0 (fresh guest cart from GET /api/v1/cart)",
+    "probes": [
+      {
+        "id": "a",
+        "desc": "valid address, EMPTY cart",
+        "request": {
+          "cartId": "aee5e00a-3e10-4702-9673-517782203e82",
+          "address": {
+            "recipient": "OBS3 Guest Buyer",
+            "phone": "+8801712345679",
+            "division": "Dhaka",
+            "district": "Dhaka",
+            "lines": "House 1, Road 1, Dhanmondi"
+          },
+          "shippingOptionId": "standard"
+        },
+        "status": 422,
+        "body": {
+          "error": {
+            "code": "UNPROCESSABLE",
+            "message": "Cart is empty",
+            "requestId": "e9781e5e-4a5e-4bb1-be3e-1bcf0c68f809"
+          }
+        }
+      },
+      {
+        "id": "b",
+        "desc": "missing/empty division",
+        "request": {
+          "cartId": "aee5e00a-3e10-4702-9673-517782203e82",
+          "address": {
+            "recipient": "OBS3 Guest Buyer",
+            "phone": "+8801712345679",
+            "division": "",
+            "district": "Dhaka",
+            "lines": "House 1, Road 1, Dhanmondi"
+          },
+          "shippingOptionId": "standard"
+        },
+        "status": 422,
+        "body": {
+          "error": {
+            "code": "VALIDATION",
+            "message": "Validation failed",
+            "fieldErrors": {
+              "address.division": [
+                "Too small: expected string to have >=1 characters"
+              ]
+            },
+            "requestId": "bb517ed4-8ae6-40f2-a7aa-03bb34ff83c9"
+          }
+        }
+      },
+      {
+        "id": "c",
+        "desc": "non-uuid cartId",
+        "request": {
+          "cartId": "not-a-uuid",
+          "address": {
+            "recipient": "OBS3 Guest Buyer",
+            "phone": "+8801712345679",
+            "division": "Dhaka",
+            "district": "Dhaka",
+            "lines": "House 1, Road 1, Dhanmondi"
+          },
+          "shippingOptionId": "standard"
+        },
+        "status": 422,
+        "body": {
+          "error": {
+            "code": "VALIDATION",
+            "message": "Validation failed",
+            "fieldErrors": {
+              "cartId": [
+                "Invalid UUID"
+              ]
+            },
+            "requestId": "e037aa5d-6626-42b2-9e32-9b8d27aaa93f"
+          }
+        }
+      }
+    ]
+  },
+  "cleanup": {
+    "at": "2026-11-29T10:06:19.902Z",
+    "listingId": "42d69c84-0f82-4aba-b2a9-e9f3dd8cc012",
+    "unitId": "383c67c8-e689-4ae1-8cc1-ee19574ac20a",
+    "expectedOrders": [
+      "SB-20261129-000004",
+      "SB-20261129-000005",
+      "SB-20261129-000006",
+      "SB-20261129-000007",
+      "SB-20261129-000008"
+    ],
+    "archivePost": {
+      "status": 200,
+      "listingStatus": "ARCHIVED"
+    },
+    "listingAfter": {
+      "status": 200,
+      "listingStatus": "ARCHIVED",
+      "title": "OBS-3 Test — Samsung Galaxy A54"
+    },
+    "publicPageAfterArchive": {
+      "rendersListing": true,
+      "snippet": "Home / | Products / | OBS-3 Test — Samsung Galaxy A54 | No photo available |  | Deploy Test Brand · Deploy Like New |  | OBS-3 Test — Samsung Galaxy A54 | AVAILABLE |  | BDT 32,000"
+    },
+    "orders": [
+      {
+        "number": "SB-20261129-000004",
+        "found": true,
+        "id": "e6010f7e-6f8c-4f3a-907d-dac72d325dae",
+        "status": "CANCELLED"
+      },
+      {
+        "number": "SB-20261129-000005",
+        "found": true,
+        "id": "c7b7f464-b3a2-4047-8df6-8c1e19e3f647",
+        "status": "CANCELLED"
+      },
+      {
+        "number": "SB-20261129-000006",
+        "found": true,
+        "id": "a8e3acf9-a7d4-41ea-a7fa-1b6a3aedd4c9",
+        "status": "CANCELLED"
+      },
+      {
+        "number": "SB-20261129-000007",
+        "found": true,
+        "id": "ce3fd801-5060-4e9b-8e63-94784c61cab8",
+        "status": "CANCELLED"
+      },
+      {
+        "number": "SB-20261129-000008",
+        "found": true,
+        "id": "9e1a3eb4-4447-41ea-bebd-2cce5ae289cf",
+        "status": "CANCELLED"
+      }
+    ],
+    "unitAfter": {
+      "status": 200,
+      "unitStatus": "AVAILABLE",
+      "internalCode": "UNIT-OBS3-A54-001"
+    },
+    "priorListingStillArchived": "ARCHIVED",
+    "priorUnitStillDispatched": "DISPATCHED",
+    "clean": true
+  },
+  "verdict": "REPRODUCED — 422 quote with cartId '—' in 5/5 attempts (root cause below); delivery->payment navigation never stalled in any attempt",
+  "rootCause": {
+    "mechanism": "QuotePanel computes cartId via str(serverCart?.id ?? '') (checkout-flow.tsx). str() (components/templates.tsx:64-65) returns the display placeholder '—' for '', null or undefined. Before GET /cart resolves, cartId is therefore '—' (truthy), so the effect guard `if (!cartId ...) return;` does not block, and the effect fires createQuote({cartId:'—', address:{...valid...}, shippingOptionId:'standard'}) on delivery-page mount. Backend quoteSchema requires cartId uuid -> 422 VALIDATION fieldErrors.cartId ['Invalid UUID']. When GET /cart resolves, the cartId dep changes, the effect re-fires with the real uuid -> 201, quoteId saved, checkout proceeds. Self-healing in the happy path; the 422 + console error + brief 'quote could not be created yet' warning are visible on every guest checkout.",
+    "files": [
+      "frontend/src/components/templates.tsx:64-66 (str() fallback '—')",
+      "frontend/src/components/checkout-flow.tsx:126 (const cartId = str(serverCart?.id ?? ''))",
+      "frontend/src/components/checkout-flow.tsx:129-131 (guard passes for '—'; effect deps [data.district, data.deliveryOption, data.addressLine, data.name, data.phone, cartId])",
+      "backend/src/modules/checkout/schemas.ts:19-20 (quoteSchema cartId uuid)"
+    ],
+    "fixHint": "Do NOT fix here per task. Suggested fix (for parent to assign): use the raw id (serverCart?.id ?? '') without str(), or guard on cartQ.isSuccess / a real uuid, so no quote fires until the cart is known. Optionally also add data.division to the effect deps (latent: division can only change on /checkout/address today, where no QuotePanel is mounted, so no stale-division quote was observed).",
+    "stallAssessment": "The OBS-3 stall itself (Continue-to-payment not advancing) did NOT reproduce in 5/5 attempts with proper waits (delivery->payment 0.6-0.7s each time, incl. A5 clicking 0.01s after the '—' quote fired). The B2 stall is most plausibly the B2 script artefact: 1.5s fixed sleeps + a loose /continue|next|payment/i button regex re-clicking 'Continue to delivery' while still on the address page on a slow proxy load (B3 header confirms the B2 guest run 'hit a delivery-step race' and a /tmp probe then placed SB-20261129-000003). The 422, however, is a real deterministic frontend bug, reproduced 5/5, and is the exact 422 OBS-3 reported (body was not captured then; captured now, 5x)."
+  }
+}

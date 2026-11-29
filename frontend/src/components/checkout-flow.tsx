@@ -121,14 +121,26 @@ export function QuotePanel({ data, save }: { data: CheckoutData; save: (p: Parti
   const [createQuote, quoteState] = useCreateQuoteMutation();
   const [quote, setQuote] = useState<Record<string, unknown> | null>(null);
   const [stale, setStale] = useState(false);
+  // Set when a quote request was attempted and failed, so the warning state
+  // can offer a retry instead of telling the user to complete the address
+  // step again. `attempt` is a retry nonce: bumping it re-runs the fetch.
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const cartQ = useGetOneQuery({ path: "/cart" });
   const serverCart = asObject((cartQ.data as { data?: unknown } | undefined)?.data);
-  const cartId = str(serverCart?.id ?? "");
+  // Do NOT use str() here: str("") returns the display placeholder "—",
+  // which is truthy, so the effect guard below would NOT block and the panel
+  // fired createQuote({ cartId: "—" }) before GET /cart resolved → backend
+  // 422 "Invalid UUID" (OBS-3 repro, 5/5). The raw id stays "" until the
+  // cart is known, so the guard blocks the premature request; once /cart
+  // resolves the effect refires with the real uuid.
+  const cartId = typeof serverCart?.id === "string" ? serverCart.id : "";
   useEffect(() => {
     let cancelled = false;
     // Backend quote contract: { cartId (uuid), address: { recipient, phone, division, district, area?, lines, postalCode? }, shippingOptionId?, couponCode? }
     if (!cartId || !data.district.trim() || !data.addressLine.trim() || !data.name.trim() || !data.phone.trim()) {
       setQuote(null);
+      setFailed(false);
       return;
     }
     (async () => {
@@ -150,24 +162,36 @@ export function QuotePanel({ data, save }: { data: CheckoutData; save: (p: Parti
           const q = asObject((res as { data?: unknown }).data) ?? {};
           setQuote(q);
           setStale(false);
+          setFailed(false);
           if (str(q.id ?? "")) save({ cartId, quoteId: str(q.id ?? "") });
         }
       } catch {
-        if (!cancelled) setQuote(null);
+        if (!cancelled) {
+          setQuote(null);
+          setFailed(true);
+        }
       }
     })();
     return () => {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data.district, data.deliveryOption, data.addressLine, data.name, data.phone, cartId]);
+  }, [data.district, data.division, data.deliveryOption, data.addressLine, data.name, data.phone, cartId, attempt]);
   if (quoteState.isLoading) return <LoadingSkeleton rows={3} />;
   if (!quote)
     return (
-      <Alert tone="warning">
-        A server quote could not be created yet — complete the address step
-        first. Totals are always calculated by the server.
-      </Alert>
+      <div>
+        <Alert tone="warning">
+          {failed
+            ? "A server quote could not be created — the request failed. Check the address details and try again."
+            : "A server quote could not be created yet — complete the address step first. Totals are always calculated by the server."}
+        </Alert>
+        {failed ? (
+          <Button variant="secondary" onClick={() => setAttempt((a) => a + 1)}>
+            Retry quote
+          </Button>
+        ) : null}
+      </div>
     );
   const total = Number(quote.totalMinor ?? quote.total ?? 0);
   return (

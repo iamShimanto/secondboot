@@ -28,10 +28,15 @@ export default function CatalogPage({
   title,
   endpoint,
   condition,
+  searchKey = "search",
 }: {
   title: string;
   endpoint: string;
   condition?: string;
+  /** URL param the toolbar search box reads and writes. Defaults to
+   * "search"; the search page passes "q" because the search backend is
+   * driven by `q` and ignores `search`. */
+  searchKey?: string;
 }) {
   const searchParams = useSearchParams();
   const conditionParam = searchParams.get("condition") ?? condition ?? "";
@@ -39,6 +44,25 @@ export default function CatalogPage({
   const minPrice = searchParams.get("minPrice") ?? "";
   const maxPrice = searchParams.get("maxPrice") ?? "";
   const { query, items, totalPages, page, search, sort, setParams } = useListState(endpoint, 24);
+  // With a custom searchKey the toolbar value comes from that URL param
+  // (which useListState already forwards to the API as a filter), not from
+  // the `search` param the other catalogue pages use.
+  const toolbarSearch = searchKey === "search" ? search : (searchParams.get(searchKey) ?? "");
+  const handleSearch = (v: string) =>
+    searchKey === "search"
+      ? setParams({ search: v, page: "1" })
+      : setParams({ [searchKey]: v || undefined, page: "1" });
+  const handleReset = () =>
+    setParams({
+      search: undefined,
+      sort: undefined,
+      condition: undefined,
+      minPrice: undefined,
+      maxPrice: undefined,
+      category: undefined,
+      ...(searchKey === "search" ? {} : { [searchKey]: undefined }),
+      page: "1",
+    });
   const [drawer, setDrawer] = useState(false);
   const products = items as unknown as Product[];
   const filters = (
@@ -96,12 +120,12 @@ export default function CatalogPage({
       <Breadcrumb items={[{ label: "Home", href: "/" }, { label: title }]} />
       <h1>{title}</h1>
       <ListToolbar
-        search={search}
+        search={toolbarSearch}
         sort={sort}
         sortOptions={SORTS}
-        onSearch={(v) => setParams({ search: v, page: "1" })}
+        onSearch={handleSearch}
         onSort={(v) => setParams({ sort: v, page: "1" })}
-        onReset={() => setParams({ search: undefined, sort: undefined, condition: undefined, minPrice: undefined, maxPrice: undefined, category: undefined, page: "1" })}
+        onReset={handleReset}
       />
       <Button variant="secondary" onClick={() => setDrawer(true)} aria-label="Open filters">
         Filters

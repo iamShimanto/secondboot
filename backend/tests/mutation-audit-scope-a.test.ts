@@ -256,7 +256,9 @@ describe("catalog PATCH (audit fixes)", () => {
     expect(same.status, JSON.stringify(same.body)).toBe(200);
     expect((same.body as { data: { title: string } }).data.title).toBe(`Audit A listing same-status ${RUN} edited`);
     // Real transitions still work: DRAFT -> READY -> DRAFT are both allowed
-    // by the transition map, and the schema rejects other statuses with 422.
+    // by the transition map. PUBLISHED is a schema-legal status now (live
+    // BUG-2 fix), so DRAFT -> PUBLISHED is a 409 illegal transition, not a
+    // 422; ARCHIVED is still schema-rejected (dedicated archive endpoint).
     const after = await staff.get(`/admin/listings/${listing.id}`);
     const v = (after.body as { data: { version: number } }).data.version;
     const toReady = await staff.patch(
@@ -277,7 +279,13 @@ describe("catalog PATCH (audit fixes)", () => {
       { status: "PUBLISHED" },
       { "If-Match": String(v2 + 1) },
     );
-    expect(bad.status).toBe(422);
+    expect(bad.status).toBe(409);
+    const badArchived = await staff.patch(
+      `/admin/listings/${listing.id}`,
+      { status: "ARCHIVED" },
+      { "If-Match": String(v2 + 1) },
+    );
+    expect(badArchived.status).toBe(422);
   });
 });
 

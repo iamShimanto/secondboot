@@ -1,0 +1,28 @@
+{
+  "at": "2026-11-29T15:57+06:00 (probe run, curl via egress proxy, fresh guest cookie jar)",
+  "guestCartId": "aee5e00a-3e10-4702-9673-517782203e82",
+  "guestCartState": "ACTIVE, itemCount 0, subtotalMinor 0 (fresh guest cart from GET /api/v1/cart)",
+  "probes": [
+    {
+      "id": "a",
+      "desc": "valid address, EMPTY cart",
+      "request": {"cartId": "aee5e00a-3e10-4702-9673-517782203e82", "address": {"recipient": "OBS3 Guest Buyer", "phone": "+8801712345679", "division": "Dhaka", "district": "Dhaka", "lines": "House 1, Road 1, Dhanmondi"}, "shippingOptionId": "standard"},
+      "status": 422,
+      "body": {"error": {"code": "UNPROCESSABLE", "message": "Cart is empty", "requestId": "e9781e5e-4a5e-4bb1-be3e-1bcf0c68f809"}}
+    },
+    {
+      "id": "b",
+      "desc": "missing/empty division",
+      "request": {"cartId": "aee5e00a-3e10-4702-9673-517782203e82", "address": {"recipient": "OBS3 Guest Buyer", "phone": "+8801712345679", "division": "", "district": "Dhaka", "lines": "House 1, Road 1, Dhanmondi"}, "shippingOptionId": "standard"},
+      "status": 422,
+      "body": {"error": {"code": "VALIDATION", "message": "Validation failed", "fieldErrors": {"address.division": ["Too small: expected string to have >=1 characters"]}, "requestId": "bb517ed4-8ae6-40f2-a7aa-03bb34ff83c9"}}
+    },
+    {
+      "id": "c",
+      "desc": "non-uuid cartId",
+      "request": {"cartId": "not-a-uuid", "address": {"recipient": "OBS3 Guest Buyer", "phone": "+8801712345679", "division": "Dhaka", "district": "Dhaka", "lines": "House 1, Road 1, Dhanmondi"}, "shippingOptionId": "standard"},
+      "status": 422,
+      "body": {"error": {"code": "VALIDATION", "message": "Validation failed", "fieldErrors": {"cartId": ["Invalid UUID"]}, "requestId": "e037aa5d-6626-42b2-9e32-9b8d27aaa93f"}}
+    }
+  ]
+}

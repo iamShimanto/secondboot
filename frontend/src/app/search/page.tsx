@@ -48,7 +48,8 @@ function SearchInner() {
   return (
     <CatalogPage
       title={`Results for “${q}”`}
-      endpoint={`/catalog/search?q=${encodeURIComponent(q)}`}
+      endpoint="/catalog/search"
+      searchKey="q"
     />
   );
 }

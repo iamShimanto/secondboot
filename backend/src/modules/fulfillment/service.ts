@@ -12,7 +12,7 @@ import {
   sha256,
   unprocessable,
 } from "../../lib/http";
-import { ORDER_TRANSITIONS, assertTransition } from "../../lib/stateMachines";
+import { ORDER_TRANSITIONS, PAYMENT_TRANSITIONS, assertTransition } from "../../lib/stateMachines";
 import type { Tx } from "../checkout/service";
 import type {
   CreateCodSettlementInput,
@@ -287,6 +287,58 @@ export async function dispatchShipment(req: Request, shipmentId: string) {
   return serializeShipment(updated);
 }
 
+/**
+ * OBS-2: flip every allocated serialized unit on the shipment from DISPATCHED
+ * to SOLD (spec §8 unit lifecycle ends … → DISPATCHED → SOLD). Guarded UPDATE
+ * like dispatchAllocations: only flips units currently DISPATCHED, so the
+ * step is idempotent and never resurrects an already-SOLD or QUARANTINED
+ * (failed-delivery) unit.
+ */
+async function markAllocatedUnitsSold(tx: Tx, shipmentId: string): Promise<void> {
+  const items = await tx.shipmentItem.findMany({
+    where: { shipmentId },
+    include: { orderItem: { include: { allocations: true } } },
+  });
+  for (const item of items) {
+    for (const alloc of item.orderItem.allocations) {
+      if (!alloc.unitId) continue;
+      const moved = await tx.$executeRaw`
+        UPDATE "InventoryUnit" SET status='SOLD', version=version+1
+        WHERE id=${alloc.unitId} AND status='DISPATCHED'`;
+      if (Number(moved) > 0) {
+        await tx.stockMovement.create({
+          data: { unitId: alloc.unitId, quantity: alloc.quantity, reason: "SALE", fromStatus: "DISPATCHED", toStatus: "SOLD", sourceType: "SHIPMENT", sourceId: shipmentId },
+        });
+      }
+    }
+  }
+}
+
+/**
+ * OBS-2: COD cash in hand is payment success (spec: "COD order confirmation
+ * is not payment success"). Mark the order's COD Payment row VERIFIED_PAID
+ * and the order's paymentStatus with it. Only the COD row, oldest first;
+ * already-VERIFIED_PAID or missing rows are a no-op. Mirrors the payments
+ * webhook idiom: UNPAID cannot jump straight to VERIFIED_PAID, so it steps
+ * through PENDING first. Payments in any other state (e.g. FAILED,
+ * CANCELLED, refunded) are left alone — settling must never break delivery.
+ */
+async function settleCodPayment(tx: Tx, orderId: string): Promise<void> {
+  const payment = await tx.payment.findFirst({
+    where: { orderId, method: "COD" },
+    orderBy: { createdAt: "asc" },
+  });
+  if (!payment || payment.status === "VERIFIED_PAID") return;
+  if (payment.status !== "UNPAID" && payment.status !== "PENDING") return;
+  // UNPAID cannot jump straight to VERIFIED_PAID in the state machine.
+  if (payment.status === "UNPAID") {
+    await tx.payment.update({ where: { id: payment.id }, data: { status: "PENDING" } });
+  }
+  assertTransition(PAYMENT_TRANSITIONS, payment.status === "UNPAID" ? "PENDING" : payment.status, "VERIFIED_PAID", "Payment");
+  await tx.payment.update({ where: { id: payment.id }, data: { status: "VERIFIED_PAID" } });
+  await tx.order.update({ where: { id: orderId }, data: { paymentStatus: "VERIFIED_PAID" } });
+}
+
 async function markDelivered(tx: Tx, shipmentId: string, actorId?: string | null): Promise<void> {
   const shipment = await tx.shipment.findUnique({
     where: { id: shipmentId },
@@ -308,6 +360,17 @@ async function markDelivered(tx: Tx, shipmentId: string, actorId?: string | null
       where: { shipmentId: shipment.id, status: "EXPECTED" },
       data: { status: "COLLECTED", collectedAt: new Date(), collectedById: actorId ?? null },
     });
+  }
+  // Delivered units are sold — for every delivered shipment (online orders
+  // too, their units also end at SOLD).
+  await markAllocatedUnitsSold(tx, shipment.id);
+  // COD: cash collected for this shipment means the payment is verified —
+  // whether it was auto-collected just above or collected earlier manually.
+  if (shipment.order.paymentMethod === "COD") {
+    const collected = await tx.cODCollection.findFirst({
+      where: { shipmentId: shipment.id, status: "COLLECTED" },
+    });
+    if (collected) await settleCodPayment(tx, shipment.orderId);
   }
 }
 
@@ -424,9 +487,16 @@ export async function collectCod(req: Request, collectionId: string) {
   const collection = await prisma.cODCollection.findUnique({ where: { id: collectionId } });
   if (!collection) throw notFound("COD collection not found");
   if (collection.status !== "EXPECTED") throw conflict(`Cannot collect a COD collection in ${collection.status}`);
-  const updated = await prisma.cODCollection.update({
-    where: { id: collection.id },
-    data: { status: "COLLECTED", collectedAt: new Date(), collectedById: req.userId ?? null },
+  // Collecting the cash means the COD payment is verified: wrap the
+  // collection update + payment marking in one transaction so they cannot
+  // diverge (OBS-2).
+  const updated = await prisma.$transaction(async (tx) => {
+    const row = await tx.cODCollection.update({
+      where: { id: collection.id },
+      data: { status: "COLLECTED", collectedAt: new Date(), collectedById: req.userId ?? null },
+    });
+    await settleCodPayment(tx, collection.orderId);
+    return row;
   });
   await auditLog({ actorId: req.userId, action: "fulfillment.cod", entityType: "CODCollection", entityId: collection.id, diff: { to: "COLLECTED" }, requestId: req.requestId });
   return updated;

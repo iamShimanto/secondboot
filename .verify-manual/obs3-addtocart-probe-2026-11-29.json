@@ -1,0 +1,64 @@
+{
+  "at": "2026-11-29T10:02:03.637Z",
+  "slug": "obs-3-test-samsung-galaxy-a54-f160e9",
+  "cartItemRequests": [
+    {
+      "t": "2026-11-29T10:02:12.515Z",
+      "method": "POST",
+      "url": "https://secondboot.byteflyo.shop/api/v1/cart/items",
+      "body": "{\"listingId\":\"42d69c84-0f82-4aba-b2a9-e9f3dd8cc012\",\"quantity\":1}"
+    },
+    {
+      "t": "2026-11-29T10:02:12.825Z",
+      "response": true,
+      "status": 201,
+      "body": "{\"data\":{\"id\":\"bf17bb28-eed0-475d-9d0f-4d4cac3b338c\",\"status\":\"ACTIVE\",\"itemCount\":1,\"subtotalMinor\":\"3200000\",\"items\":[{\"id\":\"026bf0f4-1766-4410-9b35-425eb1327874\",\"listingId\":\"42d69c84-0f82-4aba-b2a9-e9f3dd8cc012\",\"quantity\":1,\"unitPriceMinor\":\"3200000\",\"lineTotalMinor\":\"3200000\",\"listing\":{\"id\":\"42d69c84-0f82-4aba-b2a9-e9f3dd8cc012\",\"slug\":\"obs-3-test-samsung-galaxy-a54-f160e9\",\"title\":\"OBS-3 Test — Samsung Galaxy A54\",\"status\":\"PUBLISHED\",\"priceMinor\":\"3200000\",\"compareAtMinor\":null,\"currenc"
+    }
+  ],
+  "toasts": [
+    "console-error: Failed to load resource: the server responded with a status of 401 ()"
+  ],
+  "cartAfterClick": {
+    "data": {
+      "id": "bf17bb28-eed0-475d-9d0f-4d4cac3b338c",
+      "status": "ACTIVE",
+      "itemCount": 1,
+      "subtotalMinor": "3200000",
+      "items": [
+        {
+          "id": "026bf0f4-1766-4410-9b35-425eb1327874",
+          "listingId": "42d69c84-0f82-4aba-b2a9-e9f3dd8cc012",
+          "quantity": 1,
+          "unitPriceMinor": "3200000",
+          "lineTotalMinor": "3200000",
+          "listing": {
+            "id": "42d69c84-0f82-4aba-b2a9-e9f3dd8cc012",
+            "slug": "obs-3-test-samsung-galaxy-a54-f160e9",
+            "title": "OBS-3 Test — Samsung Galaxy A54",
+            "status": "PUBLISHED",
+            "priceMinor": "3200000",
+            "compareAtMinor": null,
+            "currency": "BDT",
+            "variant": {
+              "id": "e1b8a666-9243-4037-805b-8e50d20a0f0f",
+              "sku": "DEPLOY-A54-8-128",
+              "name": "Deploy Test A54 · 8GB · 128GB",
+              "trackingMode": "SERIALIZED",
+              "model": {
+                "id": "bccbe420-bc02-4700-b8e9-023651986164",
+                "name": "Deploy Test — Samsung Galaxy A54",
+                "slug": "deploy-test-samsung-galaxy-a54"
+              }
+            },
+            "condition": {
+              "code": "deploy-like-new",
+              "label": "Deploy Like New"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "bodyHasAddedToast": true,
+  "bodyHasErrorToast": false
+}

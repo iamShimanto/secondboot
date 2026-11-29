@@ -137,7 +137,14 @@ export function ListToolbar({
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search…"
-          style={{ flex: 1, minHeight: 44, padding: "10px 12px", border: "1px solid var(--border)", borderRadius: 8, background: "var(--elevated)" }}
+          // A text input's automatic minimum size is its intrinsic width
+          // (default size=20 ≈ 260px at 16px font), so as a flex item it
+          // refused to shrink: input + 95px Search button needed 363px in a
+          // 326px toolbar at 390px viewport, pushing the button 5px past the
+          // viewport edge (live BUG-3: /account/orders scrollWidth 395).
+          // minWidth: 0 lets it shrink to the space left by the button.
+          // The table itself was innocent — it scrolls inside .tableWrap.
+          style={{ flex: 1, minWidth: 0, minHeight: 44, padding: "10px 12px", border: "1px solid var(--border)", borderRadius: 8, background: "var(--elevated)" }}
         />
         <Button type="submit" variant="secondary">
           Search

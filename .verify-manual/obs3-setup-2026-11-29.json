@@ -1,0 +1,59 @@
+{
+  "at": "2026-11-29T09:59:05.686Z",
+  "prior": {
+    "oldUnit": {
+      "status": 200,
+      "unitStatus": "DISPATCHED",
+      "internalCode": "UNIT-DEPLOY-A54-001"
+    },
+    "oldListing": {
+      "status": 200,
+      "listingStatus": "ARCHIVED",
+      "title": "Live Test — Samsung Galaxy A54"
+    }
+  },
+  "created": {
+    "unitId": "383c67c8-e689-4ae1-8cc1-ee19574ac20a",
+    "unitInternalCode": "UNIT-OBS3-A54-001",
+    "unitCreateStatus": 201,
+    "unitStatusAfterCreate": "AVAILABLE",
+    "unitStatusFlip": {
+      "status": 409,
+      "body": {
+        "code": "INVALID_TRANSITION",
+        "message": "Invalid InventoryUnit transition: RECEIVED -> AVAILABLE",
+        "requestId": "f78ab6d1-9caf-45ce-971e-f4a1f3a088f2"
+      }
+    },
+    "listingId": "42d69c84-0f82-4aba-b2a9-e9f3dd8cc012",
+    "listingSlug": "obs-3-test-samsung-galaxy-a54-f160e9",
+    "listingStatusAfterCreate": "DRAFT",
+    "listingStatusAfterReady": "READY",
+    "publicPage": {
+      "url": "https://secondboot.byteflyo.shop/products/obs-3-test-samsung-galaxy-a54-f160e9",
+      "renders": true,
+      "snippet": "Home / | Products / | OBS-3 Test — Samsung Galaxy A54 | No photo available |  | Deploy Test Brand · Deploy Like New |  | OBS-3 Test — Samsung Galaxy A54 | AVAILABLE |  | BDT 32,000 |  | OBS-3 reproduction listing — created 2"
+    },
+    "unitStatusWalk": [
+      {
+        "to": "INSPECTION",
+        "postStatus": 200,
+        "unitStatus": "INSPECTION",
+        "err": null
+      },
+      {
+        "to": "QC_APPROVED",
+        "postStatus": 200,
+        "unitStatus": "QC_APPROVED",
+        "err": null
+      },
+      {
+        "to": "AVAILABLE",
+        "postStatus": 200,
+        "unitStatus": "AVAILABLE",
+        "err": null
+      }
+    ],
+    "listingStatusAfterPublish": "PUBLISHED"
+  }
+}

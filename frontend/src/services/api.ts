@@ -61,7 +61,19 @@ export const api = createApi({
   endpoints: (builder) => ({
     getList: builder.query<ApiResponse<unknown[]>, ListArgs>({
       query: ({ path, params, page, limit, search, sort, filters }) => {
+        // A path may already carry a query string (e.g. `/catalog/search?q=A54`
+        // or `/catalog/products?condition=new`). Parse it first, then let the
+        // explicitly computed params win, and send ONE merged query string:
+        // a duplicated key reaches the backend as an array and 422s (live
+        // BUG-1: `?q=A54&page=1&limit=24&q=A54`), and the same latent
+        // duplication hit `condition` on /new-arrivals etc. once the filter
+        // dropdown added the key the endpoint had baked in.
+        const qi = path.indexOf("?");
+        const base = qi === -1 ? path : path.slice(0, qi);
         const q: Record<string, string> = {};
+        if (qi !== -1) {
+          for (const [k, v] of new URLSearchParams(path.slice(qi + 1))) q[k] = v;
+        }
         if (params)
           for (const [k, v] of Object.entries(params))
             if (v !== undefined) q[k] = String(v);
@@ -72,7 +84,7 @@ export const api = createApi({
         if (filters)
           for (const [k, v] of Object.entries(filters))
             if (v) q[k] = v;
-        return { url: path, params: q };
+        return { url: base, params: q };
       },
       providesTags: (result, _err, arg) => [
         { type: "Catalog", id: arg.path },
