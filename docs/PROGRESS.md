@@ -52,3 +52,12 @@
 - [x] M7 After-sales
 - [x] M8 Owner operations
 - [x] M9 Release
+
+## 2026-11-29 15:52 +06 — FULL LIVE TEST DONE (commit e32ce3a, evidence only, no code fix)
+- Live crawl verified by coordinator from results-live-2026-11-29.jsonl (407 lines, latest per route): desktop **183 pass + 101 pass-empty + 0 fail + 92 unresolvable** (live DB minimal-seed: no products/blogs/bundles/promotions/collections, no suppliers/POs/shipments/inspections/tickets/refunds/returns/repairs — untestable, not failures); mobile 28 rich pages **19 pass + 7 pass-empty + 0 fail + 2 unresolvable**. 0 console errors, 0 failed /api requests, 0 HTTP ≥ 400, 0 429s.
+- Live click flows 6/8 pass: register/login/wishlist, owner MFA + listing publish (3e547806…, ৳32,000), guest COD checkout SB-20261129-000003 PLACED, customer cancel SB-20261129-000002, fulfilment Confirm→shipment→PICKED→PACKED→DISPATCHED→DELIVERED→COD COLLECTED ৳32,000→settlement RECONCILED→collection REMITTED, account flows (address, password ×2, tickets). Cleanup done (listing archived, orders DELIVERED/CANCELLED); leftovers: test customer + 2 OPEN tickets + crawl-customer (no delete path), unit UNIT-DEPLOY-A54-001 now DISPATCHED (see OBS-2).
+- **BUG-1 (HIGH) — public search broken on live:** search page sends q twice → backend 422 VALIDATION (expected string, received array). Verified by parent via curl: double-q → 422, single-q → 200.
+- **BUG-2 (MEDIUM) — published listing cannot be edited:** edit form Status select offers only DRAFT/READY, renders PUBLISHED as DRAFT → every save 422s. Price stays ৳32,000, listing stays PUBLISHED.
+- **BUG-3 (LOW) — mobile overflow:** /account/orders +5px at 390px (395 vs 390), reproduced twice. Desktop 0.
+- OBS-2: after delivery+collection+reconciliation, order paymentStatus stays UNPAID and unit stays DISPATCHED (no SOLD transition). OBS-3: one guest checkout stalled on /checkout/delivery (422 /checkout/quote once, body not captured) — flaky, unproven. OBS-1: COD auto-collects on delivery, manual Collect button unreachable for normal COD orders (money outcome still proven).
+- Fix pass spawned 15:52 for BUG-1/2/3 + OBS-2/OBS-3 investigation, deploy via GitHub push → VPS pull + live re-verify.
