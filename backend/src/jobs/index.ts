@@ -164,14 +164,24 @@ export async function publishScheduled(db: Db = prisma): Promise<{
 }
 
 interface ProviderTotalRow {
-  total: bigint;
+  // pg returns SUM(bigint) as numeric, which Prisma's raw-query mapping
+  // hands back as a Decimal — NOT a bigint. Convert at the use site.
+  total: unknown;
 }
 
 interface AttemptMismatchRow {
   merchantRef: string;
   attemptStatus: string;
   paymentStatus: string;
-  amountMinor: bigint;
+  // Same numeric-mapping caveat as ProviderTotalRow.total.
+  amountMinor: unknown;
+}
+
+/** Coerce a raw-query numeric (bigint, Decimal, number, string) to bigint. */
+function toBigInt(value: unknown): bigint {
+  if (typeof value === "bigint") return value;
+  if (typeof value === "number") return BigInt(value);
+  return BigInt(String(value));
 }
 
 /**
@@ -203,7 +213,7 @@ export async function runReconciliation(db: Db = prisma): Promise<{ created: num
         WHERE a.provider = ${provider}
           AND p.status = 'VERIFIED_PAID'
           AND p."createdAt" >= ${periodStart} AND p."createdAt" < ${periodEnd}`;
-      const systemTotal = totals[0]?.total ?? BigInt(0);
+      const systemTotal = toBigInt(totals[0]?.total ?? 0);
       const mismatches = await db.$queryRaw<AttemptMismatchRow[]>`
         SELECT a."merchantRef" AS "merchantRef", a.status AS "attemptStatus",
                p.status AS "paymentStatus", p."amountMinor" AS "amountMinor"
@@ -231,7 +241,7 @@ export async function runReconciliation(db: Db = prisma): Promise<{ created: num
           data: {
             reconciliationId: reconciliation.id,
             reference: m.merchantRef,
-            systemAmountMinor: m.amountMinor,
+            systemAmountMinor: toBigInt(m.amountMinor),
             note: `Attempt ${m.attemptStatus} disagrees with payment ${m.paymentStatus}`,
           },
         });

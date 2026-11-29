@@ -3,6 +3,12 @@
 // clearly and falls back to a 30s setInterval sweep of the OutboxEvent table.
 // The DB row is the source of truth in both modes; the BullMQ job is only a
 // wake-up call.
+//
+// NOTE: this import MUST stay first. `config/env` loads dotenv, and
+// `lib/prisma` builds its pg Pool from process.env.DATABASE_URL at import
+// time — importing prisma first under PM2 (where .env is not in the
+// environment) crash-loops the worker with "DATABASE_URL is not set".
+import "./config/env";
 import { Worker, type Job } from "bullmq";
 import type { PrismaClient } from "@prisma/client";
 import { prisma } from "./lib/prisma";

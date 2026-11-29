@@ -47,8 +47,8 @@
     "dev": "tsx watch src/server.ts",
     "lint": "eslint src prisma/seed.ts --ext .ts 2>/dev/null || tsc -p tsconfig.json --noEmit",
     "start": "node dist/server.js",
-    "test": "vitest run",
-    "test:integration": "vitest run tests/integration",
+    "test": "if [ -f \"$HOME/.cache/prisma-engines/schema-engine\" ]; then export PRISMA_SCHEMA_ENGINE_BINARY=\"$HOME/.cache/prisma-engines/schema-engine\"; fi; vitest run",
+    "test:integration": "if [ -f \"$HOME/.cache/prisma-engines/schema-engine\" ]; then export PRISMA_SCHEMA_ENGINE_BINARY=\"$HOME/.cache/prisma-engines/schema-engine\"; fi; vitest run tests/integration",
     "test:unit": "vitest run src",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "worker": "tsx src/worker.ts"
